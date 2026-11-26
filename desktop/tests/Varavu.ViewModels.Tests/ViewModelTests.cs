@@ -166,8 +166,13 @@ public class VoucherEntryTests
         vm.Lines[0].Account = vm.Acc("5102");
         vm.Lines[0].AmountText = "10";
         vm.AskPostCommand.Execute(null);
+        Assert.False(vm.IsConfirming);
+        Assert.Contains(vm.Errors, e => e.Contains("more than a year away", StringComparison.Ordinal));
+
+        vm.DateText = "25/11/25";
+        vm.AskPostCommand.Execute(null);
         Assert.True(vm.IsConfirming);
-        Assert.Contains(vm.Warnings, w => w.Contains("1962-63", StringComparison.Ordinal));
+        Assert.Contains(vm.Warnings, w => w.Contains("2025-26", StringComparison.Ordinal));
         Assert.Equal("Post anyway", vm.ConfirmButtonText);
         vm.CancelPostCommand.Execute(null);
         Assert.DoesNotContain(books.Vouchers.List(new VoucherFilter()), v => v.Type == VoucherType.PMT);
@@ -606,5 +611,106 @@ public class DashboardTests
         Assert.Contains("Nothing posted in 2027-28 yet", vm.Summary, StringComparison.Ordinal);
         Assert.Contains("closing position of 2026-27", vm.Summary, StringComparison.Ordinal);
         Assert.Contains(vm.CashAndBank, r => r.Name == "Cash in hand" && r.Balance == "₹1,00,000.00 Dr");
+    }
+}
+
+public class Round2ViewModelTests
+{
+    [Fact]
+    public void Posting_raises_Posted_so_the_view_can_refocus()
+    {
+        using Books books = Helpers.NewBooks();
+        books.Fund();
+        var vm = new VoucherEntryViewModel(books);
+        vm.Refresh();
+        int raised = 0;
+        vm.Posted += (_, _) => raised++;
+        vm.Lines[0].Account = vm.Acc("5102");
+        vm.Lines[0].AmountText = "10";
+        vm.AskPostCommand.Execute(null);
+        vm.ConfirmPostCommand.Execute(null);
+        Assert.Equal(1, raised);
+    }
+
+    [Fact]
+    public void Opening_totals_follow_what_is_typed()
+    {
+        using Books books = Helpers.NewBooks();
+        var vm = new OpeningBalancesViewModel(books);
+        vm.Refresh();
+        OpeningRowViewModel cash = vm.Groups.SelectMany(g => g.Rows).Single(r => r.Code == "1001");
+        cash.AmountText = "12,500";
+        Assert.Contains("Debits ₹12,500.00", vm.Totals, StringComparison.Ordinal);
+        Assert.Contains("₹12,500.00 Cr", vm.Totals, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Year_end_screen_previews_then_closes_and_reopens()
+    {
+        using Books books = Helpers.NewBooks();
+        books.Fund();
+        books.PostPayment("5102", 450, string.Empty, new DateOnly(2026, 11, 5));
+        ((FixedClock)books.Clock).UtcNow = new DateTime(2027, 4, 2, 10, 0, 0, DateTimeKind.Utc);
+        var vm = new YearEndViewModel(books);
+        Assert.Equal("2026-27", vm.YearLabel);
+        vm.Refresh();
+        Assert.True(vm.CanClose);
+        Assert.Contains("Deficit", vm.ResultText, StringComparison.Ordinal);
+        Assert.NotEmpty(vm.CarryForward);
+
+        vm.AskCloseCommand.Execute(null);
+        Assert.True(vm.IsConfirming);
+        vm.ConfirmActionCommand.Execute(null);
+        Assert.True(books.Years.Find(new FiscalYear(2026))!.IsClosed);
+        Assert.True(vm.IsClosed);
+        Assert.False(vm.StatusIsError);
+
+        vm.AskReopenCommand.Execute(null);
+        Assert.True(vm.StatusIsError);
+        vm.ReopenReason = "Missed a bill";
+        vm.AskReopenCommand.Execute(null);
+        Assert.Equal("Yes, reopen", vm.ConfirmButtonText);
+        vm.ConfirmActionCommand.Execute(null);
+        Assert.False(books.Years.Find(new FiscalYear(2026))!.IsClosed);
+    }
+
+    [Fact]
+    public void Backup_asks_before_replacing_and_restore_needs_a_valid_file()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "varavu-vm-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string live = Path.Combine(dir, "live.db");
+            Books books = Books.Open(live, new FixedClock(new DateTime(2026, 11, 26, 10, 0, 0, DateTimeKind.Utc)));
+            var vm = new BackupViewModel(books, live, Path.Combine(dir, "backups"), () => new DateTime(2026, 11, 26, 12, 0, 0));
+            Assert.EndsWith("varavu-2026-11-26.db", vm.BackupPath, StringComparison.Ordinal);
+            vm.BackUpCommand.Execute(null);
+            Assert.True(File.Exists(vm.BackupPath));
+            string saved = vm.BackupPath;
+
+            vm.BackUpCommand.Execute(null);
+            Assert.True(vm.IsConfirming);
+            vm.CancelConfirmCommand.Execute(null);
+
+            vm.RestorePath = Path.Combine(dir, "missing.db");
+            vm.AskRestoreCommand.Execute(null);
+            Assert.True(vm.StatusIsError);
+            Assert.False(vm.IsConfirming);
+
+            vm.RestorePath = saved;
+            vm.AskRestoreCommand.Execute(null);
+            Assert.True(vm.IsConfirming);
+            vm.ConfirmActionCommand.Execute(null);
+            Assert.True(vm.NeedsRestart);
+            Assert.Contains("Close Varavu", vm.Status, StringComparison.Ordinal);
+            Assert.Single(Directory.GetFiles(dir, "varavu-before-restore-*.db"));
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
     }
 }

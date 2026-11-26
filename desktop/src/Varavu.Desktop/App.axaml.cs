@@ -17,7 +17,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             Books books = Books.Open(DatabasePath);
-            var vm = new MainViewModel(books);
+            var vm = new MainViewModel(books, DatabasePath);
             desktop.MainWindow = new MainWindow { DataContext = vm };
             desktop.Exit += (_, _) => books.Dispose();
         }

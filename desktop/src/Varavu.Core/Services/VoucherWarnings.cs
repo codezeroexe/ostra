@@ -66,14 +66,15 @@ public sealed class VoucherWarnings
         FiscalYearRecord? fy = _years.Find(target);
         foreach (Account a in accounts.Values.Where(a => _accounts.IsCashOrBank(a) && a.NormalSide == Side.Dr))
         {
-            Money before = fy is null ? Money.Zero : _ledger.Balance(a.Id, fy.Id).Net;
+            // As on the voucher's own date (N3), and only when this entry is what tips the account into credit (N8).
+            Money before = fy is null ? Money.Zero : _ledger.Balance(a.Id, fy.Id, draft.Date).Net;
             if (replacingId is not null && fy is not null)
             {
-                before -= _ledger.MovementIn(replacingId.Value, a.Id);
+                before -= _ledger.MovementIn(replacingId.Value, a.Id, draft.Date);
             }
 
             Money after = draft.Lines.Where(l => l.AccountId == a.Id).Aggregate(before, (s, l) => s + l.Debit - l.Credit);
-            if (after.IsNegative)
+            if (after.IsNegative && !before.IsNegative)
             {
                 warnings.Add($"{a.Name} would go into credit: {after.Abs().ToDisplayString()} Cr. Check the account, or a receipt may be missing.");
             }

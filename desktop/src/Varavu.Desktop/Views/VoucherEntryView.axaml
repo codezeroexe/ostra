@@ -5,7 +5,7 @@
              x:Class="Varavu.Desktop.Views.VoucherEntryView"
              x:DataType="vm:VoucherEntryViewModel"
              x:Name="Root">
-  <!-- Keyboard: Enter = next field, Tab past the last line adds a line, Ctrl+Enter = Post,
+  <!-- Keyboard: F2 = quick / full grid, Enter = next field, Tab past the last line adds a line, Ctrl+Enter = Post,
        Ctrl+B = fill the difference on the current line, Esc = cancel the confirmation. -->
   <Grid RowDefinitions="Auto,*,Auto">
     <StackPanel Spacing="8">
@@ -38,7 +38,7 @@
         <TextBlock Text="Reason for the change" />
         <TextBox Text="{Binding AmendReason}" Width="420" HorizontalAlignment="Left" AutomationProperties.Name="Reason for the change" />
       </StackPanel>
-      <CheckBox Content="Use the full Dr / Cr grid" IsChecked="{Binding UseFullGrid}" Focusable="False" IsTabStop="False" />
+      <CheckBox Content="Use the full Dr / Cr grid  (F2)" IsChecked="{Binding UseFullGrid}" />
       <!-- Column headers share widths with the rows below. -->
       <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
         <TextBlock Width="308" Text="{Binding AmountHeader}" FontWeight="SemiBold" IsVisible="{Binding IsQuick}" />
@@ -78,7 +78,7 @@
                 <TextBox Width="160" Margin="0,0,8,0" Text="{Binding Reference}" Tag="last-full"
                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
                          AutomationProperties.Name="Cheque number, UTR or UPI reference" />
-                <Button Content="Balance" Margin="0,0,4,0" Focusable="False" IsTabStop="False"
+                <Button Content="Fill difference" Margin="0,0,4,0" Focusable="False" IsTabStop="False"
                         IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
                         ToolTip.Tip="Fill this line with the remaining difference (Ctrl+B)"
                         Command="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).FillDifferenceCommand}" CommandParameter="{Binding}"

@@ -11,7 +11,7 @@ public sealed partial class MainViewModel : ObservableObject
 {
     private readonly Books _books;
 
-    public MainViewModel(Books books)
+    public MainViewModel(Books books, string? livePath = null)
     {
         _books = books;
         Dashboard = new DashboardViewModel(books);
@@ -20,7 +20,10 @@ public sealed partial class MainViewModel : ObservableObject
         Openings = new OpeningBalancesViewModel(books);
         Entry = new VoucherEntryViewModel(books);
         VoucherList = new VoucherListViewModel(books, OpenDraftInEntry);
-        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Accounts, Groups, Openings };
+        YearEnd = new YearEndViewModel(books);
+        string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Varavu backups");
+        Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
+        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Accounts, Groups, Openings, YearEnd, Backup };
         _selectedPage = Dashboard;
         Tick();
     }
@@ -34,6 +37,10 @@ public sealed partial class MainViewModel : ObservableObject
     public GroupsViewModel Groups { get; }
 
     public OpeningBalancesViewModel Openings { get; }
+
+    public YearEndViewModel YearEnd { get; }
+
+    public BackupViewModel Backup { get; }
 
     public VoucherEntryViewModel Entry { get; }
 
@@ -56,7 +63,17 @@ public sealed partial class MainViewModel : ObservableObject
         FiscalYearLabel = "Financial year (FY) " + FiscalYear.For(_books.Clock.Today).Label;
     }
 
-    partial void OnSelectedPageChanged(PageViewModel value) => value.Refresh();
+    partial void OnSelectedPageChanged(PageViewModel value)
+    {
+        // After a restore the books are closed: only the Backup page, with its "close Varavu" message, may be shown.
+        if (Backup.NeedsRestart && value != Backup)
+        {
+            SelectedPage = Backup;
+            return;
+        }
+
+        value.Refresh();
+    }
 
     private void OpenDraftInEntry(VoucherDraft draft, long? amendId)
     {

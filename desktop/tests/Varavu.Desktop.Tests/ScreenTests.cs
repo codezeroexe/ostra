@@ -106,6 +106,14 @@ public class ScreenTests
         Assert.True(vm.Entry.IsConfirming);
         vm.Entry.ConfirmPostCommand.Execute(null);
         Assert.Single(books.Vouchers.List(new VoucherFilter()));
+        Dispatcher.UIThread.RunJobs();
+
+        // N1: focus is back on the form, so a second voucher can be posted without touching the mouse.
+        vm.Entry.Lines[0].Account = vm.Entry.Accounts.Single(a => a.Code == "5102");
+        vm.Entry.Lines[0].AmountText = "20";
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.Control);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(vm.Entry.IsConfirming);
         window.Close();
     }
 }

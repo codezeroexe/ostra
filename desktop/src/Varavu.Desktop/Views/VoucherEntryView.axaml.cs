@@ -14,7 +14,8 @@ namespace Varavu.Desktop.Views;
 /// <summary>
 /// Keyboard behaviour for voucher entry (so a clerk never needs the mouse):
 /// Enter moves to the next field, Tab or Enter past the last line adds a line,
-/// Ctrl+Enter posts, Ctrl+B fills the difference on the current line, Esc cancels the confirmation.
+/// Ctrl+Enter posts, Ctrl+B fills the difference on the current line, F2 switches between quick entry and the
+/// full Dr/Cr grid, Esc cancels the confirmation.
 /// </summary>
 public partial class VoucherEntryView : UserControl
 {
@@ -34,12 +35,14 @@ public partial class VoucherEntryView : UserControl
         if (_vm is not null)
         {
             _vm.PropertyChanged -= OnVmChanged;
+            _vm.Posted -= OnPosted;
         }
 
         _vm = DataContext as VoucherEntryViewModel;
         if (_vm is not null)
         {
             _vm.PropertyChanged += OnVmChanged;
+            _vm.Posted += OnPosted;
         }
     }
 
@@ -55,11 +58,10 @@ public partial class VoucherEntryView : UserControl
             // Move focus to the confirm button so Enter confirms and Esc cancels.
             Dispatcher.UIThread.Post(() => this.FindControl<Button>("ConfirmButton")?.Focus(), DispatcherPriority.Loaded);
         }
-        else if (_vm.Status.StartsWith("Posted", StringComparison.Ordinal))
-        {
-            Dispatcher.UIThread.Post(FocusFirstLine, DispatcherPriority.Loaded);
-        }
     }
+
+    /// <summary>After a post, the next voucher starts on its first line so Ctrl+Enter keeps working (N1).</summary>
+    private void OnPosted(object? sender, EventArgs e) => Dispatcher.UIThread.Post(FocusFirstLine, DispatcherPriority.Loaded);
 
     private void FocusFirstLine() => LineAccounts().FirstOrDefault()?.Focus();
 
@@ -94,6 +96,13 @@ public partial class VoucherEntryView : UserControl
                 _vm.FillDifferenceCommand.Execute(line);
             }
 
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.F2 && e.KeyModifiers == KeyModifiers.None)
+        {
+            _vm.UseFullGrid = !_vm.UseFullGrid;
             e.Handled = true;
             return;
         }

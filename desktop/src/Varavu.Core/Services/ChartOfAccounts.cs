@@ -128,19 +128,37 @@ public sealed class ChartOfAccounts
     public string NextFreeCode(long groupId)
     {
         AccountGroup group = GetGroup(groupId);
-        var codes = ListAccounts().Select(a => a.Code).ToHashSet(StringComparer.Ordinal);
-        long start = ListAccounts()
+        var all = ListAccounts();
+        var codes = all.Select(a => a.Code).ToHashSet(StringComparer.Ordinal);
+        long rangeStart = NatureRangeStart(group.Nature);
+        long rangeEnd = rangeStart + 998;
+
+        // After the highest code this group already has inside its own range (a stray 9999 is ignored).
+        long start = all
             .Where(a => a.GroupId == groupId && long.TryParse(a.Code, out _))
             .Select(a => long.Parse(a.Code, System.Globalization.CultureInfo.InvariantCulture))
-            .DefaultIfEmpty(NatureRangeStart(group.Nature) - 1)
+            .Where(c => c >= rangeStart && c <= rangeEnd)
+            .DefaultIfEmpty(rangeStart - 1)
             .Max() + 1;
-        long candidate = start;
-        while (codes.Contains(candidate.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+
+        for (long candidate = start; candidate <= rangeEnd; candidate++)
         {
-            candidate++;
+            if (!codes.Contains(candidate.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+            {
+                return candidate.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
         }
 
-        return candidate.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        // The tail of the range is full: the lowest free code anywhere in it.
+        for (long candidate = rangeStart; candidate <= rangeEnd; candidate++)
+        {
+            if (!codes.Contains(candidate.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+            {
+                return candidate.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+
+        return (rangeEnd + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>First code of the 1xxx–5xxx range for a nature.</summary>

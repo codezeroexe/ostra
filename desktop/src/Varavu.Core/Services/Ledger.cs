@@ -46,14 +46,15 @@ public sealed class Ledger
     }
 
     /// <summary>Debits minus credits that one posted voucher puts on one account (zero if void).</summary>
-    public Money MovementIn(long voucherId, long accountId) =>
+    public Money MovementIn(long voucherId, long accountId, DateOnly? asOf = null) =>
         new(Convert.ToInt64(
             _db.Scalar(
                 "SELECT COALESCE(SUM(l.debit) - SUM(l.credit), 0) FROM voucher_lines l JOIN vouchers v ON v.id = l.voucher_id " +
-                "WHERE v.id = $v AND v.status = 'posted' AND l.account_id = $a",
+                "WHERE v.id = $v AND v.status = 'posted' AND l.account_id = $a AND ($asOf IS NULL OR v.date <= $asOf)",
                 null,
                 ("$v", voucherId),
-                ("$a", accountId)),
+                ("$a", accountId),
+                ("$asOf", asOf is DateOnly d ? DateInput.ToStorage(d) : null)),
             System.Globalization.CultureInfo.InvariantCulture));
 
     public AccountBalance Balance(long accountId, long fiscalYearId, DateOnly? asOf = null) =>

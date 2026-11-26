@@ -31,6 +31,9 @@ public sealed class FiscalYears
     public FiscalYearRecord? Find(FiscalYear fy) =>
         _db.Query("SELECT id, label, is_closed FROM fiscal_years WHERE label = $l", Read, null, ("$l", fy.Label)).SingleOrDefault();
 
+    internal FiscalYearRecord? Find(FiscalYear fy, SqliteTransaction? tx) =>
+        _db.Query("SELECT id, label, is_closed FROM fiscal_years WHERE label = $l", Read, tx, ("$l", fy.Label)).SingleOrDefault();
+
     public FiscalYearRecord Get(long id) => Get(id, null);
 
     internal FiscalYearRecord Get(long id, SqliteTransaction? tx) =>

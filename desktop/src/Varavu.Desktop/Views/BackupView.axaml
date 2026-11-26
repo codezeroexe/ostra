@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Varavu.ViewModels"
+             x:Class="Varavu.Desktop.Views.BackupView"
+             x:DataType="vm:BackupViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="10" MaxWidth="760" HorizontalAlignment="Left">
+      <TextBlock Classes="h1" Text="Backup and restore" />
+      <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding LivePath, StringFormat='Your books are in one file: {0}'}" />
+
+      <TextBlock Text="Back up" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBox x:Name="BackupBox" Text="{Binding BackupPath}" Width="520" AutomationProperties.Name="Backup file" IsEnabled="{Binding CanUse}" />
+        <Button Content="Choose…" Click="ChooseBackup" IsEnabled="{Binding CanUse}" />
+        <Button Content="Back up now" Command="{Binding BackUpCommand}" IsEnabled="{Binding CanUse}" />
+      </StackPanel>
+
+      <TextBlock Text="Restore" FontWeight="SemiBold" Margin="0,16,0,0" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBox Text="{Binding RestorePath}" Width="520" PlaceholderText="Backup file to restore" AutomationProperties.Name="Backup file to restore" IsEnabled="{Binding CanUse}" />
+        <Button Content="Choose…" Click="ChooseRestore" IsEnabled="{Binding CanUse}" />
+        <Button Content="Restore…" Command="{Binding AskRestoreCommand}" IsEnabled="{Binding CanUse}" />
+      </StackPanel>
+
+      <Border Classes="confirm" IsVisible="{Binding IsConfirming}" HorizontalAlignment="Left">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" MaxWidth="640" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmActionCommand}" />
+            <Button Content="Cancel" Command="{Binding CancelConfirmCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+      <Button Content="Close Varavu" Click="CloseApp" IsVisible="{Binding NeedsRestart}" HorizontalAlignment="Left" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

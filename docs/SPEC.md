@@ -248,7 +248,11 @@ Voucher entry (Phase 1 additions after the banker review):
 - Account type cannot be changed once an account has entries. Account groups can be added and renamed on their own page.
 - Backup: `Books.Backup(path)` writes a consistent copy (SQLite `VACUUM INTO`). No screen for it yet.
 
-**Not done, needs a decision:** (1) configurable voucher-number series (review item F21); (2) the year-end close in §8 is still to build. Until then, after 31 March 2027 the dashboard shows the latest year that has entries and says so (review item F4 stopgap).
+Round-2 changes:
+- **Year-end close (built, §8 option A):** Year-end close page previews income/expense, surplus or deficit and new capital, then one confirmation posts the `CLS` voucher (31 March, zeroes income and expense against Capital 3001), posts an `OPN` voucher dated 1 April of the next year (`Brought forward from …`), and locks the year. A year can be closed only after it has ended, only after the earlier year is closed, and only if the next year has no opening balances of its own. Reopening needs a reason, voids both vouchers, unlocks the year, and is audited. While the close stands, the next year's opening balances cannot be edited. Reports (Phase 4) must leave `CLS` vouchers out of the profit and loss.
+- Dates more than one financial year from today are refused (not just warned). Cash/bank-into-credit warns once, when the entry tips the account over, and checks the balance on the voucher's own date.
+- Backup and restore page: dated file name, asks before replacing a file, restore checks the file (integrity and Varavu tables), keeps the current books beside them as `varavu-before-restore-<timestamp>.db`, then asks to close and reopen the app.
+- Voucher numbering stays fixed as `TYPE/FY/serial` (decided, F21 closed).
 
 Default chart: an Indian household chart is seeded on first run (codes 1xxx assets, 2xxx liabilities, 3001 Capital, 4xxx income, 5xxx expenses). Capital is a system account: it cannot be deleted, deactivated or recoded. Accounts with history cannot be deleted, only deactivated; deactivated accounts cannot be posted to.
 

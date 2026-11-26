@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Varavu.ViewModels"
+             x:Class="Varavu.Desktop.Views.YearEndView"
+             x:DataType="vm:YearEndViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="8">
+      <TextBlock Classes="h1" Text="{Binding Heading}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="Financial year (FY)" VerticalAlignment="Center" />
+        <TextBox Text="{Binding YearLabel}" Width="100" AutomationProperties.Name="Financial year, like 2026-27" />
+        <Button Content="Preview" Command="{Binding ShowCommand}" />
+      </StackPanel>
+      <TextBlock Text="{Binding StateText}" Classes="muted" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding BlockedReason}" Classes="warning" TextWrapping="Wrap" IsVisible="{Binding HasBlockedReason}" />
+      <TextBlock Text="{Binding ResultText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Close this year" Command="{Binding AskCloseCommand}" />
+        <TextBox Text="{Binding ReopenReason}" PlaceholderText="Reason for reopening" Width="260"
+                 IsVisible="{Binding IsClosed}" AutomationProperties.Name="Reason for reopening" />
+        <Button Content="Reopen this year" Command="{Binding AskReopenCommand}" IsVisible="{Binding IsClosed}" />
+      </StackPanel>
+      <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+      <Border Classes="confirm" IsVisible="{Binding IsConfirming}" HorizontalAlignment="Left">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" MaxWidth="640" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmActionCommand}" />
+            <Button Content="Cancel" Command="{Binding CancelConfirmCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <ScrollViewer>
+      <StackPanel Spacing="12">
+        <TextBlock Text="Income and expense, closed to Capital" FontWeight="SemiBold" IsVisible="{Binding HasIncomeAndExpense}" />
+        <ItemsControl ItemsSource="{Binding IncomeAndExpense}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:YearEndRow">
+              <StackPanel Orientation="Horizontal" Margin="0,1">
+                <TextBlock Width="70" Text="{Binding Code}" />
+                <TextBlock Width="320" Text="{Binding Name}" />
+                <TextBlock Width="160" Classes="amount" Text="{Binding Amount}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Balances carried forward" FontWeight="SemiBold" IsVisible="{Binding HasCarryForward}" />
+        <ItemsControl ItemsSource="{Binding CarryForward}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:YearEndRow">
+              <StackPanel Orientation="Horizontal" Margin="0,1">
+                <TextBlock Width="70" Text="{Binding Code}" />
+                <TextBlock Width="320" Text="{Binding Name}" />
+                <TextBlock Width="160" Classes="amount" Text="{Binding Amount}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

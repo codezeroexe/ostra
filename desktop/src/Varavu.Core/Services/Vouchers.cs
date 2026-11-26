@@ -270,6 +270,12 @@ public sealed class Vouchers
     {
         var errors = new List<ValidationError>(VoucherValidator.Validate(draft, accountId => _accounts.FindAccount(accountId, tx), allowInactive: allowSystemTypes));
 
+        int yearsAway = Math.Abs(FiscalYear.For(draft.Date).StartYear - FiscalYear.For(_db.Clock.Today).StartYear);
+        if (yearsAway > 1 && !allowSystemTypes)
+        {
+            errors.Insert(0, new ValidationError("Date", $"{DateInput.ToDisplay(draft.Date)} is more than a year away from today. Check the year."));
+        }
+
         if (_settings.BooksBeginIn(tx) is DateOnly begin && draft.Date < begin)
         {
             errors.Insert(0, new ValidationError("Date", $"The books begin on {DateInput.ToDisplay(begin)}. Nothing can be dated before that; put earlier amounts in the opening balances."));

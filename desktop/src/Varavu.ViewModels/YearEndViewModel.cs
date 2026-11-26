@@ -1,0 +1,191 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Varavu.Core;
+using Varavu.Core.Domain;
+using Varavu.Core.Services;
+
+namespace Varavu.ViewModels;
+
+public sealed record YearEndRow(string Code, string Name, string Amount);
+
+/// <summary>
+/// Year-end close (spec §8): preview first, then one confirmation posts the closing and carry-forward
+/// vouchers and locks the year. A closed year can be reopened with a reason.
+/// </summary>
+public sealed partial class YearEndViewModel : PageViewModel
+{
+    private readonly Books _books;
+    private bool _confirmingReopen;
+
+    public YearEndViewModel(Books books)
+        : base("Year-end close")
+    {
+        _books = books;
+        _yearLabel = DefaultYear().Label;
+    }
+
+    public ObservableCollection<YearEndRow> IncomeAndExpense { get; } = new();
+
+    public ObservableCollection<YearEndRow> CarryForward { get; } = new();
+
+    [ObservableProperty]
+    private string _yearLabel;
+
+    [ObservableProperty]
+    private string _heading = "Year-end close";
+
+    /// <summary>Surplus or deficit and the new capital, in words.</summary>
+    [ObservableProperty]
+    private string _resultText = string.Empty;
+
+    [ObservableProperty]
+    private string _stateText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBlockedReason))]
+    private string _blockedReason = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AskCloseCommand))]
+    private bool _canClose;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AskReopenCommand))]
+    [NotifyPropertyChangedFor(nameof(IsClosed))]
+    private bool _canReopen;
+
+    [ObservableProperty]
+    private string _reopenReason = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConfirming))]
+    private string _confirmText = string.Empty;
+
+    public bool HasIncomeAndExpense => IncomeAndExpense.Count > 0;
+
+    public bool HasCarryForward => CarryForward.Count > 0;
+
+    public bool IsConfirming => ConfirmText.Length > 0;
+
+    public bool HasBlockedReason => BlockedReason.Length > 0;
+
+    public bool IsClosed => CanReopen;
+
+    public bool ConfirmingReopen => _confirmingReopen;
+
+    public string ConfirmButtonText => _confirmingReopen ? "Yes, reopen" : "Yes, close the year";
+
+    private FiscalYear DefaultYear()
+    {
+        DateOnly today = _books.Clock.Today;
+        FiscalYear current = FiscalYear.For(today);
+        FiscalYearRecord? open = _books.Years.List().FirstOrDefault(y => !y.IsClosed && y.Year.End < today);
+        return open?.Year ?? current.Previous;
+    }
+
+    public override void Refresh()
+    {
+        if (!FiscalYear.TryParseLabel(YearLabel, out FiscalYear fy))
+        {
+            Fail("Enter the financial year like 2026-27.");
+            return;
+        }
+
+        YearEndPreview p = _books.YearEnd.Preview(fy);
+        Heading = $"Close financial year (FY) {fy.Label}";
+        IncomeAndExpense.Clear();
+        foreach (YearEndLine l in p.IncomeAndExpense)
+        {
+            IncomeAndExpense.Add(new YearEndRow(l.Account.Code, l.Account.Name, $"{l.Amount.ToDisplayString()} {l.Side}"));
+        }
+
+        CarryForward.Clear();
+        foreach (YearEndLine l in p.CarryForward)
+        {
+            CarryForward.Add(new YearEndRow(l.Account.Code, l.Account.Name, $"{l.Amount.ToDisplayString()} {l.Side}"));
+        }
+
+        OnPropertyChanged(nameof(HasIncomeAndExpense));
+        OnPropertyChanged(nameof(HasCarryForward));
+        ResultText = p.IsClosed || !p.CanClose
+            ? string.Empty
+            : $"{(p.IsDeficit ? "Deficit" : "Surplus")} {p.Surplus.Abs().ToDisplayString()}. " +
+              $"Capital goes from {p.CapitalBefore.ToDisplayString()} {p.CapitalBeforeSide} to {p.CapitalAfter.ToDisplayString()} {p.CapitalAfterSide}.";
+        StateText = p.IsClosed
+            ? $"Closed. Closing voucher {p.ClosingVoucher?.Number ?? "(none needed)"}, balances carried forward as {p.OpeningVoucher?.Number ?? "(none)"}."
+            : p.CanClose ? "Open. Nothing is written until you confirm." : "Open.";
+        BlockedReason = p.BlockedReason ?? string.Empty;
+        CanClose = p.CanClose;
+        CanReopen = p.IsClosed;
+        ConfirmText = string.Empty;
+        _confirmingReopen = false;
+        OnPropertyChanged(nameof(ConfirmButtonText));
+    }
+
+    [RelayCommand]
+    private void Show() => Refresh();
+
+    [RelayCommand(CanExecute = nameof(CanClose))]
+    private void AskClose()
+    {
+        if (!FiscalYear.TryParseLabel(YearLabel, out FiscalYear fy))
+        {
+            return;
+        }
+
+        YearEndPreview p = _books.YearEnd.Preview(fy);
+        _confirmingReopen = false;
+        OnPropertyChanged(nameof(ConfirmButtonText));
+        ConfirmText = $"Close {fy.Label}? This posts a closing voucher dated {DateInput.ToDisplay(fy.End)} that moves the " +
+            $"{(p.IsDeficit ? "deficit" : "surplus")} of {p.Surplus.Abs().ToDisplayString()} to Capital, brings {p.CarryForward.Count} balances " +
+            $"forward on {DateInput.ToDisplay(fy.Next.Start)}, and locks {fy.Label}. You can reopen it later with a reason.";
+    }
+
+    [RelayCommand]
+    private void ConfirmAction()
+    {
+        if (!FiscalYear.TryParseLabel(YearLabel, out FiscalYear fy))
+        {
+            return;
+        }
+
+        bool reopen = _confirmingReopen;
+        ConfirmText = string.Empty;
+        string reason = ReopenReason;
+        bool ok = Try(() =>
+        {
+            if (reopen)
+            {
+                _books.YearEnd.Reopen(fy, reason);
+            }
+            else
+            {
+                _books.YearEnd.Close(fy);
+            }
+        });
+        Refresh();
+        if (ok)
+        {
+            ReopenReason = string.Empty;
+            Ok(reopen ? $"{fy.Label} reopened. The closing and carry-forward vouchers are void." : $"{fy.Label} closed.");
+        }
+    }
+
+    [RelayCommand]
+    private void CancelConfirm() => ConfirmText = string.Empty;
+
+    [RelayCommand(CanExecute = nameof(CanReopen))]
+    private void AskReopen()
+    {
+        if (string.IsNullOrWhiteSpace(ReopenReason))
+        {
+            Fail("Say why the year is being reopened. The reason is kept in the audit log.");
+            return;
+        }
+
+        _confirmingReopen = true;
+        OnPropertyChanged(nameof(ConfirmButtonText));
+        ConfirmText = $"Reopen {YearLabel}? The closing voucher and the carried-forward opening voucher of the next year are voided, and {YearLabel} can be changed again.";
+    }
+}

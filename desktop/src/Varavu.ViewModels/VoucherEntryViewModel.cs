@@ -35,6 +35,9 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         Reset();
     }
 
+    /// <summary>Raised after a voucher posts, so the view can put focus back on the first line (N1).</summary>
+    public event EventHandler? Posted;
+
     public IReadOnlyList<Option<VoucherType>> Types => Options.EntryTypes;
 
     public IReadOnlyList<Option<PaymentMode?>> PaymentModes => Options.PaymentModes;
@@ -485,6 +488,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         }
 
         Ok(message);
+        Posted?.Invoke(this, EventArgs.Empty);
     }
 
     [RelayCommand]

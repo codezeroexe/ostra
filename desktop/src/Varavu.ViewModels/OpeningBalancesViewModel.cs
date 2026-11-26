@@ -219,17 +219,36 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
             g.UpdateSubtotal();
         }
 
-        CanPost = Groups.SelectMany(g => g.Rows).Any(r => r.IsDirty)
-            || (TryYear(out FiscalYear fy) && _books.Openings.Summary(fy).HasUnpostedChanges);
+        // Totals follow what is typed, so they never disagree with the subtotals (N4).
+        Money dr = Money.Zero;
+        Money cr = Money.Zero;
+        foreach (OpeningRowViewModel r in Groups.SelectMany(g => g.Rows).Where(r => r.AmountError is null))
+        {
+            Money signed = r.Signed;
+            if (signed.IsNegative)
+            {
+                cr += -signed;
+            }
+            else
+            {
+                dr += signed;
+            }
+        }
+
+        Money diff = dr - cr;
+        string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Dr" : "Cr")}";
+        Totals = $"Debits {dr.ToDisplayString()}   Credits {cr.ToDisplayString()}   Balancing figure to Capital (net worth) {capital}";
+
+        bool carried = TryYear(out FiscalYear year) && _books.Openings.Summary(year).CarriedForward;
+        CanPost = !carried && (Groups.SelectMany(g => g.Rows).Any(r => r.IsDirty)
+            || (TryYear(out FiscalYear fy) && _books.Openings.Summary(fy).HasUnpostedChanges));
     }
 
     private void ShowSummary(OpeningSummary s)
     {
-        Money diff = s.DifferenceToCapital;
-        string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Dr" : "Cr")}";
-        Totals = $"Debits {s.TotalDebit.ToDisplayString()}   Credits {s.TotalCredit.ToDisplayString()}   Balancing figure to Capital (net worth) {capital}";
         VoucherInfo = (s.Voucher, s.HasUnpostedChanges) switch
         {
+            (Voucher v, _) when s.CarriedForward => $"Carried forward from the year-end close of {s.Year.Previous.Label} as {v.Number}. Reopen {s.Year.Previous.Label} to change it.",
             (null, false) => "Nothing entered yet.",
             (null, true) => "Draft saved. Not posted yet.",
             (Voucher v, true) => $"Last posted as {v.Number}. Changes since then are not posted yet.",

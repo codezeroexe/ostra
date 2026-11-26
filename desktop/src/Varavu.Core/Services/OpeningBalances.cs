@@ -12,7 +12,8 @@ public sealed record OpeningSummary(
     Money TotalDebit,
     Money TotalCredit,
     Voucher? Voucher,
-    bool HasUnpostedChanges)
+    bool HasUnpostedChanges,
+    bool CarriedForward = false)
 {
     /// <summary>Debits minus credits of what was entered. The OPN voucher posts this to Capital so it balances.</summary>
     public Money DifferenceToCapital => TotalDebit - TotalCredit;
@@ -81,11 +82,23 @@ public sealed class OpeningBalances
         });
     }
 
+    /// <summary>True when the previous year is closed: this year's opening is the carry-forward from that close.</summary>
+    private bool IsCarriedForward(FiscalYear fy, SqliteTransaction? tx) => _years.Find(fy.Previous, tx) is { IsClosed: true };
+
+    private void RefuseIfCarriedForward(FiscalYear fy, SqliteTransaction? tx)
+    {
+        if (IsCarriedForward(fy, tx))
+        {
+            throw new MasterDataException(
+                $"Opening balances for {fy.Label} were carried forward when {fy.Previous.Label} was closed. Reopen {fy.Previous.Label} to change them.");
+        }
+    }
+
     public OpeningSummary Summary(FiscalYear fy)
     {
         FiscalYearRecord? rec = _years.Find(fy);
         return rec is null
-            ? new OpeningSummary(fy, OpeningDate(fy), Array.Empty<OpeningBalance>(), Money.Zero, Money.Zero, null, false)
+            ? new OpeningSummary(fy, OpeningDate(fy), Array.Empty<OpeningBalance>(), Money.Zero, Money.Zero, null, false, IsCarriedForward(fy, null))
             : Summary(rec, null);
     }
 
@@ -113,6 +126,7 @@ public sealed class OpeningBalances
 
         return _db.InTransaction(tx =>
         {
+            RefuseIfCarriedForward(fy, tx);
             FiscalYearRecord rec = _years.Ensure(fy, tx);
             if (rec.IsClosed)
             {
@@ -155,6 +169,7 @@ public sealed class OpeningBalances
     public OpeningSummary Post(FiscalYear fy) =>
         _db.InTransaction(tx =>
         {
+            RefuseIfCarriedForward(fy, tx);
             FiscalYearRecord rec = _years.Ensure(fy, tx);
             if (rec.IsClosed)
             {
@@ -222,9 +237,10 @@ public sealed class OpeningBalances
         string posted = voucher is null
             ? string.Empty
             : Key(voucher.Lines.GroupBy(l => l.AccountId).Select(g => (g.Key, g.Sum(l => l.Debit.Paise - l.Credit.Paise))));
-        bool unposted = expected != posted || (voucher is not null && voucher.Date != date);
+        bool carried = IsCarriedForward(rec.Year, tx);
+        bool unposted = !carried && (expected != posted || (voucher is not null && voucher.Date != date));
 
-        return new OpeningSummary(rec.Year, date, balances, dr, cr, voucher, unposted);
+        return new OpeningSummary(rec.Year, date, balances, dr, cr, voucher, unposted, carried);
     }
 
     private List<OpeningBalance> Read(long fyId, SqliteTransaction? tx) =>
