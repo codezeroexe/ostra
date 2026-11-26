@@ -1,0 +1,219 @@
+# Varavu spec (draft for review)
+
+Status: draft. Each section lists the options, then the recommendation. Mark anything you want changed and the spec gets updated before any code is written.
+
+## 0. Shape of the system
+
+- **PC (Windows)** is the ledger. It owns the database, posts vouchers, assigns voucher numbers, runs reports and year-end.
+- **Phone (Android)** only captures. It never edits or deletes the ledger. It writes new entries to Drive and reads a snapshot the PC leaves for it.
+- **Google Drive `appDataFolder`** is the mailbox between them. It is a hidden, app-private folder in the user's own Drive. No server of ours.
+
+```
+Phone ──writes──> appDataFolder/outbox/<uuid>.json ──PC imports──> sync_inbox ──review──> vouchers
+Phone <──reads─── appDataFolder/snapshot.json      <──PC writes───  balances, reminders, accounts
+```
+
+---
+
+## 1. Money and IDs
+
+| Option | Notes |
+|---|---|
+| **A. INTEGER paise (recommended)** | ₹125.50 is stored as `12550`. Exact, no rounding errors, SQLite-native. Format only on screen. |
+| B. TEXT decimal ("125.50") | Exact but every sum needs parsing. Easy to get wrong. |
+| C. REAL (float) | Rounding errors. Never use for money. |
+
+Primary keys: `INTEGER PRIMARY KEY` inside the PC database. Anything that travels between devices (vouchers, phone entries) also carries a `uuid TEXT UNIQUE` (UUID v4) so it can be matched across devices.
+
+Dates: `TEXT` in ISO format (`2026-11-25`, timestamps `2026-11-25T16:38:26Z`, always UTC for timestamps). Sorts correctly as text.
+
+---
+
+## 2. Database tables (PC SQLite)
+
+### Options
+
+| Option | Notes |
+|---|---|
+| **A. Classic voucher + voucher_lines (recommended)** | Every transaction is one voucher with 2+ lines. Each line debits or credits one account. This is how Tally and every Indian accounting book works, so reports and your dad's mental model match. |
+| B. Single "transactions" table with from/to account | Simpler, but cannot represent a split (one payment covering three expenses) without hacks. |
+| C. Event-sourced log | Powerful, overkill for one household. |
+
+### Recommended tables
+
+Money columns are INTEGER paise. `created_at` / `updated_at` exist on every table and are left out below for space.
+
+**Chart of accounts**
+
+| Table | Fields |
+|---|---|
+| `account_groups` | id, name, parent_id (nullable, for nesting), nature (`asset` / `liability` / `income` / `expense` / `equity`), sort_order |
+| `accounts` | id, code (UNIQUE, e.g. `1001`), name, group_id → account_groups, nature (`Dr` / `Cr`, its normal balance side), is_active (0/1), is_system (0/1, e.g. Capital, cannot be deleted) |
+
+**Years and vouchers**
+
+| Table | Fields |
+|---|---|
+| `fiscal_years` | id, label (`2026-27`), start_date, end_date, is_closed (0/1). Indian FY: 1 April to 31 March. |
+| `vouchers` | id, uuid (UNIQUE), fy_id → fiscal_years, type (`PMT` payment, `RCT` receipt, `JNL` journal, `CTR` contra, `OPN` opening, `CLS` closing), serial (INTEGER), number (TEXT, e.g. `PMT/2026-27/00042`, UNIQUE), date, narration, status (`posted` / `void`), source (`pc` / `phone`), void_reason (nullable), inbox_id → sync_inbox (nullable) |
+| `voucher_lines` | id, voucher_id → vouchers, line_no, account_id → accounts, debit (INTEGER ≥ 0), credit (INTEGER ≥ 0), payment_mode (`cash` / `upi` / `card` / `bank` / `cheque` / null), ref (cheque no., UPI ref, etc.), memo |
+| `voucher_counters` | fy_id, type, last_serial. PRIMARY KEY (fy_id, type). Used to hand out the next serial. |
+| `opening_balances` | id, account_id, fy_id, amount, side (`Dr` / `Cr`). UNIQUE (account_id, fy_id). Posted as one `OPN` voucher so the ledger stays the single source of truth. |
+
+**Planning and tracking**
+
+| Table | Fields |
+|---|---|
+| `budgets` | id, fy_id, account_id, period (`month` / `year`), period_start, amount |
+| `loans` | id, name, lender, account_id (the liability account), principal, annual_rate_bp (rate in basis points, 9.5% = 950), start_date, tenure_months, emi_amount, emi_day |
+| `loan_schedule` | id, loan_id, due_date, emi, principal_part, interest_part, voucher_id (nullable, set when paid) |
+| `recurring_items` | id, name, template_json (the voucher lines to create), frequency (`monthly` / `quarterly` / `yearly`), day_of_period, next_due, is_active |
+| `credit_cards` | id, name, account_id (liability account), statement_day, due_day, credit_limit |
+| `cc_statements` | id, card_id, period_start, period_end, statement_date, due_date, total_due, min_due, paid_voucher_id (nullable) |
+| `reminders` | id, title, due_date, kind (`emi` / `cc_due` / `recurring` / `custom`), source_id (nullable), is_done |
+
+**People and history**
+
+| Table | Fields |
+|---|---|
+| `users` | id, name, role (`admin` / `viewer`), pin_hash (nullable). Probably just one or two people. |
+| `audit_log` | id, entity (table name), entity_id, action (`create` / `update` / `void` / `post`), before_json, after_json, user_id, at |
+| `sync_inbox` | id, uuid (UNIQUE), device_id, kind, payload_json, received_at, status (`pending` / `posted` / `rejected`), voucher_id (nullable), note |
+
+### Rules the database enforces
+
+- Each line has exactly one side: `CHECK ((debit > 0 AND credit = 0) OR (credit > 0 AND debit = 0))`.
+- A voucher can only become `posted` when its total debits equal total credits and it has at least two lines. This is checked in the posting code inside one transaction, and a trigger blocks `status = 'posted'` if the totals differ.
+- Posted vouchers are never edited or deleted. A mistake is fixed by voiding (status `void`, reason kept) and posting a corrected voucher. Every change writes an `audit_log` row.
+- No posting into a closed fiscal year.
+- Foreign keys on (`PRAGMA foreign_keys = ON`).
+
+---
+
+## 3. File format the phone writes
+
+| Option | Notes |
+|---|---|
+| **A. One JSON file per entry (recommended)** | `outbox/<uuid>.json`. Each file is written once and never touched again. Two phones, a retry, or a half-finished upload cannot corrupt anything else. Easy to read, easy to debug. |
+| B. One growing JSON/CSV file | Every write rewrites the whole file. Drive has no locking, so two writers lose data. |
+| C. A SQLite file on Drive | Corrupts if both sides touch it; Drive syncs whole files. |
+| D. Protobuf or other binary | Smaller, but harder to inspect and the volume here is tiny. |
+
+### Recommended entry file
+
+```json
+{
+  "schema_version": 1,
+  "uuid": "6f1c2a9e-3b7d-4e1a-9c55-0d2f8e7a1b34",
+  "device_id": "pixel-7-dad",
+  "created_at": "2026-11-25T16:38:26Z",
+  "kind": "expense",
+  "payload": {
+    "date": "2026-11-25",
+    "amount_paise": 45000,
+    "account_code": "5102",
+    "paid_from_code": "1001",
+    "payment_mode": "upi",
+    "ref": "UPI 4321...",
+    "narration": "Vegetables, Saturday market"
+  }
+}
+```
+
+- `kind` values for v1: `expense`, `income`, `transfer`, `note` (free text the PC turns into a voucher by hand).
+- `account_code` values come from the snapshot's account list, so the phone shows real accounts in its pickers. If the phone is offline and has no snapshot yet, it may leave codes empty and the PC fills them in at review.
+- The phone keeps its own copy in Room with a `uploaded` flag, and retries uploads until Drive confirms.
+- `schema_version` lets the PC read old files after the format changes.
+
+---
+
+## 4. How the phone writes to Drive
+
+| Option | Notes |
+|---|---|
+| **A. Write locally first, upload in the background (recommended)** | Save to Room instantly (works offline), then a WorkManager job uploads pending files when online. The entry is never lost if the network drops. |
+| B. Upload directly on save | Fails offline; the user would see errors at the market. |
+
+Details:
+- Auth: Google Sign-In with only the `drive.appdata` scope. That scope sees nothing else in the Drive.
+- Upload as `outbox/<uuid>.json`. Before uploading, check whether a file with that name already exists (a retry after a lost response), and skip if so.
+- Mark the Room row uploaded only after Drive returns success.
+
+---
+
+## 5. How the PC reads
+
+| Option | Notes |
+|---|---|
+| **A. Poll on open + a "Sync now" button + every 15 minutes while open (recommended)** | Simple and enough for a household. |
+| B. Drive push notifications | Needs a public webhook server. Not worth it. |
+
+Steps for each sync:
+1. List `outbox/` in appDataFolder.
+2. For each file: download, validate against `schema_version`, then `INSERT INTO sync_inbox` with its `uuid`. The UNIQUE constraint means a file already imported is skipped quietly.
+3. Only after the insert commits, move the file to `processed/` (in Drive, change its parent). If the PC crashes between step 2 and 3, the next sync re-reads the file, the insert is skipped by the uuid, and the move happens then. Nothing is imported twice.
+4. Files that fail validation go to `rejected/` with the reason logged, so nothing vanishes silently.
+5. The Inbox screen shows `pending` items. Dad reviews, edits accounts if needed, and posts. Posting creates the voucher, assigns its number, and sets the inbox row to `posted`.
+6. Optionally delete `processed/` files older than 90 days to keep Drive tidy.
+
+---
+
+## 6. PC → phone snapshot
+
+| Option | Notes |
+|---|---|
+| **A. One `snapshot.json`, replaced each sync (recommended)** | The phone only ever needs the latest view. Small file. |
+| B. Per-account files | More requests, no benefit. |
+
+Contents:
+
+```json
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-25T17:00:00Z",
+  "fy": "2026-27",
+  "accounts": [ { "code": "5102", "name": "Groceries", "group": "Household", "nature": "Dr", "kind": "expense" } ],
+  "balances": [ { "code": "1001", "name": "Cash in hand", "balance_paise": 1234500, "side": "Dr" } ],
+  "reminders": [ { "title": "Home loan EMI", "due_date": "2026-12-05", "amount_paise": 2345600 } ],
+  "inbox_status": [ { "uuid": "6f1c...", "status": "posted", "number": "PMT/2026-27/00042" } ]
+}
+```
+
+`inbox_status` lets the phone show "posted as PMT/2026-27/00042" next to an entry it sent. The PC writes to a temporary name and renames, so the phone never reads a half-written snapshot.
+
+---
+
+## 7. Voucher numbering
+
+| Option | Notes |
+|---|---|
+| **A. `<TYPE>/<FY>/<serial>`, e.g. `PMT/2026-27/00042` (recommended)** | Matches Indian practice. Serial restarts each fiscal year, per type. |
+| B. One global running number | Simpler, but harder to read and does not restart per year. |
+
+- Assigned by the PC only, at the moment of posting, inside the same database transaction as the post (from `voucher_counters`). Phone entries have a uuid but no number until posted.
+- A number is never reused. Deleting means voiding: the voucher stays, marked `void`, its number kept, and it drops out of reports.
+
+---
+
+## 8. Year-end close
+
+| Option | Notes |
+|---|---|
+| **A. Closing voucher + opening voucher, with preview (recommended)** | Fully visible in the ledger, reversible by voiding both. |
+| B. Compute opening balances on the fly, no vouchers | Less clutter, but the books never show the close and auditing is harder. |
+
+Steps:
+1. **Preview**: show each income and expense account's balance, the net surplus or deficit, and the new capital balance. Nothing is written yet.
+2. **Confirm**: on confirm, in one transaction:
+   - Post a `CLS` voucher dated 31 March that zeroes every income and expense account against the Capital account.
+   - Post an `OPN` voucher dated 1 April of the new year carrying forward every asset, liability and capital balance.
+   - Mark the old fiscal year `is_closed = 1`.
+3. **Reopen** (admin only): void both vouchers and set `is_closed = 0`. Logged in `audit_log`.
+
+---
+
+## 9. Open questions for you
+
+1. Two users (you and Dad) or one? This decides whether `users` and PINs are needed in v1.
+2. Should the phone also capture photos of bills? That would add an `attachments/` folder on Drive and a table on the PC.
+3. Is GST tracking needed, or is this purely household? (Assumed household, no GST.)
