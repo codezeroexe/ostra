@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Varavu.ViewModels"
+             x:Class="Varavu.Desktop.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel">
+  <!-- Placeholder. Analytics arrive in Phase 5. -->
+  <StackPanel Spacing="8">
+    <TextBlock Classes="h1" Text="Dashboard" />
+    <TextBlock Text="{Binding Summary}" />
+    <TextBlock Text="Cash and bank" FontWeight="SemiBold" Margin="0,12,0,0" />
+    <ItemsControl ItemsSource="{Binding CashAndBank}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:BalanceRow">
+          <Grid ColumnDefinitions="60,240,160" Margin="0,2">
+            <TextBlock Text="{Binding Code}" />
+            <TextBlock Grid.Column="1" Text="{Binding Name}" />
+            <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Balance}" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

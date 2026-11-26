@@ -1,10 +1,10 @@
 # Varavu spec (draft for review)
 
-Status: draft. Each section lists the options, then the recommendation. Mark anything you want changed and the spec gets updated before any code is written.
+Status: draft. Each section lists the options, then the recommendation. Mark anything you want changed. Phase 1 code follows the recommendations; deviations are listed in §10.
 
 ## 0. Shape of the system
 
-- **PC (Windows)** is the ledger. It owns the database, posts vouchers, assigns voucher numbers, runs reports and year-end.
+- **PC (Windows)** is the ledger. The desktop app is built with Avalonia, so it also runs on macOS for development and design review; it ships to the PC as a single `Varavu.exe`. It owns the database, posts vouchers, assigns voucher numbers, runs reports and year-end.
 - **Phone (Android)** only captures. It never edits or deletes the ledger. It writes new entries to Drive and reads a snapshot the PC leaves for it.
 - **Google Drive `appDataFolder`** is the mailbox between them. It is a hidden, app-private folder in the user's own Drive. No server of ours.
 
@@ -217,3 +217,28 @@ Steps:
 1. Two users (you and Dad) or one? This decides whether `users` and PINs are needed in v1.
 2. Should the phone also capture photos of bills? That would add an `attachments/` folder on Drive and a table on the PC.
 3. Is GST tracking needed, or is this purely household? (Assumed household, no GST.)
+
+---
+
+## 10. Desktop app: decisions made in Phase 1
+
+UI framework: **Avalonia 11** instead of WinUI 3, because WinUI only builds and runs on Windows and the UI is designed on a Mac. Compiled bindings only (`AvaloniaUseCompiledBindingsByDefault`, `x:DataType` on every view and template). Nullable on, warnings as errors, for every project.
+
+Layers: `Varavu.Core` (domain + SQLite, no UI) → `Varavu.ViewModels` (screen logic, no UI types) → `Varavu.Desktop` (Avalonia views). Core and view models are unit-tested; every view is rendered headless in a test.
+
+How the requirements' "edit" and "delete" (§6.2 of the requirements) map onto "posted vouchers are never edited" (§2 above):
+
+- **Delete** = void. The voucher keeps its number, shows as void with the reason, and drops out of balances.
+- **Edit** = void the original and post the corrected voucher in one transaction. The corrected voucher gets the next number; the original records `replaced_by_id` and the reason. A failed edit leaves the original untouched.
+- **Duplicate** = a new draft with the same type, narration and lines, today's date and a new uuid.
+- Every post, void, edit and master change writes an `audit_log` row in the same transaction.
+
+Database guards added beyond §2: vouchers are inserted as `draft` and only then set to `posted` (the balance trigger runs at that moment); triggers block changing or deleting posted vouchers and their lines, and inserting into a closed year. Schema version is tracked with `PRAGMA user_version`.
+
+Double-posting guard: each draft carries its uuid from the moment the screen opens. Posting the same uuid again returns the voucher already posted.
+
+Opening balances: entered per account and year, then posted as one `OPN` voucher dated 1 April. Any change voids that voucher and posts a new one (so the number moves on: `OPN/2026-27/00002`, …). **Assumption:** the difference between entered debits and credits goes to Capital (3001), since net worth is assets minus liabilities; Capital's own opening is not typed in.
+
+Default chart: an Indian household chart is seeded on first run (codes 1xxx assets, 2xxx liabilities, 3001 Capital, 4xxx income, 5xxx expenses). Capital is a system account: it cannot be deleted, deactivated or recoded. Accounts with history cannot be deleted, only deactivated; deactivated accounts cannot be posted to.
+
+Not in Phase 1 yet: login and roles (open question 1), year-end close (§8), reports and export (Phase 2), phone sync (§3–6).

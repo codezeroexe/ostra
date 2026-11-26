@@ -1,0 +1,37 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Varavu.ViewModels"
+             xmlns:views="using:Varavu.Desktop.Views"
+             x:Class="Varavu.Desktop.App"
+             RequestedThemeVariant="Light">
+  <!-- Placeholder look. Zero designs the real UI; replace freely. -->
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:DashboardViewModel"><views:DashboardView /></DataTemplate>
+    <DataTemplate DataType="vm:AccountsViewModel"><views:AccountsView /></DataTemplate>
+    <DataTemplate DataType="vm:OpeningBalancesViewModel"><views:OpeningBalancesView /></DataTemplate>
+    <DataTemplate DataType="vm:VoucherEntryViewModel"><views:VoucherEntryView /></DataTemplate>
+    <DataTemplate DataType="vm:VoucherListViewModel"><views:VoucherListView /></DataTemplate>
+  </Application.DataTemplates>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="#B3261E" />
+    </Style>
+    <Style Selector="Border.confirm">
+      <Setter Property="Background" Value="#FFF4D6" />
+      <Setter Property="BorderBrush" Value="#D0A748" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.amount">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+  </Application.Styles>
+</Application>

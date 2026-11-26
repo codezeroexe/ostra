@@ -1,0 +1,44 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Varavu.ViewModels"
+             x:Class="Varavu.Desktop.Views.VoucherListView"
+             x:DataType="vm:VoucherListViewModel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <TextBlock Classes="h1" Text="Vouchers" />
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" Margin="0,0,0,8">
+      <TextBox Text="{Binding Search}" Watermark="Search narration or number (PMT/2026-27/00001)" Width="380" />
+      <CheckBox Content="Show void" IsChecked="{Binding IncludeVoid}" />
+    </StackPanel>
+    <ListBox Grid.Row="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:VoucherRow">
+          <Grid ColumnDefinitions="170,100,*,130,70">
+            <TextBlock Text="{Binding Number}" />
+            <TextBlock Grid.Column="1" Text="{Binding Date}" />
+            <TextBlock Grid.Column="2" Text="{Binding Narration}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="3" Classes="amount" Text="{Binding Amount}" Margin="0,0,12,0" />
+            <TextBlock Grid.Column="4" Text="{Binding Status}" Foreground="Gray" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Row="3" Spacing="8" Margin="0,12,0,0">
+      <TextBlock Text="{Binding SelectedDetail}" FontFamily="Consolas,Menlo,monospace" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Duplicate" Command="{Binding DuplicateCommand}" />
+        <Button Content="Edit" Command="{Binding EditCommand}" />
+        <TextBox Text="{Binding VoidReason}" Watermark="Reason for deleting" Width="260" />
+        <Button Content="Delete (void)" Command="{Binding AskVoidCommand}" />
+      </StackPanel>
+      <Border Classes="confirm" IsVisible="{Binding IsConfirmingVoid}" HorizontalAlignment="Left">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ConfirmVoidText}" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Content="Yes, delete" Command="{Binding ConfirmVoidCommand}" />
+            <Button Content="Cancel" Command="{Binding CancelVoidCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

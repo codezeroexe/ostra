@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Varavu.ViewModels"
+             x:Class="Varavu.Desktop.Views.AccountsView"
+             x:DataType="vm:AccountsViewModel">
+  <Grid ColumnDefinitions="*,24,320" RowDefinitions="Auto,*">
+    <TextBlock Classes="h1" Text="Chart of accounts" Grid.ColumnSpan="3" />
+
+    <ListBox Grid.Row="1" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:AccountRow">
+          <Grid ColumnDefinitions="60,*,200,40,100">
+            <TextBlock Text="{Binding Code}" />
+            <TextBlock Grid.Column="1" Text="{Binding Name}" />
+            <TextBlock Grid.Column="2" Text="{Binding Group}" Foreground="Gray" />
+            <TextBlock Grid.Column="3" Text="{Binding NormalSide}" />
+            <TextBlock Grid.Column="4" Text="{Binding State}" Foreground="Gray" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <StackPanel Grid.Row="1" Grid.Column="2" Spacing="8">
+      <TextBlock Text="Code" />
+      <TextBox Text="{Binding Code}" />
+      <TextBlock Text="Name" />
+      <TextBox Text="{Binding Name}" />
+      <TextBlock Text="Group" />
+      <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding Group}" HorizontalAlignment="Stretch" />
+      <TextBlock Text="Normal side (blank = from group)" />
+      <ComboBox ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" HorizontalAlignment="Stretch" />
+      <WrapPanel>
+        <Button Content="New" Command="{Binding NewCommand}" Margin="0,0,6,6" />
+        <Button Content="Add" Command="{Binding AddCommand}" Margin="0,0,6,6" />
+        <Button Content="Save changes" Command="{Binding SaveCommand}" Margin="0,0,6,6" />
+        <Button Content="Activate / deactivate" Command="{Binding ToggleActiveCommand}" Margin="0,0,6,6" />
+        <Button Content="Delete" Command="{Binding AskDeleteCommand}" Margin="0,0,6,6" />
+      </WrapPanel>
+      <Border Classes="confirm" IsVisible="{Binding IsConfirmingDelete}">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ConfirmDeleteText}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Content="Delete" Command="{Binding ConfirmDeleteCommand}" />
+            <Button Content="Cancel" Command="{Binding CancelDeleteCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

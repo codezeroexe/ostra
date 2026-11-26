@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Varavu.ViewModels"
+        x:Class="Varavu.Desktop.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Varavu"
+        Width="1200" Height="760" MinWidth="900" MinHeight="560">
+  <DockPanel>
+    <!-- Top bar: name, fiscal year, date and time on every screen (§3.1). -->
+    <Border DockPanel.Dock="Top" Background="#4A3408" Padding="16,10">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <TextBlock Text="Varavu" Foreground="#FBE7A1" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding FiscalYearLabel}" Foreground="#FBE7A1" Margin="0,0,24,0" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{Binding Clock}" Foreground="#FBE7A1" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <!-- Status line: the current page's last result or error (§6.3). -->
+    <Border DockPanel.Dock="Bottom" Background="#F3EEE2" Padding="16,6">
+      <TextBlock Text="{Binding SelectedPage.Status}"
+                 Classes.error="{Binding SelectedPage.StatusIsError}"
+                 TextWrapping="Wrap" />
+    </Border>
+
+    <!-- Sidebar -->
+    <Border DockPanel.Dock="Left" Width="200" Background="#FAF7EF" BorderBrush="#E5DCC5" BorderThickness="0,0,1,0">
+      <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Background="Transparent" Margin="0,8">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:PageViewModel">
+            <TextBlock Text="{Binding Title}" Margin="8,4" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+
+    <ContentControl Content="{Binding SelectedPage}" Margin="24,16" />
+  </DockPanel>
+</Window>

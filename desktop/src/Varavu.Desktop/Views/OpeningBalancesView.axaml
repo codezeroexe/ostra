@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Varavu.ViewModels"
+             x:Class="Varavu.Desktop.Views.OpeningBalancesView"
+             x:DataType="vm:OpeningBalancesViewModel"
+             x:Name="Root">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Spacing="8">
+      <TextBlock Classes="h1" Text="Opening balances" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="Fiscal year" VerticalAlignment="Center" />
+        <TextBox Text="{Binding YearLabel}" Width="100" />
+        <Button Content="Load" Command="{Binding LoadYearCommand}" />
+      </StackPanel>
+      <TextBlock Text="{Binding Totals}" />
+      <TextBlock Text="{Binding VoucherInfo}" Foreground="Gray" Margin="0,0,0,8" />
+    </StackPanel>
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:OpeningRowViewModel">
+            <Grid ColumnDefinitions="60,260,160,90,80" Margin="0,2">
+              <TextBlock Text="{Binding Code}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
+              <TextBox Grid.Column="2" Text="{Binding AmountText}" HorizontalContentAlignment="Right" Watermark="0.00" />
+              <ComboBox Grid.Column="3" Margin="6,0"
+                        ItemsSource="{Binding #Root.((vm:OpeningBalancesViewModel)DataContext).Sides}"
+                        SelectedItem="{Binding Side}" />
+              <Button Grid.Column="4" Content="Save" Command="{Binding SaveCommand}" IsEnabled="{Binding IsDirty}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
