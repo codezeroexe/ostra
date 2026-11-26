@@ -96,6 +96,12 @@ public sealed partial class BackupViewModel : PageViewModel
             return;
         }
 
+        if (Books.SamePath(Path.GetFullPath(RestorePath), Path.GetFullPath(_livePath)))
+        {
+            Fail("That is the file Varavu is using now. Choose a backup.");
+            return;
+        }
+
         string? problem = Books.CheckBackup(RestorePath);
         if (problem is not null)
         {
@@ -127,21 +133,23 @@ public sealed partial class BackupViewModel : PageViewModel
 
         string? safety = null;
         string source = RestorePath;
+        string? problem = Books.CheckBackup(source);
+        if (problem is not null || Books.SamePath(Path.GetFullPath(source), Path.GetFullPath(_livePath)))
+        {
+            Fail(problem ?? "That is the file Varavu is using now. Choose a backup.");
+            return;
+        }
+
+        _books.Dispose();
         try
         {
-            string? problem = Books.CheckBackup(source);
-            if (problem is not null)
-            {
-                Fail(problem);
-                return;
-            }
-
-            _books.Dispose();
             safety = Books.Restore(source, _livePath, _now());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Fail(ex.Message);
+            // The books are already closed, so nothing else can run. Say so instead of leaving a broken screen.
+            NeedsRestart = true;
+            Fail($"The restore did not finish: {ex.Message} Close Varavu and open it again, then check your books.");
             return;
         }
 

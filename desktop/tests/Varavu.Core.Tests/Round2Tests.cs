@@ -107,4 +107,27 @@ public class Round2Tests
             File.Delete(file);
         }
     }
+
+    [Fact]
+    public void Backup_and_restore_refuse_the_live_file()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "varavu-live-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string live = Path.Combine(dir, "live.db");
+            using Books b = Books.Open(live);
+            IOException e1 = Assert.Throws<IOException>(() => b.Backup(live, overwrite: true));
+            Assert.Contains("using now", e1.Message, StringComparison.Ordinal);
+            IOException e2 = Assert.Throws<IOException>(() => Books.Restore(live, live, DateTime.Now));
+            Assert.Contains("using now", e2.Message, StringComparison.Ordinal);
+            Assert.Single(Directory.GetFiles(dir, "live.db*"), f => f.EndsWith("live.db", StringComparison.Ordinal));
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+    }
 }

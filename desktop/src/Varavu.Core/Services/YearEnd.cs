@@ -132,6 +132,23 @@ public sealed class YearEnd
         });
     }
 
+    /// <summary>How many vouchers (other than the carried-forward opening) are posted in the year after <paramref name="fy"/>.</summary>
+    public int NextYearVoucherCount(FiscalYear fy) =>
+        _years.Find(fy.Next) is { } next
+            ? Convert.ToInt32(
+                _db.Scalar("SELECT COUNT(*) FROM vouchers WHERE fy_id = $fy AND status = 'posted' AND type <> 'OPN'", null, ("$fy", next.Id)),
+                System.Globalization.CultureInfo.InvariantCulture)
+            : 0;
+
+    /// <summary>Years that were closed and then reopened and have not been closed again. The next year's opening balances are missing meanwhile.</summary>
+    public IReadOnlyList<FiscalYear> ReopenedYears() =>
+        _db.Query(
+            "SELECT fy.label FROM fiscal_years fy WHERE fy.is_closed = 0 " +
+            "AND EXISTS (SELECT 1 FROM vouchers v WHERE v.fy_id = fy.id AND v.type = 'CLS' AND v.status = 'void') " +
+            "AND NOT EXISTS (SELECT 1 FROM vouchers v WHERE v.fy_id = fy.id AND v.type = 'CLS' AND v.status = 'posted') ORDER BY fy.start_date",
+            r => FiscalYear.TryParseLabel(r.GetString(0), out FiscalYear y) ? y : default)
+            .ToList();
+
     private long? PostedId(long fyId, string type) =>
         _db.Scalar("SELECT id FROM vouchers WHERE fy_id = $fy AND type = $t AND status = 'posted' ORDER BY id DESC LIMIT 1", null, ("$fy", fyId), ("$t", type)) is long id ? id : null;
 

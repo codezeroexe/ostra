@@ -17,7 +17,8 @@ public sealed record VoucherRow(
     string Amount,
     string Status,
     bool IsVoid,
-    bool IsSystem);
+    bool IsSystem,
+    bool InClosedYear = false);
 
 /// <summary>
 /// Voucher register / Day Book (§6, §8.3): search by narration, number, account name or amount,
@@ -65,7 +66,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DuplicateCommand), nameof(EditCommand), nameof(AskVoidCommand))]
-    [NotifyPropertyChangedFor(nameof(SelectedDetail), nameof(ReplacedByNumber), nameof(ReplacesNumber), nameof(HasReplacedBy), nameof(HasReplaces))]
+    [NotifyPropertyChangedFor(nameof(SelectedDetail), nameof(ReplacedByNumber), nameof(ReplacesNumber), nameof(HasReplacedBy), nameof(HasReplaces), nameof(ChangeBlockedReason), nameof(HasChangeBlockedReason))]
     private VoucherRow? _selected;
 
     [ObservableProperty]
@@ -163,6 +164,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
         }
 
         var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => a.Name);
+        var closedYears = _books.Years.List().Where(y => y.IsClosed).Select(y => y.Id).ToHashSet();
         foreach (Voucher v in found.Where(v => TypeFilter.Value is null || v.Type == TypeFilter.Value).Reverse())
         {
             Rows.Add(new VoucherRow(
@@ -175,7 +177,8 @@ public sealed partial class VoucherListViewModel : PageViewModel
                 v.TotalDebit.ToDisplayString(),
                 v.Status == VoucherStatus.Void ? "Void" : "Posted",
                 v.Status == VoucherStatus.Void,
-                v.Type is VoucherType.OPN or VoucherType.CLS));
+                v.Type is VoucherType.OPN or VoucherType.CLS,
+                closedYears.Contains(v.FiscalYearId)));
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
@@ -203,7 +206,18 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
     private bool HasSelection() => Selected is not null;
 
-    private bool CanChange() => Selected is { IsVoid: false, IsSystem: false };
+    private bool CanChange() => Selected is { IsVoid: false, IsSystem: false, InClosedYear: false };
+
+    /// <summary>Why Edit and Void are unavailable for the selected voucher, shown beside them (N13).</summary>
+    public string ChangeBlockedReason => Selected switch
+    {
+        { IsVoid: true } => "This voucher is void.",
+        { IsSystem: true } => "Opening and closing vouchers are made by the app. Use Year-end close or Opening balances to change them.",
+        { InClosedYear: true } => "Its financial year is closed. Reopen the year on the Year-end close page to change it.",
+        _ => string.Empty,
+    };
+
+    public bool HasChangeBlockedReason => ChangeBlockedReason.Length > 0;
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private void Duplicate()

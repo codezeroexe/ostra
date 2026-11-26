@@ -129,7 +129,11 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         : $"New {Type.Label.ToLowerInvariant()} voucher";
 
     /// <summary>The date typed, or what is wrong with it. Null when fine.</summary>
-    public string? DateError => TryReadDate(out _) ? null : "Not a date. Use dd/mm/yyyy, for example 25/11/2026.";
+    public string? DateError => !TryReadDate(out DateOnly d)
+        ? "Not a date. Use dd/mm/yyyy, for example 25/11/2026."
+        : _books.Years.Find(FiscalYear.For(d)) is { IsClosed: true } closed
+            ? $"Financial year {closed.Label} is closed. Choose a date in an open year."
+            : null;
 
     private DateOnly Today => _books.Clock.Today;
 
@@ -158,6 +162,8 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
             line.RefreshBalance();
         }
 
+        OnPropertyChanged(nameof(DateError));
+        Recalculate();
         MoneyAccount = MoneyAccount is null
             ? Accounts.FirstOrDefault(a => a.Code == "1001") ?? Accounts.FirstOrDefault(a => a.IsCashOrBank)
             : Accounts.FirstOrDefault(a => a.Id == MoneyAccount.Id);

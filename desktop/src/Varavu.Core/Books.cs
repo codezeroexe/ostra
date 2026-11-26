@@ -71,6 +71,11 @@ public sealed class Books : IDisposable
     public void Backup(string path, bool overwrite = false)
     {
         string full = Path.GetFullPath(path);
+        if (IsLiveFile(full))
+        {
+            throw new IOException("That is the file Varavu is using now. Choose a different place for the backup.");
+        }
+
         string? dir = Path.GetDirectoryName(full);
         if (dir is not null)
         {
@@ -89,6 +94,13 @@ public sealed class Books : IDisposable
 
         Database.Execute("VACUUM INTO $p", null, ("$p", full));
     }
+
+    private bool IsLiveFile(string fullPath) =>
+        Database.Connection.DataSource is { Length: > 0 } live && live != ":memory:" && SamePath(Path.GetFullPath(live), fullPath);
+
+    /// <summary>Compares two full paths the way the operating system does.</summary>
+    public static bool SamePath(string a, string b) =>
+        string.Equals(a, b, OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
 
     /// <summary>Checks that a file is an intact Varavu backup this version can open. Returns null if fine, else the reason.</summary>
     public static string? CheckBackup(string path)
@@ -134,13 +146,18 @@ public sealed class Books : IDisposable
     /// </summary>
     public static string? Restore(string backupPath, string livePath, DateTime now)
     {
+        string live = Path.GetFullPath(livePath);
+        if (SamePath(Path.GetFullPath(backupPath), live))
+        {
+            throw new IOException("That is the file Varavu is using now. Choose a backup.");
+        }
+
         string? problem = CheckBackup(backupPath);
         if (problem is not null)
         {
             throw new IOException(problem);
         }
 
-        string live = Path.GetFullPath(livePath);
         string? safety = null;
         if (File.Exists(live))
         {

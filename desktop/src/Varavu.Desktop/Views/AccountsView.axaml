@@ -3,17 +3,17 @@
              xmlns:vm="using:Varavu.ViewModels"
              x:Class="Varavu.Desktop.Views.AccountsView"
              x:DataType="vm:AccountsViewModel">
-  <Grid ColumnDefinitions="*,24,320" RowDefinitions="Auto,*">
+  <Grid ColumnDefinitions="*,16,300" RowDefinitions="Auto,*">
     <TextBlock Classes="h1" Text="Chart of accounts" Grid.ColumnSpan="3" />
 
     <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True" GridLinesVisibility="Horizontal">
       <DataGrid.Columns>
-        <DataGridTextColumn x:DataType="vm:AccountRow" Header="Code" Binding="{Binding Code}" Width="80" />
-        <DataGridTextColumn x:DataType="vm:AccountRow" Header="Name" Binding="{Binding Name}" Width="*" />
-        <DataGridTextColumn x:DataType="vm:AccountRow" Header="Group" Binding="{Binding Group}" Width="200" />
-        <DataGridTextColumn x:DataType="vm:AccountRow" Header="Normal balance" Binding="{Binding NormalSide}" Width="150" />
-        <DataGridTextColumn x:DataType="vm:AccountRow" Header="State" Binding="{Binding State}" Width="100" />
+        <DataGridTextColumn x:DataType="vm:AccountRow" Header="Code" Binding="{Binding Code}" Width="70" />
+        <DataGridTextColumn x:DataType="vm:AccountRow" Header="Name" Binding="{Binding Name}" Width="*" MinWidth="190" />
+        <DataGridTextColumn x:DataType="vm:AccountRow" Header="Group" Binding="{Binding Group}" Width="210" />
+        <DataGridTextColumn x:DataType="vm:AccountRow" Header="Normal balance" Binding="{Binding NormalSide}" Width="140" />
+        <DataGridTextColumn x:DataType="vm:AccountRow" Header="State" Binding="{Binding State}" Width="90" />
       </DataGrid.Columns>
     </DataGrid>
 

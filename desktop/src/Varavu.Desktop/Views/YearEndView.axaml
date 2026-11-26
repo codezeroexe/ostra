@@ -14,9 +14,7 @@
       <TextBlock Text="{Binding StateText}" Classes="muted" TextWrapping="Wrap" />
       <TextBlock Text="{Binding BlockedReason}" Classes="warning" TextWrapping="Wrap" IsVisible="{Binding HasBlockedReason}" />
       <TextBlock Text="{Binding ResultText}" FontWeight="SemiBold" TextWrapping="Wrap" />
-    </StackPanel>
-
-    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+    <StackPanel Spacing="8" Margin="0,4,0,12">
       <StackPanel Orientation="Horizontal" Spacing="8">
         <Button Content="Close this year" Command="{Binding AskCloseCommand}" />
         <TextBox Text="{Binding ReopenReason}" PlaceholderText="Reason for reopening" Width="260"
@@ -33,6 +31,7 @@
           </StackPanel>
         </StackPanel>
       </Border>
+    </StackPanel>
     </StackPanel>
 
     <ScrollViewer>

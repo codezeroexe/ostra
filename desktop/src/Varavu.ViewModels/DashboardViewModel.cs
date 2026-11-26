@@ -19,6 +19,11 @@ public sealed partial class DashboardViewModel : PageViewModel
 
     public string Summary { get; private set; } = string.Empty;
 
+    /// <summary>A reminder while a year is reopened: the next year's opening balances are missing until it is closed again.</summary>
+    public string Notice { get; private set; } = string.Empty;
+
+    public bool HasNotice => Notice.Length > 0;
+
     public override void Refresh()
     {
         FiscalYear current = FiscalYear.For(_books.Clock.Today);
@@ -46,9 +51,15 @@ public sealed partial class DashboardViewModel : PageViewModel
             int count = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id)).Count;
             Summary = shown.Year == current
                 ? $"{count} voucher(s) posted in {current.Label}."
-                : $"Nothing posted in {current.Label} yet. Showing the closing position of {shown.Label} ({count} voucher(s)); the new year's opening balances are not carried forward automatically yet.";
+                : $"Nothing posted in {current.Label} yet. Showing the closing position of {shown.Label} ({count} voucher(s)); close {shown.Label} on the Year-end close page to carry its balances into {current.Label}.";
         }
 
+        IReadOnlyList<FiscalYear> reopened = _books.YearEnd.ReopenedYears();
+        Notice = reopened.Count == 0
+            ? string.Empty
+            : $"{string.Join(", ", reopened.Select(y => y.Label))} {(reopened.Count == 1 ? "is" : "are")} reopened. Opening balances of the following year are missing until you close it again on the Year-end close page.";
+        OnPropertyChanged(nameof(Notice));
+        OnPropertyChanged(nameof(HasNotice));
         OnPropertyChanged(nameof(CashAndBank));
         OnPropertyChanged(nameof(Summary));
     }

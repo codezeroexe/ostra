@@ -148,4 +148,21 @@ public class YearEndTests
         ((FixedClock)c.Clock).UtcNow = new DateTime(2028, 4, 2, 10, 0, 0, DateTimeKind.Utc);
         Assert.Contains("Close 2026-27 first", c.YearEnd.Preview(Fy.Next).BlockedReason, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Reopening_reports_next_year_entries_and_remembers_the_year_is_reopened()
+    {
+        using Books b = Year();
+        b.YearEnd.Close(Fy);
+        Assert.Equal(0, b.YearEnd.NextYearVoucherCount(Fy));
+        b.Vouchers.Post(VoucherDraft.New(VoucherType.PMT, new DateOnly(2027, 4, 3), "April",
+            DraftLine.Dr(b.Id("5102"), Rs(300)), DraftLine.Cr(b.Id("1001"), Rs(300), PaymentMode.Cash)));
+        Assert.Equal(1, b.YearEnd.NextYearVoucherCount(Fy));
+        Assert.Empty(b.YearEnd.ReopenedYears());
+
+        b.YearEnd.Reopen(Fy, "Fix March");
+        Assert.Equal(new[] { Fy }, b.YearEnd.ReopenedYears());
+        b.YearEnd.Close(Fy);
+        Assert.Empty(b.YearEnd.ReopenedYears());
+    }
 }

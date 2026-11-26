@@ -713,4 +713,85 @@ public class Round2ViewModelTests
             }
         }
     }
+
+    [Fact]
+    public void Closed_year_is_flagged_as_soon_as_the_date_is_typed_and_register_explains_why_edit_is_off()
+    {
+        using Books books = Helpers.NewBooks();
+        books.Fund();
+        books.PostPayment("5102", 450, string.Empty, new DateOnly(2026, 11, 5));
+        ((FixedClock)books.Clock).UtcNow = new DateTime(2027, 4, 2, 10, 0, 0, DateTimeKind.Utc);
+        books.YearEnd.Close(new FiscalYear(2026));
+
+        var entry = new VoucherEntryViewModel(books);
+        entry.Refresh();
+        entry.DateText = "05/11/2026";
+        Assert.Contains("is closed", entry.DateError, StringComparison.Ordinal);
+        entry.Lines[0].Account = entry.Acc("5102");
+        entry.Lines[0].AmountText = "10";
+        Assert.Contains("is closed", entry.PostBlockedReason, StringComparison.Ordinal);
+        Assert.False(entry.AskPostCommand.CanExecute(null));
+
+        var list = new VoucherListViewModel(books, (_, _) => { });
+        list.Refresh();
+        list.Selected = list.Rows.First(r => r.Type == "Payment");
+        Assert.False(list.EditCommand.CanExecute(null));
+        Assert.False(list.AskVoidCommand.CanExecute(null));
+        Assert.Contains("closed", list.ChangeBlockedReason, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Reopen_confirmation_warns_about_next_year_entries_and_dashboard_reminds()
+    {
+        using Books books = Helpers.NewBooks();
+        books.Fund();
+        books.PostPayment("5102", 450, string.Empty, new DateOnly(2026, 11, 5));
+        ((FixedClock)books.Clock).UtcNow = new DateTime(2027, 4, 2, 10, 0, 0, DateTimeKind.Utc);
+        books.YearEnd.Close(new FiscalYear(2026));
+        books.PostPayment("5102", 300, string.Empty, new DateOnly(2027, 4, 3));
+
+        var vm = new YearEndViewModel(books);
+        vm.Refresh();
+        vm.ReopenReason = "Fix March";
+        vm.AskReopenCommand.Execute(null);
+        Assert.Contains("already has 1 voucher", vm.ConfirmText, StringComparison.Ordinal);
+        vm.ConfirmActionCommand.Execute(null);
+
+        var dash = new DashboardViewModel(books);
+        dash.Refresh();
+        Assert.True(dash.HasNotice);
+        Assert.Contains("2026-27", dash.Notice, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Backup_refuses_the_live_file_and_a_failed_restore_asks_for_a_restart()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "varavu-vm2-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string live = Path.Combine(dir, "live.db");
+            Books books = Books.Open(live);
+            var vm = new BackupViewModel(books, live, Path.Combine(dir, "b"));
+            vm.RestorePath = live;
+            vm.AskRestoreCommand.Execute(null);
+            Assert.True(vm.StatusIsError);
+            Assert.False(vm.IsConfirming);
+            Assert.False(vm.NeedsRestart);
+            Assert.Contains("using now", vm.Status, StringComparison.Ordinal);
+
+            vm.BackupPath = live;
+            vm.BackUpCommand.Execute(null);
+            vm.ConfirmActionCommand.Execute(null);
+            Assert.True(vm.StatusIsError);
+            Assert.Contains("using now", vm.Status, StringComparison.Ordinal);
+            books.Dispose();
+        }
+        finally
+        {
+            if (Directory.Exists(dir))
+            {
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+    }
 }

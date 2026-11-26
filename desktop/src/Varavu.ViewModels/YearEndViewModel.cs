@@ -186,6 +186,10 @@ public sealed partial class YearEndViewModel : PageViewModel
 
         _confirmingReopen = true;
         OnPropertyChanged(nameof(ConfirmButtonText));
-        ConfirmText = $"Reopen {YearLabel}? The closing voucher and the carried-forward opening voucher of the next year are voided, and {YearLabel} can be changed again.";
+        int later = FiscalYear.TryParseLabel(YearLabel, out FiscalYear fy) ? _books.YearEnd.NextYearVoucherCount(fy) : 0;
+        string warning = later == 0
+            ? string.Empty
+            : $" {fy.Next.Label} already has {later} voucher(s). Until {YearLabel} is closed again, its opening balances are missing and its balances will be wrong.";
+        ConfirmText = $"Reopen {YearLabel}? The closing voucher and the carried-forward opening voucher of the next year are voided, and {YearLabel} can be changed again.{warning} Close {YearLabel} again when you have finished.";
     }
 }
