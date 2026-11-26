@@ -6,5 +6,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>
     <Deterministic>true</Deterministic>
+    <!-- Targets .NET 8. Avalonia 12's analyzers need the .NET 10 SDK to compile (see global.json);
+         RollForward lets dotnet run / dotnet test use the .NET 10 runtime when 8 is not installed.
+         The published Windows exe is self-contained and needs neither. -->
+    <RollForward>Major</RollForward>
   </PropertyGroup>
 </Project>

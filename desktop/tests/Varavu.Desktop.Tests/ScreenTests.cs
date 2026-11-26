@@ -70,7 +70,7 @@ public class ScreenTests
             if (dir is not null)
             {
                 Directory.CreateDirectory(dir);
-                frame!.Save(Path.Combine(dir, page.Title.Replace(' ', '-').ToLowerInvariant() + ".png"));
+                frame!.Save(Path.Combine(dir, page.Title.Replace(' ', '-').ToLowerInvariant() + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             }
         }
 

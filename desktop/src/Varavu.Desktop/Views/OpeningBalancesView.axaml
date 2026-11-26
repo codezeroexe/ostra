@@ -15,22 +15,27 @@
       <TextBlock Text="{Binding Totals}" />
       <TextBlock Text="{Binding VoucherInfo}" Foreground="Gray" Margin="0,0,0,8" />
     </StackPanel>
-    <ScrollViewer>
-      <ItemsControl ItemsSource="{Binding Rows}">
-        <ItemsControl.ItemTemplate>
+    <DataGrid ItemsSource="{Binding Rows}" CanUserSortColumns="False" GridLinesVisibility="Horizontal" SelectionMode="Single">
+      <DataGrid.Columns>
+        <DataGridTextColumn x:DataType="vm:OpeningRowViewModel" Header="Code" Binding="{Binding Code}" IsReadOnly="True" Width="80" />
+        <DataGridTextColumn x:DataType="vm:OpeningRowViewModel" Header="Account" Binding="{Binding Name}" IsReadOnly="True" Width="*" />
+        <DataGridTemplateColumn x:DataType="vm:OpeningRowViewModel" Header="Amount" Width="170">
           <DataTemplate x:DataType="vm:OpeningRowViewModel">
-            <Grid ColumnDefinitions="60,260,160,90,80" Margin="0,2">
-              <TextBlock Text="{Binding Code}" VerticalAlignment="Center" />
-              <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
-              <TextBox Grid.Column="2" Text="{Binding AmountText}" HorizontalContentAlignment="Right" Watermark="0.00" />
-              <ComboBox Grid.Column="3" Margin="6,0"
-                        ItemsSource="{Binding #Root.((vm:OpeningBalancesViewModel)DataContext).Sides}"
-                        SelectedItem="{Binding Side}" />
-              <Button Grid.Column="4" Content="Save" Command="{Binding SaveCommand}" IsEnabled="{Binding IsDirty}" />
-            </Grid>
+            <TextBox Text="{Binding AmountText}" HorizontalContentAlignment="Right" PlaceholderText="0.00" Margin="2" />
           </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </ScrollViewer>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:OpeningRowViewModel" Header="Dr / Cr" Width="100">
+          <DataTemplate x:DataType="vm:OpeningRowViewModel">
+            <ComboBox ItemsSource="{Binding #Root.((vm:OpeningBalancesViewModel)DataContext).Sides}"
+                      SelectedItem="{Binding Side}" Margin="2" HorizontalAlignment="Stretch" />
+          </DataTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:OpeningRowViewModel" Header="" Width="90">
+          <DataTemplate x:DataType="vm:OpeningRowViewModel">
+            <Button Content="Save" Command="{Binding SaveCommand}" IsEnabled="{Binding IsDirty}" Margin="2" />
+          </DataTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
   </DockPanel>
 </UserControl>

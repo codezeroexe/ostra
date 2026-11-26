@@ -6,28 +6,29 @@
   <Grid RowDefinitions="Auto,Auto,*,Auto">
     <TextBlock Classes="h1" Text="Vouchers" />
     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" Margin="0,0,0,8">
-      <TextBox Text="{Binding Search}" Watermark="Search narration or number (PMT/2026-27/00001)" Width="380" />
+      <TextBox Text="{Binding Search}" PlaceholderText="Search narration or number (PMT/2026-27/00001)" Width="380" />
       <CheckBox Content="Show void" IsChecked="{Binding IncludeVoid}" />
     </StackPanel>
-    <ListBox Grid.Row="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}">
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="vm:VoucherRow">
-          <Grid ColumnDefinitions="170,100,*,130,70">
-            <TextBlock Text="{Binding Number}" />
-            <TextBlock Grid.Column="1" Text="{Binding Date}" />
-            <TextBlock Grid.Column="2" Text="{Binding Narration}" TextTrimming="CharacterEllipsis" />
-            <TextBlock Grid.Column="3" Classes="amount" Text="{Binding Amount}" Margin="0,0,12,0" />
-            <TextBlock Grid.Column="4" Text="{Binding Status}" Foreground="Gray" />
-          </Grid>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
+    <DataGrid Grid.Row="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+              IsReadOnly="True" CanUserSortColumns="True" GridLinesVisibility="Horizontal">
+      <DataGrid.Columns>
+        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Number" Binding="{Binding Number}" Width="180" />
+        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Date" Binding="{Binding Date}" Width="110" />
+        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Narration" Binding="{Binding Narration}" Width="*" />
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Amount" Width="140">
+          <DataTemplate x:DataType="vm:VoucherRow">
+            <TextBlock Classes="amount" Text="{Binding Amount}" VerticalAlignment="Center" Margin="0,0,12,0" />
+          </DataTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Status" Binding="{Binding Status}" Width="90" />
+      </DataGrid.Columns>
+    </DataGrid>
     <StackPanel Grid.Row="3" Spacing="8" Margin="0,12,0,0">
       <TextBlock Text="{Binding SelectedDetail}" FontFamily="Consolas,Menlo,monospace" />
       <StackPanel Orientation="Horizontal" Spacing="8">
         <Button Content="Duplicate" Command="{Binding DuplicateCommand}" />
         <Button Content="Edit" Command="{Binding EditCommand}" />
-        <TextBox Text="{Binding VoidReason}" Watermark="Reason for deleting" Width="260" />
+        <TextBox Text="{Binding VoidReason}" PlaceholderText="Reason for deleting" Width="260" />
         <Button Content="Delete (void)" Command="{Binding AskVoidCommand}" />
       </StackPanel>
       <Border Classes="confirm" IsVisible="{Binding IsConfirmingVoid}" HorizontalAlignment="Left">

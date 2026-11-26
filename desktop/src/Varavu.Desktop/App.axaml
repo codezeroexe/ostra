@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Varavu.ViewModels"
              xmlns:views="using:Varavu.Desktop.Views"
+             xmlns:semi="https://irihi.tech/semi"
              x:Class="Varavu.Desktop.App"
              RequestedThemeVariant="Light">
   <!-- Placeholder look. Zero designs the real UI; replace freely. -->
@@ -13,7 +14,8 @@
     <DataTemplate DataType="vm:VoucherListViewModel"><views:VoucherListView /></DataTemplate>
   </Application.DataTemplates>
   <Application.Styles>
-    <FluentTheme />
+    <semi:SemiTheme Locale="en-US" />
+    <semi:DataGridSemiTheme />
     <Style Selector="TextBlock.h1">
       <Setter Property="FontSize" Value="22" />
       <Setter Property="FontWeight" Value="SemiBold" />

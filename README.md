@@ -2,7 +2,7 @@
 
 A personal double-entry accounting app.
 
-- `desktop/` — the ledger app for the PC: C# .NET 8, Avalonia 11 (compiled bindings only, nullable on, warnings as errors), SQLite via Microsoft.Data.Sqlite, ClosedXML for Excel and QuestPDF for PDFs (from Phase 2). Runs on macOS for development, ships as a Windows `.exe`.
+- `desktop/` — the ledger app for the PC: C# targeting .NET 8, Avalonia 12.1 with the Semi.Avalonia theme and Semi DataGrid (compiled bindings only, nullable on, warnings as errors), SQLite via Microsoft.Data.Sqlite, ClosedXML for Excel and QuestPDF for PDFs (from Phase 2). Runs on macOS for development, ships as a Windows `.exe`.
 - `android/` — the capture app: Kotlin, Jetpack Compose, Room. Sideloaded APK, not on any store.
 - `docs/` — the spec. Start with [docs/SPEC.md](docs/SPEC.md).
 - `assets/logo/` — logo files.
@@ -11,7 +11,7 @@ Sync runs through Google Sign-In and the Google Drive `appDataFolder`. The phone
 
 ## Desktop app
 
-Needs the .NET 8 SDK: https://dotnet.microsoft.com/download/dotnet/8.0 (macOS Arm64 installer on an Apple Silicon Mac).
+Needs the .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0 (macOS Arm64 installer on an Apple Silicon Mac). The code targets .NET 8, but Avalonia 12's build tools need the newer compiler; `desktop/global.json` pins the SDK.
 
 ```sh
 cd desktop
