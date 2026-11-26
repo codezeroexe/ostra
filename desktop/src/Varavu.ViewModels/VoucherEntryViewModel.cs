@@ -9,14 +9,20 @@ using Varavu.Core.Domain;
 namespace Varavu.ViewModels;
 
 /// <summary>
-/// Manual voucher entry (§6.1). Totals and the difference update as you type; Post stays
-/// disabled until debits equal credits. Posting asks for confirmation first (§6.3).
-/// The draft keeps one uuid until it posts, so a double click or retry never posts twice.
+/// Manual voucher entry (§6.1). Payments and receipts use quick entry: pick the cash or bank
+/// account once, then list the other accounts with an amount each. Journals and contras (or any
+/// voucher with lines on both sides) use the full Dr/Cr grid. Post stays disabled while anything is
+/// wrong, and <see cref="PostBlockedReason"/> says what. Posting asks for confirmation (§6.3) and
+/// lists any soft warnings. The draft keeps one uuid until it posts, so a double click or retry
+/// never posts twice.
 /// </summary>
 public sealed partial class VoucherEntryViewModel : PageViewModel
 {
     private readonly Books _books;
     private Guid _uuid = Guid.NewGuid();
+    private bool _rebuilding;
+    private bool _shownQuick;
+    private VoucherType _shownType = VoucherType.PMT;
 
     public VoucherEntryViewModel(Books books)
         : base("New voucher")
@@ -24,6 +30,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         _books = books;
         _type = Options.EntryTypes[0];
         _dateText = DateInput.ToDisplay(books.Clock.Today);
+        _moneyMode = Options.PaymentModes[0];
         Lines.CollectionChanged += OnLinesChanged;
         Reset();
     }
@@ -36,17 +43,37 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
 
     public ObservableCollection<EntryLineViewModel> Lines { get; } = new();
 
+    /// <summary>Why the voucher cannot be posted, found when Post was pressed.</summary>
     public ObservableCollection<string> Errors { get; } = new();
 
+    /// <summary>Soft warnings shown in the confirmation. They never block posting.</summary>
+    public ObservableCollection<string> Warnings { get; } = new();
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Heading))]
+    [NotifyPropertyChangedFor(nameof(Heading), nameof(IsQuick), nameof(IsFull), nameof(MoneyAccountLabel), nameof(AmountHeader))]
     private Option<VoucherType> _type;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DateError))]
     private string _dateText;
 
     [ObservableProperty]
     private string _narration = string.Empty;
+
+    /// <summary>Show the full Dr/Cr grid even for a payment or receipt.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsQuick), nameof(IsFull))]
+    private bool _useFullGrid;
+
+    /// <summary>Quick entry: the cash, bank or card account paid from (payment) or received into (receipt).</summary>
+    [ObservableProperty]
+    private AccountOption? _moneyAccount;
+
+    [ObservableProperty]
+    private Option<PaymentMode?> _moneyMode;
+
+    [ObservableProperty]
+    private string _moneyRef = string.Empty;
 
     [ObservableProperty]
     private string _totalDebitText = "₹0.00";
@@ -57,9 +84,11 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
     [ObservableProperty]
     private string _differenceText = string.Empty;
 
+    /// <summary>Empty when the voucher can be posted. Otherwise the reason Post is disabled.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AskPostCommand))]
-    private bool _isBalanced;
+    [NotifyPropertyChangedFor(nameof(IsBalanced))]
+    private string _postBlockedReason = string.Empty;
 
     /// <summary>When set, posting replaces this voucher (void + repost) instead of adding a new one.</summary>
     [ObservableProperty]
@@ -73,29 +102,65 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
     [NotifyPropertyChangedFor(nameof(IsConfirming))]
     private string _confirmText = string.Empty;
 
+    public bool IsBalanced => PostBlockedReason.Length == 0;
+
     public bool IsConfirming => ConfirmText.Length > 0;
 
     public bool IsAmending => AmendingId is not null;
+
+    public bool HasWarnings => Warnings.Count > 0;
+
+    /// <summary>Payments and receipts without a reason to use the full grid.</summary>
+    public bool IsQuick => !UseFullGrid && Type.Value is VoucherType.PMT or VoucherType.RCT;
+
+    public bool IsFull => !IsQuick;
+
+    public string MoneyAccountLabel => Type.Value == VoucherType.RCT ? "Received into" : "Paid from";
+
+    public string AmountHeader => Type.Value == VoucherType.RCT ? "Received from" : "Paid to";
+
+    public string ConfirmButtonText => HasWarnings ? "Post anyway" : "Yes, post";
 
     public string Heading => AmendingId is long id
         ? $"Edit {_books.Vouchers.Get(id).Number}"
         : $"New {Type.Label.ToLowerInvariant()} voucher";
 
+    /// <summary>The date typed, or what is wrong with it. Null when fine.</summary>
+    public string? DateError => TryReadDate(out _) ? null : "Not a date. Use dd/mm/yyyy, for example 25/11/2026.";
+
+    private DateOnly Today => _books.Clock.Today;
+
+    private bool TryReadDate(out DateOnly date) => DateInput.TryParse(DateText, Today, out date);
+
+    /// <summary>Rewrites a short date ("5", "5/11") in full as dd/mm/yyyy. Called when the date box loses focus.</summary>
+    public void NormalizeDate()
+    {
+        if (TryReadDate(out DateOnly d))
+        {
+            DateText = DateInput.ToDisplay(d);
+        }
+    }
+
     public override void Refresh()
     {
         Accounts.Clear();
-        foreach (var a in _books.Accounts.ListAccounts(includeInactive: false))
+        foreach (Core.Domain.Account a in _books.Accounts.ListAccounts(includeInactive: false))
         {
-            Accounts.Add(AccountOption.From(a));
+            Accounts.Add(AccountOption.From(a, _books.Accounts.IsCashOrBank(a)));
         }
 
         foreach (EntryLineViewModel line in Lines)
         {
             line.Account = line.Account is null ? null : Accounts.FirstOrDefault(a => a.Id == line.Account.Id);
+            line.RefreshBalance();
         }
+
+        MoneyAccount = MoneyAccount is null
+            ? Accounts.FirstOrDefault(a => a.Code == "1001") ?? Accounts.FirstOrDefault(a => a.IsCashOrBank)
+            : Accounts.FirstOrDefault(a => a.Id == MoneyAccount.Id);
     }
 
-    /// <summary>Starts a blank voucher with two empty lines.</summary>
+    /// <summary>Starts a blank voucher. The date, type and money account stay, as when keying in a run of entries from a passbook.</summary>
     [RelayCommand]
     public void Reset()
     {
@@ -104,11 +169,14 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         AmendReason = string.Empty;
         ConfirmText = string.Empty;
         Narration = string.Empty;
-        DateText = DateInput.ToDisplay(_books.Clock.Today);
+        MoneyRef = string.Empty;
         Errors.Clear();
+        Warnings.Clear();
+        OnPropertyChanged(nameof(HasWarnings));
+        _shownQuick = IsQuick;
+        _shownType = Type.Value;
         Lines.Clear();
-        Lines.Add(new EntryLineViewModel());
-        Lines.Add(new EntryLineViewModel());
+        FillBlankLines(IsQuick ? 3 : 2);
         Recalculate();
     }
 
@@ -120,44 +188,236 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         AmendingId = amendId;
         AmendReason = string.Empty;
         ConfirmText = string.Empty;
-        Type = Types.FirstOrDefault(t => t.Value == draft.Type) ?? Types[0];
-        DateText = DateInput.ToDisplay(draft.Date);
-        Narration = draft.Narration;
         Errors.Clear();
-        Lines.Clear();
-        foreach (DraftLine l in draft.Lines)
+        Warnings.Clear();
+        OnPropertyChanged(nameof(HasWarnings));
+
+        _rebuilding = true;
+        try
         {
-            Lines.Add(new EntryLineViewModel
-            {
-                Account = Accounts.FirstOrDefault(a => a.Id == l.AccountId),
-                DebitText = l.Debit.IsZero ? string.Empty : l.Debit.ToIndianString(),
-                CreditText = l.Credit.IsZero ? string.Empty : l.Credit.ToIndianString(),
-                PaymentMode = PaymentModes.First(p => p.Value == l.PaymentMode),
-                Reference = l.Reference ?? string.Empty,
-            });
+            Type = Types.FirstOrDefault(t => t.Value == draft.Type) ?? Types[0];
+            DateText = DateInput.ToDisplay(draft.Date);
+            Narration = draft.Narration;
+            bool fits = Type.Value is VoucherType.PMT or VoucherType.RCT && TryQuickLayout(draft.Lines, Type.Value, out _, out _);
+            UseFullGrid = !fits && Type.Value is VoucherType.PMT or VoucherType.RCT;
+            Populate(draft.Lines, IsQuick, Type.Value);
+        }
+        finally
+        {
+            _rebuilding = false;
         }
 
+        _shownQuick = IsQuick;
+        _shownType = Type.Value;
         Recalculate();
-        Ok(amendId is null ? "Copied. Check the date and amounts, then post." : "Editing. Posting voids the original and posts this as a new number.");
+        Ok(amendId is null
+            ? "Copied. Check the date and amounts, then post."
+            : "Editing. Posting voids the original and posts this as a new number.");
+    }
+
+    partial void OnTypeChanged(Option<VoucherType> value) => Relayout();
+
+    partial void OnUseFullGridChanged(bool value) => Relayout();
+
+    partial void OnDateTextChanged(string value) => Recalculate();
+
+    partial void OnMoneyAccountChanged(AccountOption? value) => Recalculate();
+
+    partial void OnMoneyModeChanged(Option<PaymentMode?> value) => Recalculate();
+
+    /// <summary>The layout (quick or full grid) or the payment/receipt side changed: carry the typed lines across.</summary>
+    private void Relayout()
+    {
+        if (_rebuilding)
+        {
+            return;
+        }
+
+        bool wasQuick = _shownQuick;
+        VoucherType wasType = _shownType;
+        List<DraftLine> lines = Capture(wasQuick, wasType);
+        bool toQuick = IsQuick;
+        if (toQuick && !TryQuickLayout(lines, Type.Value, out _, out _) && lines.Count(l => !IsBlankDraftLine(l)) > 0)
+        {
+            // The typed lines don't fit one-sided entry: keep the full grid and say so.
+            _rebuilding = true;
+            UseFullGrid = true;
+            _rebuilding = false;
+            toQuick = false;
+            Ok("This voucher has lines on both sides, so the full Dr/Cr grid is shown.");
+        }
+
+        _rebuilding = true;
+        try
+        {
+            Populate(lines, toQuick, Type.Value);
+        }
+        finally
+        {
+            _rebuilding = false;
+        }
+
+        _shownQuick = toQuick;
+        _shownType = Type.Value;
+        OnPropertyChanged(nameof(IsQuick));
+        OnPropertyChanged(nameof(IsFull));
+        Recalculate();
+    }
+
+    private static bool IsBlankDraftLine(DraftLine l) => l.AccountId == 0 && l.Debit.IsZero && l.Credit.IsZero;
+
+    /// <summary>Reads the lines as typed, whatever their layout, ignoring parse errors.</summary>
+    private List<DraftLine> Capture(bool quick, VoucherType type)
+    {
+        var list = new List<DraftLine>();
+        if (quick)
+        {
+            Money total = Money.Zero;
+            foreach (EntryLineViewModel l in Lines.Where(l => !l.IsBlank))
+            {
+                total += l.Amount;
+                list.Add(type == VoucherType.PMT
+                    ? new DraftLine(l.Account?.Id ?? 0, l.Amount, Money.Zero)
+                    : new DraftLine(l.Account?.Id ?? 0, Money.Zero, l.Amount));
+            }
+
+            if (MoneyAccount is not null || !total.IsZero)
+            {
+                list.Add(type == VoucherType.PMT
+                    ? new DraftLine(MoneyAccount?.Id ?? 0, Money.Zero, total, MoneyMode.Value, Blank(MoneyRef))
+                    : new DraftLine(MoneyAccount?.Id ?? 0, total, Money.Zero, MoneyMode.Value, Blank(MoneyRef)));
+            }
+        }
+        else
+        {
+            foreach (EntryLineViewModel l in Lines.Where(l => !l.IsBlank))
+            {
+                list.Add(new DraftLine(l.Account?.Id ?? 0, l.Debit, l.Credit, l.PaymentMode.Value, Blank(l.Reference)));
+            }
+        }
+
+        return list;
+    }
+
+    /// <summary>
+    /// A payment fits quick entry when exactly one line is on the money side (credit for a payment,
+    /// debit for a receipt) and every other line is on the opposite side.
+    /// </summary>
+    private static bool TryQuickLayout(IReadOnlyList<DraftLine> lines, VoucherType type, out DraftLine? money, out List<DraftLine> others)
+    {
+        bool payment = type == VoucherType.PMT;
+        List<DraftLine> moneySide = lines.Where(l => payment ? !l.Credit.IsZero : !l.Debit.IsZero).ToList();
+        others = lines.Where(l => payment ? l.Credit.IsZero : l.Debit.IsZero).ToList();
+        money = moneySide.Count == 1 ? moneySide[0] : null;
+        bool otherSideOnly = others.All(l => payment ? !l.Debit.IsZero || l.AccountId != 0 : !l.Credit.IsZero || l.AccountId != 0);
+        bool bothSides = lines.Any(l => !l.Debit.IsZero && !l.Credit.IsZero);
+        return !bothSides && otherSideOnly && (money is not null || moneySide.Count == 0);
+    }
+
+    private void Populate(IReadOnlyList<DraftLine> lines, bool quick, VoucherType type)
+    {
+        Lines.Clear();
+        if (quick && TryQuickLayout(lines, type, out DraftLine? money, out List<DraftLine> others))
+        {
+            if (money is not null)
+            {
+                MoneyAccount = Accounts.FirstOrDefault(a => a.Id == money.AccountId) ?? MoneyAccount;
+                MoneyMode = PaymentModes.First(p => p.Value == money.PaymentMode);
+                MoneyRef = money.Reference ?? string.Empty;
+            }
+
+            foreach (DraftLine l in others)
+            {
+                Money amount = type == VoucherType.PMT ? l.Debit : l.Credit;
+                Lines.Add(NewLine(l.AccountId, amount.IsZero ? string.Empty : amount.ToIndianString(), string.Empty, string.Empty, null, null));
+            }
+
+            FillBlankLines(3);
+        }
+        else
+        {
+            foreach (DraftLine l in lines)
+            {
+                Lines.Add(NewLine(
+                    l.AccountId,
+                    string.Empty,
+                    l.Debit.IsZero ? string.Empty : l.Debit.ToIndianString(),
+                    l.Credit.IsZero ? string.Empty : l.Credit.ToIndianString(),
+                    l.PaymentMode,
+                    l.Reference));
+            }
+
+            FillBlankLines(2);
+        }
+    }
+
+    private EntryLineViewModel NewLine(long accountId, string amount, string debit, string credit, PaymentMode? mode, string? reference)
+    {
+        var line = new EntryLineViewModel(BalanceText)
+        {
+            Account = accountId == 0 ? null : Accounts.FirstOrDefault(a => a.Id == accountId),
+            AmountText = amount,
+            DebitText = debit,
+            CreditText = credit,
+            PaymentMode = PaymentModes.First(p => p.Value == mode),
+            Reference = reference ?? string.Empty,
+        };
+        return line;
+    }
+
+    private void FillBlankLines(int minimum)
+    {
+        if (Lines.Count > minimum)
+        {
+            return;
+        }
+
+        while (Lines.Count < minimum)
+        {
+            Lines.Add(new EntryLineViewModel(BalanceText));
+        }
+    }
+
+    /// <summary>Current balance of an account in the financial year of the voucher date, as "₹1,234.00 Dr".</summary>
+    private string BalanceText(AccountOption? account)
+    {
+        if (account is null)
+        {
+            return string.Empty;
+        }
+
+        DateOnly date = TryReadDate(out DateOnly d) ? d : Today;
+        Core.Domain.FiscalYearRecord? fy = _books.Years.Find(FiscalYear.For(date));
+        if (fy is null)
+        {
+            return "Balance ₹0.00";
+        }
+
+        Core.Domain.AccountBalance b = _books.Ledger.Balance(account.Id, fy.Id);
+        return b.Net.IsZero ? "Balance ₹0.00" : $"Balance {b.Closing.ToDisplayString()} {b.ClosingSide}";
     }
 
     [RelayCommand]
-    private void AddLine() => Lines.Add(new EntryLineViewModel());
+    private void AddLine() => Lines.Add(new EntryLineViewModel(BalanceText));
 
     [RelayCommand]
     private void RemoveLine(EntryLineViewModel line)
     {
-        if (Lines.Count > 2)
+        if (Lines.Count > (IsQuick ? 1 : 2))
         {
             Lines.Remove(line);
         }
     }
 
-    /// <summary>Fills the selected line's empty side with whatever makes the voucher balance.</summary>
+    /// <summary>Full grid: fills the line's empty side with whatever makes the voucher balance.</summary>
     [RelayCommand]
-    private void Balance(EntryLineViewModel line)
+    private void FillDifference(EntryLineViewModel line)
     {
-        Recalculate();
+        if (IsQuick)
+        {
+            return;
+        }
+
         Money diff = Lines.Where(l => l != line).Aggregate(Money.Zero, (s, l) => s + l.Debit - l.Credit);
         if (diff.IsZero)
         {
@@ -168,7 +428,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         line.CreditText = diff.IsNegative ? string.Empty : diff.ToIndianString();
     }
 
-    /// <summary>Step 1: validate and show what will be posted.</summary>
+    /// <summary>Step 1: validate, work out warnings, and show what will be posted.</summary>
     [RelayCommand(CanExecute = nameof(IsBalanced))]
     private void AskPost()
     {
@@ -183,6 +443,14 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
             return;
         }
 
+        Warnings.Clear();
+        foreach (string w in _books.Warnings.For(draft, Today, AmendingId))
+        {
+            Warnings.Add(w);
+        }
+
+        OnPropertyChanged(nameof(HasWarnings));
+        OnPropertyChanged(nameof(ConfirmButtonText));
         string verb = IsAmending ? "Replace the original with" : "Post";
         ConfirmText = $"{verb} a {Type.Label.ToLowerInvariant()} of {draft.TotalDebit.ToDisplayString()} dated {DateInput.ToDisplay(draft.Date)} with {draft.Lines.Count} lines?";
     }
@@ -211,45 +479,34 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
             ? $"Posted {posted!.Number}."
             : $"Posted {posted!.Number}. The original is now void.";
         Reset();
+        foreach (EntryLineViewModel l in Lines)
+        {
+            l.RefreshBalance();
+        }
+
         Ok(message);
     }
 
     [RelayCommand]
-    private void CancelPost() => ConfirmText = string.Empty;
+    private void CancelPost()
+    {
+        ConfirmText = string.Empty;
+        Warnings.Clear();
+        OnPropertyChanged(nameof(HasWarnings));
+    }
 
     private bool TryBuild([System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out VoucherDraft? draft)
     {
         draft = null;
         Errors.Clear();
-        if (!DateInput.TryParse(DateText, out DateOnly date))
+        if (!TryReadDate(out DateOnly date))
         {
             Errors.Add("Date: use dd/mm/yyyy, for example 25/11/2026.");
-        }
-
-        var lines = new List<DraftLine>();
-        for (int i = 0; i < Lines.Count; i++)
-        {
-            EntryLineViewModel l = Lines[i];
-            if (l.IsBlank)
-            {
-                continue;
-            }
-
-            if (l.ParseError is string err)
-            {
-                Errors.Add($"Line {i + 1}: {err}");
-                continue;
-            }
-
-            lines.Add(new DraftLine(l.Account?.Id ?? 0, l.Debit, l.Credit, l.PaymentMode.Value, Blank(l.Reference), null));
-        }
-
-        if (Errors.Count > 0)
-        {
-            Fail("Fix the highlighted problems before posting.");
+            Fail("Fix the date before posting.");
             return false;
         }
 
+        List<DraftLine> lines = Capture(IsQuick, Type.Value);
         var candidate = new VoucherDraft(_uuid, Type.Value, date, Narration, lines);
         foreach (ValidationError e in _books.Vouchers.Validate(candidate))
         {
@@ -278,70 +535,101 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
             l.PropertyChanged += OnLineChanged;
         }
 
-        Recalculate();
+        if (!_rebuilding)
+        {
+            Recalculate();
+        }
     }
 
-    private void OnLineChanged(object? sender, PropertyChangedEventArgs e) => Recalculate();
+    private void OnLineChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(EntryLineViewModel.DebitText) or nameof(EntryLineViewModel.CreditText) or nameof(EntryLineViewModel.AmountText) or nameof(EntryLineViewModel.Account))
+        {
+            Recalculate();
+        }
+    }
 
     private void Recalculate()
     {
-        Money dr = Lines.Aggregate(Money.Zero, (s, l) => s + l.Debit);
-        Money cr = Lines.Aggregate(Money.Zero, (s, l) => s + l.Credit);
+        if (_rebuilding)
+        {
+            return;
+        }
+
+        IEnumerable<EntryLineViewModel> used = Lines.Where(l => !l.IsBlank);
+        Money dr;
+        Money cr;
+        if (IsQuick)
+        {
+            dr = cr = used.Aggregate(Money.Zero, (s, l) => s + l.Amount);
+        }
+        else
+        {
+            dr = used.Aggregate(Money.Zero, (s, l) => s + l.Debit);
+            cr = used.Aggregate(Money.Zero, (s, l) => s + l.Credit);
+        }
+
         Money diff = dr - cr;
         TotalDebitText = dr.ToDisplayString();
         TotalCreditText = cr.ToDisplayString();
         DifferenceText = diff.IsZero
             ? (dr.IsZero ? string.Empty : "Balanced")
             : $"Difference {diff.Abs().ToDisplayString()} ({(diff.IsNegative ? "credits" : "debits")} higher)";
-        IsBalanced = diff.IsZero && !dr.IsZero && Lines.All(l => l.ParseError is null || l.IsBlank);
+        PostBlockedReason = BlockedReason(dr, diff);
         ConfirmText = string.Empty;
     }
 
-    private static string? Blank(string s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
-}
-
-/// <summary>One row of the voucher grid. Amounts are text so the person can type freely.</summary>
-public sealed partial class EntryLineViewModel : ObservableObject
-{
-    [ObservableProperty]
-    private AccountOption? _account;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Debit), nameof(ParseError))]
-    private string _debitText = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Credit), nameof(ParseError))]
-    private string _creditText = string.Empty;
-
-    [ObservableProperty]
-    private Option<PaymentMode?> _paymentMode = Options.PaymentModes[0];
-
-    [ObservableProperty]
-    private string _reference = string.Empty;
-
-    public Money Debit => Money.TryParse(DebitText, out Money m) ? m : Money.Zero;
-
-    public Money Credit => Money.TryParse(CreditText, out Money m) ? m : Money.Zero;
-
-    public bool IsBlank => Account is null && string.IsNullOrWhiteSpace(DebitText) && string.IsNullOrWhiteSpace(CreditText);
-
-    /// <summary>A problem with what was typed in this row, or null.</summary>
-    public string? ParseError
+    /// <summary>The first thing wrong with the voucher as typed, in words. Empty if it can be posted.</summary>
+    private string BlockedReason(Money total, Money diff)
     {
-        get
+        if (DateError is string dateError)
         {
-            if (!string.IsNullOrWhiteSpace(DebitText) && !Money.TryParse(DebitText, out _))
-            {
-                return $"\"{DebitText}\" is not an amount.";
-            }
-
-            if (!string.IsNullOrWhiteSpace(CreditText) && !Money.TryParse(CreditText, out _))
-            {
-                return $"\"{CreditText}\" is not an amount.";
-            }
-
-            return null;
+            return $"Date: {dateError}";
         }
+
+        int n = 0;
+        foreach (EntryLineViewModel l in Lines)
+        {
+            n++;
+            if (l.IsBlank)
+            {
+                continue;
+            }
+
+            if (l.ParseError is string err)
+            {
+                return $"Line {n}: {err}";
+            }
+
+            bool hasAmount = IsQuick ? !l.Amount.IsZero : !l.Debit.IsZero || !l.Credit.IsZero;
+            if (l.Account is null && hasAmount)
+            {
+                return $"Line {n}: choose an account.";
+            }
+
+            if (l.Account is not null && !hasAmount)
+            {
+                return $"Line {n}: enter an amount.";
+            }
+
+            if (!IsQuick && !l.Debit.IsZero && !l.Credit.IsZero)
+            {
+                return $"Line {n}: a line has a debit or a credit, not both.";
+            }
+        }
+
+        if (total.IsZero)
+        {
+            return "Enter an amount.";
+        }
+
+        if (IsQuick)
+        {
+            return MoneyAccount is null ? $"{MoneyAccountLabel}: choose an account." : string.Empty;
+        }
+
+        return diff.IsZero ? string.Empty : $"Debits and credits differ by {diff.Abs().ToDisplayString()}.";
     }
+
+    private static string? Blank(string s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }

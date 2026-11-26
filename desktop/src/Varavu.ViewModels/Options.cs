@@ -8,15 +8,6 @@ public sealed record Option<T>(T Value, string Label)
     public override string ToString() => Label;
 }
 
-public sealed record AccountOption(long Id, string Code, string Name, bool IsActive)
-{
-    public string Label => $"{Code}  {Name}";
-
-    public override string ToString() => Label;
-
-    public static AccountOption From(Account a) => new(a.Id, a.Code, a.Name, a.IsActive);
-}
-
 public static class Options
 {
     public static readonly IReadOnlyList<Option<VoucherType>> EntryTypes = new[]
@@ -33,7 +24,7 @@ public static class Options
         new Option<PaymentMode?>(PaymentMode.Cash, "Cash"),
         new Option<PaymentMode?>(PaymentMode.Upi, "UPI"),
         new Option<PaymentMode?>(PaymentMode.Card, "Card"),
-        new Option<PaymentMode?>(PaymentMode.Bank, "Bank"),
+        new Option<PaymentMode?>(PaymentMode.Bank, "NEFT/RTGS/IMPS"),
         new Option<PaymentMode?>(PaymentMode.Cheque, "Cheque"),
     };
 

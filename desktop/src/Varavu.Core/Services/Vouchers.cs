@@ -29,13 +29,15 @@ public sealed class Vouchers
     private readonly ChartOfAccounts _accounts;
     private readonly FiscalYears _years;
     private readonly AuditLog _audit;
+    private readonly Settings _settings;
 
-    public Vouchers(VaravuDatabase db, ChartOfAccounts accounts, FiscalYears years, AuditLog audit)
+    public Vouchers(VaravuDatabase db, ChartOfAccounts accounts, FiscalYears years, AuditLog audit, Settings settings)
     {
         _db = db;
         _accounts = accounts;
         _years = years;
         _audit = audit;
+        _settings = settings;
     }
 
     /// <summary>Checks a draft without saving anything. Empty means it can be posted.</summary>
@@ -95,9 +97,20 @@ public sealed class Vouchers
 
     public Voucher Get(long id) => Get(id, null);
 
+    /// <summary>Finds a voucher by number. "pmt/2026-27/42" finds PMT/2026-27/00042.</summary>
     public Voucher? FindByNumber(string number)
     {
-        long? id = _db.Scalar("SELECT id FROM vouchers WHERE number = $n COLLATE NOCASE", null, ("$n", number.Trim())) as long?;
+        string normalized = VoucherNumber.TryParse(number, out VoucherType t, out FiscalYear fy, out int serial)
+            ? VoucherNumber.Format(t, fy, serial)
+            : number.Trim();
+        long? id = _db.Scalar("SELECT id FROM vouchers WHERE number = $n COLLATE NOCASE", null, ("$n", normalized)) as long?;
+        return id is long found ? Get(found) : null;
+    }
+
+    /// <summary>The voucher that this voucher's edit voided, if it was posted as a replacement.</summary>
+    public Voucher? FindReplaced(long replacementId)
+    {
+        long? id = _db.Scalar("SELECT id FROM vouchers WHERE replaced_by_id = $r", null, ("$r", replacementId)) as long?;
         return id is long found ? Get(found) : null;
     }
 
@@ -112,7 +125,10 @@ public sealed class Vouchers
             "AND ($from IS NULL OR v.date >= $from) " +
             "AND ($to IS NULL OR v.date <= $to) " +
             "AND ($void = 1 OR v.status = 'posted') " +
-            "AND ($text IS NULL OR v.narration LIKE $text OR v.number LIKE $text) " +
+            "AND ($text IS NULL OR v.narration LIKE $text OR v.number LIKE $text " +
+            "     OR EXISTS (SELECT 1 FROM voucher_lines l JOIN accounts a ON a.id = l.account_id WHERE l.voucher_id = v.id AND (a.name LIKE $text OR a.code = $raw)) " +
+            "     OR ($amt IS NOT NULL AND (EXISTS (SELECT 1 FROM voucher_lines l WHERE l.voucher_id = v.id AND (l.debit = $amt OR l.credit = $amt)) " +
+            "                               OR (SELECT SUM(debit) FROM voucher_lines l WHERE l.voucher_id = v.id) = $amt))) " +
             "AND ($acc IS NULL OR EXISTS (SELECT 1 FROM voucher_lines l WHERE l.voucher_id = v.id AND l.account_id = $acc)) " +
             "ORDER BY v.date, v.id";
         List<Voucher> heads = _db.Query(
@@ -125,6 +141,8 @@ public sealed class Vouchers
             ("$to", filter.To is DateOnly t ? DateInput.ToStorage(t) : null),
             ("$void", filter.IncludeVoid ? 1 : 0),
             ("$text", string.IsNullOrWhiteSpace(filter.Text) ? null : "%" + filter.Text.Trim() + "%"),
+            ("$raw", filter.Text?.Trim()),
+            ("$amt", Money.TryParse(filter.Text, out Money amount) && !amount.IsZero ? amount.Paise : null),
             ("$acc", filter.AccountId));
         return heads.Select(h => h with { Lines = LoadLines(h.Id, null) }).ToList();
     }
@@ -250,7 +268,12 @@ public sealed class Vouchers
 
     private IReadOnlyList<ValidationError> Validate(VoucherDraft draft, SqliteTransaction? tx, bool allowSystemTypes)
     {
-        var errors = new List<ValidationError>(VoucherValidator.Validate(draft, accountId => _accounts.FindAccount(accountId, tx)));
+        var errors = new List<ValidationError>(VoucherValidator.Validate(draft, accountId => _accounts.FindAccount(accountId, tx), allowInactive: allowSystemTypes));
+
+        if (_settings.BooksBeginIn(tx) is DateOnly begin && draft.Date < begin)
+        {
+            errors.Insert(0, new ValidationError("Date", $"The books begin on {DateInput.ToDisplay(begin)}. Nothing can be dated before that; put earlier amounts in the opening balances."));
+        }
         if (!allowSystemTypes && draft.Type is VoucherType.OPN or VoucherType.CLS)
         {
             errors.Insert(0, new ValidationError("Type", "Opening and closing vouchers are created by the app, not entered by hand."));

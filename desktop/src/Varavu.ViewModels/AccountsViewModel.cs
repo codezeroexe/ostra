@@ -9,7 +9,7 @@ namespace Varavu.ViewModels;
 
 public sealed record AccountRow(long Id, string Code, string Name, string Group, string NormalSide, bool IsActive, bool IsSystem)
 {
-    public string State => IsSystem ? "System" : IsActive ? "Active" : "Deactivated";
+    public string State => IsSystem ? "System" : IsActive ? "Active" : "Inactive";
 }
 
 /// <summary>Chart of Accounts (§4): list, add, rename/regroup, deactivate, delete unused.</summary>
@@ -48,11 +48,66 @@ public sealed partial class AccountsViewModel : PageViewModel
 
     /// <summary>Set while a delete is waiting for confirmation (§6.3).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConfirmingDelete))]
     private string _confirmDeleteText = string.Empty;
+
+    /// <summary>Set while deactivating an account that still has a balance is waiting for confirmation.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConfirmingDeactivate))]
+    private string _confirmDeactivateText = string.Empty;
+
+    /// <summary>A soft warning about the code (outside its group's range, say). Never blocks saving.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCodeWarning))]
+    private string _codeWarning = string.Empty;
 
     public bool IsConfirmingDelete => ConfirmDeleteText.Length > 0;
 
-    partial void OnConfirmDeleteTextChanged(string value) => OnPropertyChanged(nameof(IsConfirmingDelete));
+    public bool IsConfirmingDeactivate => ConfirmDeactivateText.Length > 0;
+
+    public bool HasCodeWarning => CodeWarning.Length > 0;
+
+    public string ToggleActiveText => Selected is { IsActive: false } ? "Activate" : "Deactivate";
+
+    partial void OnCodeChanged(string value) => UpdateCodeWarning();
+
+    partial void OnGroupChanged(Option<long>? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        // A new account (or an unchanged group) follows the group: its usual side and the next free code.
+        AccountGroup g = _books.Accounts.GetGroup(value.Value);
+        if (Selected is null || Selected.Group != g.Name)
+        {
+            Side = Sides.First(s => s.Value == g.Nature.NormalSide());
+        }
+
+        if (Selected is null && string.IsNullOrWhiteSpace(Code))
+        {
+            Code = _books.Accounts.NextFreeCode(g.Id);
+        }
+
+        UpdateCodeWarning();
+    }
+
+    private void UpdateCodeWarning()
+    {
+        CodeWarning = string.Empty;
+        if (Group is null || string.IsNullOrWhiteSpace(Code))
+        {
+            return;
+        }
+
+        GroupNature nature = _books.Accounts.GetGroup(Group.Value).Nature;
+        if (!ChartOfAccounts.CodeFitsNature(Code.Trim(), nature))
+        {
+            string range = (ChartOfAccounts.NatureRangeStart(nature) / 1000).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            CodeWarning = $"Codes for {nature.ToDb()} accounts usually start with {range} (for example {_books.Accounts.NextFreeCode(Group.Value)}). You can keep this code.";
+        }
+    }
 
     public override void Refresh()
     {
@@ -78,6 +133,8 @@ public sealed partial class AccountsViewModel : PageViewModel
     partial void OnSelectedChanged(AccountRow? value)
     {
         ConfirmDeleteText = string.Empty;
+        ConfirmDeactivateText = string.Empty;
+        OnPropertyChanged(nameof(ToggleActiveText));
         if (value is null)
         {
             return;
@@ -96,8 +153,15 @@ public sealed partial class AccountsViewModel : PageViewModel
         Selected = null;
         Code = string.Empty;
         Name = string.Empty;
-        Side = null;
         ConfirmDeleteText = string.Empty;
+        ConfirmDeactivateText = string.Empty;
+        if (Group is not null)
+        {
+            // Re-apply the group: its usual side and the next free code.
+            Option<long> g = Group;
+            Group = null;
+            Group = g;
+        }
     }
 
     [RelayCommand]
@@ -145,13 +209,47 @@ public sealed partial class AccountsViewModel : PageViewModel
             return;
         }
 
-        bool activate = !Selected.IsActive;
+        if (Selected.IsActive && CurrentBalance(Selected.Id) is { IsZero: false } balance)
+        {
+            ConfirmDeactivateText =
+                $"{Selected.Name} still has a balance of {balance.Abs().ToDisplayString()} {(balance.IsNegative ? "Cr" : "Dr")}. " +
+                "Deactivating hides it from pickers but the balance stays in reports. Deactivate anyway?";
+            return;
+        }
+
+        SetActive(!Selected.IsActive);
+    }
+
+    [RelayCommand]
+    private void ConfirmDeactivate()
+    {
+        ConfirmDeactivateText = string.Empty;
+        SetActive(false);
+    }
+
+    [RelayCommand]
+    private void CancelDeactivate() => ConfirmDeactivateText = string.Empty;
+
+    private void SetActive(bool activate)
+    {
+        if (Selected is null)
+        {
+            return;
+        }
+
         string name = Selected.Name;
-        if (Try(() => _books.Accounts.SetActive(Selected.Id, activate)))
+        long id = Selected.Id;
+        if (Try(() => _books.Accounts.SetActive(id, activate)))
         {
             Refresh();
             Ok(activate ? $"{name} is active again." : $"{name} is deactivated. Its history stays in reports.");
         }
+    }
+
+    private Money CurrentBalance(long accountId)
+    {
+        FiscalYearRecord? fy = _books.Years.Find(FiscalYear.For(_books.Clock.Today));
+        return fy is null ? Money.Zero : _books.Ledger.Balance(accountId, fy.Id).Net;
     }
 
     /// <summary>First step of delete: warns, with the usage count if the account has history (§4.2).</summary>

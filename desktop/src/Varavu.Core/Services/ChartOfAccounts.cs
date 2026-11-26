@@ -34,11 +34,13 @@ public sealed class ChartOfAccounts
 
     private readonly VaravuDatabase _db;
     private readonly AuditLog _audit;
+    private readonly Settings _settings;
 
-    public ChartOfAccounts(VaravuDatabase db, AuditLog audit)
+    public ChartOfAccounts(VaravuDatabase db, AuditLog audit, Settings settings)
     {
         _db = db;
         _audit = audit;
+        _settings = settings;
     }
 
     // ---- Groups -------------------------------------------------------------
@@ -75,6 +77,85 @@ public sealed class ChartOfAccounts
             return group;
         });
     }
+
+    /// <summary>Renames a group. Its nature never changes, so reports stay consistent.</summary>
+    public AccountGroup RenameGroup(long id, string name)
+    {
+        AccountGroup before = GetGroup(id);
+        name = RequireName(name);
+        return _db.InTransaction(tx =>
+        {
+            _db.Execute("UPDATE account_groups SET name = $n, updated_at = $now WHERE id = $id", tx, ("$n", name), ("$now", _db.Now()), ("$id", id));
+            AccountGroup after = before with { Name = name };
+            _audit.Write(tx, "account_groups", id, "update", before, after);
+            return after;
+        });
+    }
+
+    /// <summary>True if the group is, or sits under, <paramref name="ancestorId"/>.</summary>
+    public bool IsWithin(long groupId, long? ancestorId)
+    {
+        if (ancestorId is null)
+        {
+            return false;
+        }
+
+        var parents = ListGroups().ToDictionary(g => g.Id, g => g.ParentId);
+        long? current = groupId;
+        while (current is long c)
+        {
+            if (c == ancestorId)
+            {
+                return true;
+            }
+
+            current = parents.GetValueOrDefault(c);
+        }
+
+        return false;
+    }
+
+    /// <summary>Cash in hand and bank accounts: the group set up as "Cash and bank", and its sub-groups.</summary>
+    public bool IsCashOrBank(Account account) => IsWithin(account.GroupId, _settings.CashBankGroupId);
+
+    /// <summary>Credit-card accounts, which a payment may also credit.</summary>
+    public bool IsCard(Account account) => IsWithin(account.GroupId, _settings.CardGroupId);
+
+    /// <summary>
+    /// Suggests the next unused code for an account in this group: one more than the highest
+    /// numeric code already in the group, or the first code of the nature's range (1001, 2001, …).
+    /// </summary>
+    public string NextFreeCode(long groupId)
+    {
+        AccountGroup group = GetGroup(groupId);
+        var codes = ListAccounts().Select(a => a.Code).ToHashSet(StringComparer.Ordinal);
+        long start = ListAccounts()
+            .Where(a => a.GroupId == groupId && long.TryParse(a.Code, out _))
+            .Select(a => long.Parse(a.Code, System.Globalization.CultureInfo.InvariantCulture))
+            .DefaultIfEmpty(NatureRangeStart(group.Nature) - 1)
+            .Max() + 1;
+        long candidate = start;
+        while (codes.Contains(candidate.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+        {
+            candidate++;
+        }
+
+        return candidate.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>First code of the 1xxx–5xxx range for a nature.</summary>
+    public static long NatureRangeStart(GroupNature nature) => nature switch
+    {
+        GroupNature.Asset => 1001,
+        GroupNature.Liability => 2001,
+        GroupNature.Equity => 3001,
+        GroupNature.Income => 4001,
+        _ => 5001,
+    };
+
+    /// <summary>True if a numeric code sits in its nature's range (asset 1xxx, liability 2xxx, …).</summary>
+    public static bool CodeFitsNature(string code, GroupNature nature) =>
+        code.Length == 4 && code[0] == (char)('0' + (NatureRangeStart(nature) / 1000)) && code.All(char.IsAsciiDigit);
 
     // ---- Accounts -----------------------------------------------------------
 
@@ -132,6 +213,15 @@ public sealed class ChartOfAccounts
         if (before.IsSystem && code != before.Code)
         {
             throw new MasterDataException($"{before.Name} is a system account; its code cannot change.");
+        }
+
+        GroupNature oldNature = GetGroup(before.GroupId).Nature;
+        GroupNature newNature = GetGroup(groupId).Nature;
+        if (oldNature != newNature && UsageCount(id) > 0)
+        {
+            throw new MasterDataException(
+                $"{before.Name} has entries as {oldNature.ToDb()}. Moving it to a {newNature.ToDb()} group would move its past figures in every report. " +
+                "Create a new account in that group instead, and deactivate this one.");
         }
 
         return _db.InTransaction(tx =>
@@ -246,6 +336,8 @@ public sealed class ChartOfAccounts
             long liabilities = Group("Liabilities", GroupNature.Liability);
             long loans = Group("Loans taken", GroupNature.Liability, liabilities);
             long cards = Group("Credit cards", GroupNature.Liability, liabilities);
+            _settings.Set(Settings.CashBankGroupKey, cashBank.ToString(System.Globalization.CultureInfo.InvariantCulture), tx);
+            _settings.Set(Settings.CardGroupKey, cards.ToString(System.Globalization.CultureInfo.InvariantCulture), tx);
             Acc("2001", "Home loan", loans, GroupNature.Liability);
             Acc("2101", "Credit card", cards, GroupNature.Liability);
 

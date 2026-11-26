@@ -6,36 +6,66 @@
              x:Name="Root">
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Spacing="8">
-      <TextBlock Classes="h1" Text="Opening balances" />
+      <TextBlock Classes="h1" Text="{Binding Heading}" />
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="Fiscal year" VerticalAlignment="Center" />
-        <TextBox Text="{Binding YearLabel}" Width="100" />
-        <Button Content="Load" Command="{Binding LoadYearCommand}" />
+        <TextBlock Text="Financial year (FY)" VerticalAlignment="Center" />
+        <TextBox Text="{Binding YearLabel}" Width="100" AutomationProperties.Name="Financial year, like 2026-27" />
+        <Button Content="Show" Command="{Binding LoadYearCommand}" />
+        <TextBlock Text="Balances as on" VerticalAlignment="Center" Margin="24,0,0,0" />
+        <TextBox Text="{Binding BooksBeginText}" Width="120" AutomationProperties.Name="Balances as on date, dd/mm/yyyy" />
+        <Button Content="Set date" Command="{Binding SetBooksBeginCommand}" />
       </StackPanel>
+      <TextBlock Classes="muted" Text="{Binding VoucherInfo}" TextWrapping="Wrap" />
       <TextBlock Text="{Binding Totals}" />
-      <TextBlock Text="{Binding VoucherInfo}" Foreground="Gray" Margin="0,0,0,8" />
     </StackPanel>
-    <DataGrid ItemsSource="{Binding Rows}" CanUserSortColumns="False" GridLinesVisibility="Horizontal" SelectionMode="Single">
-      <DataGrid.Columns>
-        <DataGridTextColumn x:DataType="vm:OpeningRowViewModel" Header="Code" Binding="{Binding Code}" IsReadOnly="True" Width="80" />
-        <DataGridTextColumn x:DataType="vm:OpeningRowViewModel" Header="Account" Binding="{Binding Name}" IsReadOnly="True" Width="*" />
-        <DataGridTemplateColumn x:DataType="vm:OpeningRowViewModel" Header="Amount" Width="170">
-          <DataTemplate x:DataType="vm:OpeningRowViewModel">
-            <TextBox Text="{Binding AmountText}" HorizontalContentAlignment="Right" PlaceholderText="0.00" Margin="2" />
+
+    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <Button Content="Post opening balances" Command="{Binding AskPostCommand}" />
+        <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </StackPanel>
+      <Border Classes="confirm" IsVisible="{Binding IsConfirming}" HorizontalAlignment="Left">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" MaxWidth="640" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Content="Yes, post" Command="{Binding ConfirmPostCommand}" />
+            <Button Content="Cancel" Command="{Binding CancelPostCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Groups}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:OpeningGroupViewModel">
+            <StackPanel Margin="0,0,0,12">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Classes="amount" Text="{Binding Subtotal}" Margin="0,0,24,0" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:OpeningRowViewModel">
+                    <StackPanel Margin="0,1">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Width="70" Text="{Binding Code}" VerticalAlignment="Center" />
+                        <TextBlock Width="320" Text="{Binding Name}" VerticalAlignment="Center" />
+                        <TextBox Width="170" HorizontalContentAlignment="Right" PlaceholderText="0.00" Text="{Binding AmountText}"
+                                 Classes.invalid="{Binding HasAmountError}" AutomationProperties.Name="{Binding AutomationName}" />
+                        <ComboBox Width="90" ItemsSource="{Binding #Root.((vm:OpeningBalancesViewModel)DataContext).Sides}"
+                                  SelectedItem="{Binding Side}" AutomationProperties.Name="Debit or credit" />
+                      </StackPanel>
+                      <TextBlock Classes="error" Margin="398,0,0,0" Text="{Binding AmountError}"
+                                 IsVisible="{Binding HasAmountError}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
           </DataTemplate>
-        </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpeningRowViewModel" Header="Dr / Cr" Width="100">
-          <DataTemplate x:DataType="vm:OpeningRowViewModel">
-            <ComboBox ItemsSource="{Binding #Root.((vm:OpeningBalancesViewModel)DataContext).Sides}"
-                      SelectedItem="{Binding Side}" Margin="2" HorizontalAlignment="Stretch" />
-          </DataTemplate>
-        </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:OpeningRowViewModel" Header="" Width="90">
-          <DataTemplate x:DataType="vm:OpeningRowViewModel">
-            <Button Content="Save" Command="{Binding SaveCommand}" IsEnabled="{Binding IsDirty}" Margin="2" />
-          </DataTemplate>
-        </DataGridTemplateColumn>
-      </DataGrid.Columns>
-    </DataGrid>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
   </DockPanel>
 </UserControl>

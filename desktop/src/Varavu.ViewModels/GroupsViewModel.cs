@@ -1,0 +1,119 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Varavu.Core;
+using Varavu.Core.Domain;
+
+namespace Varavu.ViewModels;
+
+public sealed record GroupRow(long Id, string Name, string Display, string Nature, int Accounts);
+
+/// <summary>Account groups (§4.1): add your own categories, such as "Bank accounts" under Cash and bank, or "Taxes" under Expenses.</summary>
+public sealed partial class GroupsViewModel : PageViewModel
+{
+    private readonly Books _books;
+
+    public GroupsViewModel(Books books)
+        : base("Account groups")
+    {
+        _books = books;
+    }
+
+    public ObservableCollection<GroupRow> Rows { get; } = new();
+
+    /// <summary>Where a new group can go: under any existing group, or as a new top-level group.</summary>
+    public ObservableCollection<Option<long?>> Parents { get; } = new();
+
+    public IReadOnlyList<Option<GroupNature>> Natures { get; } = new[]
+    {
+        new Option<GroupNature>(GroupNature.Asset, "Asset"),
+        new Option<GroupNature>(GroupNature.Liability, "Liability"),
+        new Option<GroupNature>(GroupNature.Equity, "Capital"),
+        new Option<GroupNature>(GroupNature.Income, "Income"),
+        new Option<GroupNature>(GroupNature.Expense, "Expense"),
+    };
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RenameCommand))]
+    private GroupRow? _selected;
+
+    [ObservableProperty]
+    private string _name = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NatureIsFixed))]
+    private Option<long?>? _parent;
+
+    [ObservableProperty]
+    private Option<GroupNature>? _nature;
+
+    /// <summary>A sub-group always takes its parent's nature, so the choice only applies to a top-level group.</summary>
+    public bool NatureIsFixed => Parent?.Value is not null;
+
+    public override void Refresh()
+    {
+        long? keep = Selected?.Id;
+        var groups = _books.Accounts.ListGroups();
+        var children = groups.ToLookup(g => g.ParentId);
+        var accountCount = _books.Accounts.ListAccounts().GroupBy(a => a.GroupId).ToDictionary(g => g.Key, g => g.Count());
+
+        Rows.Clear();
+        Parents.Clear();
+        Parents.Add(new Option<long?>(null, "(top level)"));
+        void Walk(long? parent, int depth)
+        {
+            foreach (AccountGroup g in children[parent].OrderBy(x => x.SortOrder).ThenBy(x => x.Name))
+            {
+                string indent = new(' ', depth * 4);
+                Rows.Add(new GroupRow(g.Id, g.Name, indent + g.Name, g.Nature.ToDb(), accountCount.GetValueOrDefault(g.Id)));
+                Parents.Add(new Option<long?>(g.Id, indent + g.Name));
+                Walk(g.Id, depth + 1);
+            }
+        }
+
+        Walk(null, 0);
+        Parent = Parents[0];
+        Nature ??= Natures[0];
+        Selected = Rows.FirstOrDefault(r => r.Id == keep);
+    }
+
+    partial void OnSelectedChanged(GroupRow? value)
+    {
+        if (value is not null)
+        {
+            Name = value.Name;
+        }
+    }
+
+    [RelayCommand]
+    private void Add()
+    {
+        AccountGroup? created = null;
+        long? parent = Parent?.Value;
+        GroupNature nature = Nature?.Value ?? GroupNature.Asset;
+        if (Try(() => created = _books.Accounts.CreateGroup(Name, nature, parent)))
+        {
+            Name = string.Empty;
+            Refresh();
+            Ok($"Added the group {created!.Name}. Choose it when you add an account.");
+        }
+    }
+
+    private bool HasSelection() => Selected is not null;
+
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void Rename()
+    {
+        if (Selected is null)
+        {
+            return;
+        }
+
+        long id = Selected.Id;
+        if (Try(() => _books.Accounts.RenameGroup(id, Name)))
+        {
+            Refresh();
+            Ok("Renamed. Accounts in the group keep their history.");
+        }
+    }
+}

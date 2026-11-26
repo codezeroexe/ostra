@@ -7,7 +7,12 @@ using Varavu.Core.Services;
 
 namespace Varavu.ViewModels;
 
-/// <summary>Opening balances (§5) for one fiscal year. Each saved row reposts the year's OPN voucher.</summary>
+/// <summary>
+/// Opening balances (§5) as a statement of affairs: assets and liabilities in groups with
+/// subtotals. Amounts are typed as a draft; one "Post opening balances" action shows a summary,
+/// asks for confirmation, and posts a single OPN voucher. When the books begin part-way through a
+/// year, year-to-date income and expense can be brought in too.
+/// </summary>
 public sealed partial class OpeningBalancesViewModel : PageViewModel
 {
     private readonly Books _books;
@@ -17,14 +22,19 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
     {
         _books = books;
         _yearLabel = FiscalYear.For(books.Clock.Today).Label;
+        _booksBeginText = DateInput.ToDisplay(books.Openings.OpeningDate(FiscalYear.For(books.Clock.Today)));
     }
 
-    public ObservableCollection<OpeningRowViewModel> Rows { get; } = new();
+    public ObservableCollection<OpeningGroupViewModel> Groups { get; } = new();
 
     public IReadOnlyList<Option<Side>> Sides => Options.Sides;
 
     [ObservableProperty]
     private string _yearLabel;
+
+    /// <summary>"Balances as on": the day the books begin. 1 April, or a later day in the first year.</summary>
+    [ObservableProperty]
+    private string _booksBeginText;
 
     [ObservableProperty]
     private string _totals = string.Empty;
@@ -32,74 +42,244 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
     [ObservableProperty]
     private string _voucherInfo = string.Empty;
 
+    [ObservableProperty]
+    private string _heading = "Opening balances";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConfirming))]
+    private string _confirmText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AskPostCommand))]
+    private bool _canPost;
+
+    public bool IsConfirming => ConfirmText.Length > 0;
+
     public override void Refresh()
     {
-        if (!FiscalYear.TryParseLabel(YearLabel, out FiscalYear fy))
+        if (!TryYear(out FiscalYear fy))
         {
-            Fail("Enter the year like 2026-27.");
             return;
         }
 
         OpeningSummary summary = _books.Openings.Summary(fy);
+        BooksBeginText = DateInput.ToDisplay(summary.OpeningDate);
+        Heading = $"Opening balances as on {DateInput.ToDisplay(summary.OpeningDate)}";
         var byAccount = summary.Balances.ToDictionary(b => b.AccountId);
-        Rows.Clear();
-        foreach (Account a in _books.Accounts.ListAccounts(includeInactive: false).Where(a => a.Code != ChartOfAccounts.CapitalCode))
+        var groupsById = _books.Accounts.ListGroups().ToDictionary(g => g.Id);
+        bool incomeExpense = _books.Openings.AllowsIncomeAndExpense(fy);
+
+        // Top-level group name for each account, so "Cash and bank" sits under "Assets".
+        string TopName(long groupId)
         {
-            byAccount.TryGetValue(a.Id, out OpeningBalance? b);
-            Rows.Add(new OpeningRowViewModel(this, a, b));
+            AccountGroup g = groupsById[groupId];
+            while (g.ParentId is long p)
+            {
+                g = groupsById[p];
+            }
+
+            return g.Name;
+        }
+
+        Groups.Clear();
+        IEnumerable<Core.Domain.Account> accounts = _books.Accounts.ListAccounts()
+            .Where(a => a.Code != ChartOfAccounts.CapitalCode)
+            .Where(a => a.IsActive || byAccount.ContainsKey(a.Id));
+        foreach (IGrouping<long, Core.Domain.Account> byGroup in accounts.GroupBy(a => a.GroupId).OrderBy(g => groupsById[g.Key].SortOrder))
+        {
+            AccountGroup group = groupsById[byGroup.Key];
+            bool isIncomeExpense = group.Nature is GroupNature.Income or GroupNature.Expense;
+            if (isIncomeExpense && !incomeExpense)
+            {
+                continue;
+            }
+
+            string title = isIncomeExpense
+                ? $"{TopName(group.Id)}: {group.Name} (since {DateInput.ToDisplay(fy.Start)})"
+                : $"{TopName(group.Id)}: {group.Name}";
+            var rows = byGroup
+                .Select(a =>
+                {
+                    byAccount.TryGetValue(a.Id, out OpeningBalance? b);
+                    return new OpeningRowViewModel(this, a, b);
+                })
+                .ToList();
+            Groups.Add(new OpeningGroupViewModel(title, rows));
         }
 
         ShowSummary(summary);
     }
 
+    private bool TryYear(out FiscalYear fy)
+    {
+        if (FiscalYear.TryParseLabel(YearLabel, out fy))
+        {
+            return true;
+        }
+
+        Fail("Enter the financial year like 2026-27.");
+        return false;
+    }
+
     [RelayCommand]
     private void LoadYear() => Refresh();
 
-    internal void SaveRow(OpeningRowViewModel row)
+    /// <summary>Sets the day the books begin ("balances as on"). Allowed until vouchers exist before it.</summary>
+    [RelayCommand]
+    private void SetBooksBegin()
     {
-        if (!FiscalYear.TryParseLabel(YearLabel, out FiscalYear fy))
+        if (!DateInput.TryParse(BooksBeginText, _books.Clock.Today, out DateOnly date))
         {
-            Fail("Enter the year like 2026-27.");
+            Fail("Balances as on: use dd/mm/yyyy, for example 01/04/2026.");
             return;
         }
 
-        Money amount = Money.Zero;
-        if (!string.IsNullOrWhiteSpace(row.AmountText) && !Money.TryParse(row.AmountText, out amount))
+        if (Try(() => _books.Openings.SetBooksBegin(date)))
         {
-            Fail($"{row.Name}: \"{row.AmountText}\" is not an amount.");
+            YearLabel = FiscalYear.For(date).Label;
+            Refresh();
+            Ok($"The books begin on {DateInput.ToDisplay(date)}. Enter the balances as on that day, then post them.");
+        }
+    }
+
+    /// <summary>Step 1: check every amount, save the draft, and show the summary for confirmation.</summary>
+    [RelayCommand(CanExecute = nameof(CanPost))]
+    private void AskPost()
+    {
+        if (!TryYear(out FiscalYear fy))
+        {
             return;
         }
 
-        OpeningSummary? summary = null;
-        if (Try(() => summary = _books.Openings.Set(row.AccountId, fy, amount, row.Side.Value)))
+        var rows = Groups.SelectMany(g => g.Rows).ToList();
+        OpeningRowViewModel? bad = rows.FirstOrDefault(r => r.AmountError is not null);
+        if (bad is not null)
         {
-            row.MarkSaved(amount);
-            ShowSummary(summary!);
-            Ok(amount.IsZero
-                ? $"Removed the opening balance of {row.Name}."
-                : $"Saved {row.Name}: {amount.ToDisplayString()} {row.Side.Label}. Opening voucher is now {summary!.Voucher?.Number}.");
+            Fail($"{bad.Name}: {bad.AmountError}");
+            return;
         }
+
+        foreach (OpeningRowViewModel row in rows.Where(r => r.IsDirty))
+        {
+            Money amount = Money.TryParse(row.AmountText, out Money m) ? m : Money.Zero;
+            if (!Try(() => _books.Openings.Set(row.AccountId, fy, amount, row.Side.Value)))
+            {
+                return;
+            }
+
+            row.MarkSaved();
+        }
+
+        OpeningSummary s = _books.Openings.Summary(fy);
+        ShowSummary(s);
+        if (!s.HasUnpostedChanges)
+        {
+            Ok("Nothing has changed since the opening balances were posted.");
+            return;
+        }
+
+        Money diff = s.DifferenceToCapital;
+        string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Dr" : "Cr")}";
+        string replaces = s.Voucher is null ? string.Empty : $" This replaces {s.Voucher.Number}, which is marked void.";
+        ConfirmText = $"Post opening balances as on {DateInput.ToDisplay(s.OpeningDate)}: debits {s.TotalDebit.ToDisplayString()}, credits {s.TotalCredit.ToDisplayString()}, " +
+            $"balancing figure to Capital (net worth) {capital}.{replaces}";
+    }
+
+    /// <summary>Step 2: post one OPN voucher.</summary>
+    [RelayCommand]
+    private void ConfirmPost()
+    {
+        ConfirmText = string.Empty;
+        if (!TryYear(out FiscalYear fy))
+        {
+            return;
+        }
+
+        OpeningSummary? s = null;
+        if (Try(() => s = _books.Openings.Post(fy)))
+        {
+            ShowSummary(s!);
+            Ok(s!.Voucher is null ? "No opening balances to post." : $"Posted {s.Voucher.Number} dated {DateInput.ToDisplay(s.Voucher.Date)}.");
+        }
+    }
+
+    [RelayCommand]
+    private void CancelPost() => ConfirmText = string.Empty;
+
+    internal void RowChanged()
+    {
+        ConfirmText = string.Empty;
+        UpdateSubtotals();
+    }
+
+    private void UpdateSubtotals()
+    {
+        foreach (OpeningGroupViewModel g in Groups)
+        {
+            g.UpdateSubtotal();
+        }
+
+        CanPost = Groups.SelectMany(g => g.Rows).Any(r => r.IsDirty)
+            || (TryYear(out FiscalYear fy) && _books.Openings.Summary(fy).HasUnpostedChanges);
     }
 
     private void ShowSummary(OpeningSummary s)
     {
         Money diff = s.DifferenceToCapital;
         string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Dr" : "Cr")}";
-        Totals = $"Debits {s.TotalDebit.ToDisplayString()}   Credits {s.TotalCredit.ToDisplayString()}   Capital (difference) {capital}";
-        VoucherInfo = s.Voucher is null ? "No opening voucher yet." : $"Posted as {s.Voucher.Number} dated {DateInput.ToDisplay(s.Voucher.Date)}.";
+        Totals = $"Debits {s.TotalDebit.ToDisplayString()}   Credits {s.TotalCredit.ToDisplayString()}   Balancing figure to Capital (net worth) {capital}";
+        VoucherInfo = (s.Voucher, s.HasUnpostedChanges) switch
+        {
+            (null, false) => "Nothing entered yet.",
+            (null, true) => "Draft saved. Not posted yet.",
+            (Voucher v, true) => $"Last posted as {v.Number}. Changes since then are not posted yet.",
+            (Voucher v, false) => $"Posted as {v.Number} dated {DateInput.ToDisplay(v.Date)}.",
+        };
+        UpdateSubtotals();
+    }
+}
+
+public sealed class OpeningGroupViewModel : ObservableObject
+{
+    private string _subtotal = string.Empty;
+
+    public OpeningGroupViewModel(string title, IReadOnlyList<OpeningRowViewModel> rows)
+    {
+        Title = title;
+        Rows = rows;
+        UpdateSubtotal();
+    }
+
+    public string Title { get; }
+
+    public IReadOnlyList<OpeningRowViewModel> Rows { get; }
+
+    /// <summary>Net of the group's typed amounts, as "₹1,00,000.00 Dr".</summary>
+    public string Subtotal
+    {
+        get => _subtotal;
+        private set => SetProperty(ref _subtotal, value);
+    }
+
+    internal void UpdateSubtotal()
+    {
+        Money net = Rows.Aggregate(Money.Zero, (s, r) => s + r.Signed);
+        Subtotal = net.IsZero ? string.Empty : $"{net.Abs().ToDisplayString()} {(net.IsNegative ? "Cr" : "Dr")}";
     }
 }
 
 public sealed partial class OpeningRowViewModel : ObservableObject
 {
     private readonly OpeningBalancesViewModel _owner;
+    private string _savedText;
+    private Side _savedSide;
 
-    public OpeningRowViewModel(OpeningBalancesViewModel owner, Account account, OpeningBalance? balance)
+    public OpeningRowViewModel(OpeningBalancesViewModel owner, Core.Domain.Account account, OpeningBalance? balance)
     {
         _owner = owner;
         AccountId = account.Id;
         Code = account.Code;
-        Name = account.Name;
+        Name = account.IsActive ? account.Name : $"{account.Name} (inactive)";
         _amountText = balance is null ? string.Empty : balance.Amount.ToIndianString();
         _side = Options.Sides.First(s => s.Value == (balance?.Side ?? account.NormalSide));
         _savedText = _amountText;
@@ -113,24 +293,35 @@ public sealed partial class OpeningRowViewModel : ObservableObject
     public string Name { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDirty))]
+    [NotifyPropertyChangedFor(nameof(IsDirty), nameof(AmountError), nameof(HasAmountError), nameof(Signed), nameof(AutomationName))]
     private string _amountText;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsDirty))]
+    [NotifyPropertyChangedFor(nameof(IsDirty), nameof(Signed))]
     private Option<Side> _side;
 
-    private string _savedText = string.Empty;
-    private Side _savedSide;
+    public string AutomationName => $"Opening balance of {Name}";
 
-    public bool IsDirty => AmountText != _savedText || Side.Value != _savedSide;
+    public bool IsDirty => AmountText.Trim() != _savedText.Trim() || Side.Value != _savedSide;
 
-    [RelayCommand]
-    private void Save() => _owner.SaveRow(this);
+    public string? AmountError =>
+        string.IsNullOrWhiteSpace(AmountText) || Money.TryParse(AmountText, out Money m) && !m.IsNegative
+            ? null
+            : $"\"{AmountText.Trim()}\" is not an amount. Use digits, for example 1,25,000.";
 
-    internal void MarkSaved(Money amount)
+    public bool HasAmountError => AmountError is not null;
+
+    /// <summary>Debit positive, credit negative.</summary>
+    public Money Signed =>
+        Money.TryParse(AmountText, out Money m) ? (Side.Value == Core.Domain.Side.Dr ? m : -m) : Money.Zero;
+
+    partial void OnAmountTextChanged(string value) => _owner.RowChanged();
+
+    partial void OnSideChanged(Option<Side> value) => _owner.RowChanged();
+
+    internal void MarkSaved()
     {
-        AmountText = amount.IsZero ? string.Empty : amount.ToIndianString();
+        AmountText = Money.TryParse(AmountText, out Money m) && !m.IsZero ? m.ToIndianString() : string.Empty;
         _savedText = AmountText;
         _savedSide = Side.Value;
         OnPropertyChanged(nameof(IsDirty));

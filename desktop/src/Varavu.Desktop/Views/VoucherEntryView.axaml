@@ -1,46 +1,111 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Varavu.ViewModels"
+             xmlns:c="using:Varavu.Desktop.Controls"
              x:Class="Varavu.Desktop.Views.VoucherEntryView"
              x:DataType="vm:VoucherEntryViewModel"
              x:Name="Root">
-  <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="8">
+  <!-- Keyboard: Enter = next field, Tab past the last line adds a line, Ctrl+Enter = Post,
+       Ctrl+B = fill the difference on the current line, Esc = cancel the confirmation. -->
+  <Grid RowDefinitions="Auto,*,Auto">
+    <StackPanel Spacing="8">
       <TextBlock Classes="h1" Text="{Binding Heading}" />
       <StackPanel Orientation="Horizontal" Spacing="12">
         <StackPanel Spacing="4">
-          <TextBlock Text="Type" />
-          <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" Width="140" />
-        </StackPanel>
-        <StackPanel Spacing="4">
           <TextBlock Text="Date (dd/mm/yyyy)" />
-          <TextBox Text="{Binding DateText}" Width="130" />
+          <TextBox x:Name="DateBox" Text="{Binding DateText}" Width="130" AutomationProperties.Name="Voucher date" />
+          <TextBlock Classes="error" Text="{Binding DateError}" IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" MaxWidth="260" TextWrapping="Wrap" />
         </StackPanel>
         <StackPanel Spacing="4">
-          <TextBlock Text="Narration" />
-          <TextBox Text="{Binding Narration}" Width="420" />
+          <TextBlock Text="Type" />
+          <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" Width="170" AutomationProperties.Name="Voucher type" />
+        </StackPanel>
+        <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
+          <TextBlock Text="{Binding MoneyAccountLabel}" />
+          <c:AccountPicker ItemsSource="{Binding Accounts}" SelectedItem="{Binding MoneyAccount}" Width="260"
+                           AutomationProperties.Name="Cash or bank account" />
+        </StackPanel>
+        <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
+          <TextBlock Text="Mode" />
+          <ComboBox ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding MoneyMode}" Width="170" AutomationProperties.Name="Payment mode" />
+        </StackPanel>
+        <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
+          <TextBlock Text="Cheque no. / UTR / UPI ref" />
+          <TextBox Text="{Binding MoneyRef}" Width="190" AutomationProperties.Name="Cheque number, UTR or UPI reference" />
         </StackPanel>
       </StackPanel>
       <StackPanel Spacing="4" IsVisible="{Binding IsAmending}">
         <TextBlock Text="Reason for the change" />
-        <TextBox Text="{Binding AmendReason}" Width="420" HorizontalAlignment="Left" />
+        <TextBox Text="{Binding AmendReason}" Width="420" HorizontalAlignment="Left" AutomationProperties.Name="Reason for the change" />
       </StackPanel>
-      <Grid ColumnDefinitions="300,130,130,110,150,*" Margin="0,12,0,0">
-        <TextBlock Text="Account" FontWeight="SemiBold" />
-        <TextBlock Grid.Column="1" Text="Debit" FontWeight="SemiBold" />
-        <TextBlock Grid.Column="2" Text="Credit" FontWeight="SemiBold" />
-        <TextBlock Grid.Column="3" Text="Mode" FontWeight="SemiBold" />
-        <TextBlock Grid.Column="4" Text="Ref (cheque, UPI)" FontWeight="SemiBold" />
-      </Grid>
+      <CheckBox Content="Use the full Dr / Cr grid" IsChecked="{Binding UseFullGrid}" Focusable="False" IsTabStop="False" />
+      <!-- Column headers share widths with the rows below. -->
+      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+        <TextBlock Width="308" Text="{Binding AmountHeader}" FontWeight="SemiBold" IsVisible="{Binding IsQuick}" />
+        <TextBlock Width="308" Text="Account" FontWeight="SemiBold" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="138" Text="Amount (₹)" FontWeight="SemiBold" IsVisible="{Binding IsQuick}" />
+        <TextBlock Width="138" Text="Debit (₹)" FontWeight="SemiBold" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="138" Text="Credit (₹)" FontWeight="SemiBold" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="118" Text="Mode" FontWeight="SemiBold" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="170" Text="Cheque no. / UTR / UPI ref" FontWeight="SemiBold" IsVisible="{Binding IsFull}" />
+      </StackPanel>
     </StackPanel>
 
-    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
-      <Grid ColumnDefinitions="300,130,130,*">
-        <TextBlock Text="Total" FontWeight="SemiBold" />
-        <TextBlock Grid.Column="1" Classes="amount" Text="{Binding TotalDebitText}" Margin="0,0,8,0" />
-        <TextBlock Grid.Column="2" Classes="amount" Text="{Binding TotalCreditText}" Margin="0,0,8,0" />
-        <TextBlock Grid.Column="3" Text="{Binding DifferenceText}" Margin="16,0,0,0" />
-      </Grid>
+    <ScrollViewer Grid.Row="1">
+      <ItemsControl ItemsSource="{Binding Lines}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:EntryLineViewModel">
+            <StackPanel Margin="0,2">
+              <StackPanel Orientation="Horizontal">
+                <c:AccountPicker Width="300" Margin="0,0,8,0" Classes="line-account"
+                                 ItemsSource="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).Accounts}"
+                                 SelectedItem="{Binding Account}"
+                                 AutomationProperties.Name="Account" />
+                <!-- Quick entry: one amount -->
+                <TextBox Width="130" Margin="0,0,8,0" HorizontalContentAlignment="Right" Text="{Binding AmountText}"
+                         IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsQuick}"
+                         Classes.invalid="{Binding HasAmountError}" AutomationProperties.Name="Amount" Tag="last" />
+                <!-- Full grid -->
+                <TextBox Width="130" Margin="0,0,8,0" HorizontalContentAlignment="Right" Text="{Binding DebitText}"
+                         IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
+                         Classes.invalid="{Binding HasDebitError}" AutomationProperties.Name="Debit amount" />
+                <TextBox Width="130" Margin="0,0,8,0" HorizontalContentAlignment="Right" Text="{Binding CreditText}"
+                         IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
+                         Classes.invalid="{Binding HasCreditError}" AutomationProperties.Name="Credit amount" />
+                <ComboBox Width="110" Margin="0,0,8,0" ItemsSource="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).PaymentModes}"
+                          SelectedItem="{Binding PaymentMode}"
+                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}" AutomationProperties.Name="Payment mode" />
+                <TextBox Width="160" Margin="0,0,8,0" Text="{Binding Reference}" Tag="last-full"
+                         IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
+                         AutomationProperties.Name="Cheque number, UTR or UPI reference" />
+                <Button Content="Balance" Margin="0,0,4,0" Focusable="False" IsTabStop="False"
+                        IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
+                        ToolTip.Tip="Fill this line with the remaining difference (Ctrl+B)"
+                        Command="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).FillDifferenceCommand}" CommandParameter="{Binding}"
+                        AutomationProperties.Name="Fill the difference on this line" />
+                <Button Content="✕" Focusable="False" IsTabStop="False"
+                        Command="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).RemoveLineCommand}" CommandParameter="{Binding}"
+                        AutomationProperties.Name="Remove this line" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Classes="muted" Text="{Binding BalanceText}" />
+                <TextBlock Classes="error" Text="{Binding ParseError}" IsVisible="{Binding ParseError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+
+    <StackPanel Grid.Row="2" Spacing="8" Margin="0,12,0,0">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Width="308" Text="Total" FontWeight="SemiBold" />
+        <TextBlock Width="138" Classes="amount" Text="{Binding TotalDebitText}" Margin="0,0,8,0" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="138" Classes="amount" Text="{Binding TotalCreditText}" Margin="0,0,8,0" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="138" Classes="amount" Text="{Binding TotalDebitText}" Margin="0,0,8,0" IsVisible="{Binding IsQuick}" />
+        <TextBlock Text="{Binding DifferenceText}" Margin="16,0,0,0" />
+      </StackPanel>
       <ItemsControl ItemsSource="{Binding Errors}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="x:String">
@@ -48,42 +113,32 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+      <TextBlock Text="Narration" />
+      <TextBox x:Name="NarrationBox" Text="{Binding Narration}" Width="560" HorizontalAlignment="Left" AutomationProperties.Name="Narration" />
       <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="PostButton" Content="Post  (Ctrl+Enter)" Command="{Binding AskPostCommand}" />
         <Button Content="Add line" Command="{Binding AddLineCommand}" />
-        <Button Content="Post" Command="{Binding AskPostCommand}" />
         <Button Content="Clear" Command="{Binding ResetCommand}" />
+        <TextBlock Classes="muted" VerticalAlignment="Center" Margin="8,0,0,0"
+                   Text="{Binding PostBlockedReason}" IsVisible="{Binding !IsBalanced}" />
       </StackPanel>
+      <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
       <Border Classes="confirm" IsVisible="{Binding IsConfirming}" HorizontalAlignment="Left">
         <StackPanel Spacing="8">
-          <TextBlock Text="{Binding ConfirmText}" />
+          <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" />
+          <ItemsControl ItemsSource="{Binding Warnings}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Classes="warning" Text="{Binding StringFormat='Check: {0}'}" TextWrapping="Wrap" MaxWidth="640" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Content="Yes, post" Command="{Binding ConfirmPostCommand}" />
-            <Button Content="Cancel" Command="{Binding CancelPostCommand}" />
+            <Button x:Name="ConfirmButton" Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmPostCommand}" />
+            <Button Content="Cancel  (Esc)" Command="{Binding CancelPostCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>
     </StackPanel>
-
-    <ScrollViewer>
-      <ItemsControl ItemsSource="{Binding Lines}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:EntryLineViewModel">
-            <Grid ColumnDefinitions="300,130,130,110,150,Auto,Auto" Margin="0,2">
-              <ComboBox ItemsSource="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).Accounts}"
-                        SelectedItem="{Binding Account}" HorizontalAlignment="Stretch" Margin="0,0,8,0" />
-              <TextBox Grid.Column="1" Text="{Binding DebitText}" HorizontalContentAlignment="Right" Margin="0,0,8,0" />
-              <TextBox Grid.Column="2" Text="{Binding CreditText}" HorizontalContentAlignment="Right" Margin="0,0,8,0" />
-              <ComboBox Grid.Column="3" ItemsSource="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).PaymentModes}"
-                        SelectedItem="{Binding PaymentMode}" HorizontalAlignment="Stretch" Margin="0,0,8,0" />
-              <TextBox Grid.Column="4" Text="{Binding Reference}" Margin="0,0,8,0" />
-              <Button Grid.Column="5" Content="Balance" ToolTip.Tip="Fill this line with the remaining difference"
-                      Command="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).BalanceCommand}" CommandParameter="{Binding}" Margin="0,0,4,0" />
-              <Button Grid.Column="6" Content="✕"
-                      Command="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).RemoveLineCommand}" CommandParameter="{Binding}" />
-            </Grid>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </ScrollViewer>
-  </DockPanel>
+  </Grid>
 </UserControl>

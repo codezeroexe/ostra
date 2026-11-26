@@ -21,23 +21,32 @@ public sealed partial class DashboardViewModel : PageViewModel
 
     public override void Refresh()
     {
-        FiscalYear fy = FiscalYear.For(_books.Clock.Today);
-        FiscalYearRecord? rec = _books.Years.Find(fy);
-        if (rec is null)
+        FiscalYear current = FiscalYear.For(_books.Clock.Today);
+
+        // Year-end close is not built yet, so a new year starts empty. Until it is, show the most
+        // recent year that has entries, so the balances do not vanish on 1 April.
+        FiscalYearRecord? shown = _books.Years.List()
+            .Where(f => f.Year.StartYear <= current.StartYear)
+            .Where(f => _books.Vouchers.List(new VoucherFilter(FiscalYearId: f.Id)).Count > 0)
+            .OrderByDescending(f => f.Year.StartYear)
+            .FirstOrDefault();
+
+        if (shown is null)
         {
             CashAndBank = Array.Empty<BalanceRow>();
-            Summary = $"Nothing posted in {fy.Label} yet.";
+            Summary = $"Nothing posted in {current.Label} yet.";
         }
         else
         {
-            // The group that holds Cash in hand (1001), whatever it has been renamed to.
             long? cashGroup = _books.Accounts.FindAccountByCode("1001")?.GroupId;
-            CashAndBank = _books.Ledger.Balances(rec.Id)
+            CashAndBank = _books.Ledger.Balances(shown.Id)
                 .Where(b => b.Account.GroupId == cashGroup)
                 .Select(BalanceRow.From)
                 .ToList();
-            int count = _books.Vouchers.List(new VoucherFilter(FiscalYearId: rec.Id)).Count;
-            Summary = $"{count} voucher(s) posted in {fy.Label}.";
+            int count = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id)).Count;
+            Summary = shown.Year == current
+                ? $"{count} voucher(s) posted in {current.Label}."
+                : $"Nothing posted in {current.Label} yet. Showing the closing position of {shown.Label} ({count} voucher(s)); the new year's opening balances are not carried forward automatically yet.";
         }
 
         OnPropertyChanged(nameof(CashAndBank));

@@ -10,6 +10,11 @@ public class MoneyTests
     [InlineData("₹ 1,25,000.00", 12500000)]
     [InlineData("Rs. 40", 4000)]
     [InlineData("0.01", 1)]
+    [InlineData("Rs.450/-", 45000)]
+    [InlineData("450/-", 45000)]
+    [InlineData("1,234,567", 123456700)]
+    [InlineData("12,34,567.50", 123456750)]
+    [InlineData("50,000", 5000000)]
     public void Parses_typed_amounts(string text, long paise)
     {
         Assert.True(Money.TryParse(text, out Money m));
@@ -21,6 +26,11 @@ public class MoneyTests
     [InlineData("abc")]
     [InlineData("1.005")]
     [InlineData("1e5")]
+    [InlineData("4,5,0")]
+    [InlineData("45O")]
+    [InlineData("1,2345")]
+    [InlineData("12,34,56")]
+    [InlineData("1,25,00,0")]
     public void Rejects_bad_amounts(string text) => Assert.False(Money.TryParse(text, out _));
 
     [Theory]
@@ -59,16 +69,22 @@ public class FiscalYearTests
 
 public class DateInputTests
 {
+    private static readonly DateOnly Ref = new(2026, 11, 26);
+
     [Theory]
-    [InlineData("25/11/2026")]
-    [InlineData("25-11-2026")]
-    [InlineData("25.11.2026")]
-    [InlineData("25/11/26")]
-    [InlineData("2026-11-25")]
+    [InlineData("25/11/2026", 2026, 11, 25)]
+    [InlineData("25-11-2026", 2026, 11, 25)]
+    [InlineData("25.11.2026", 2026, 11, 25)]
+    [InlineData("25/11/26", 2026, 11, 25)]
+    [InlineData("2026-11-25", 2026, 11, 25)]
     [InlineData("5/1/2026", 2026, 1, 5)]
-    public void Accepts_day_first_formats(string text, int y = 2026, int m = 11, int d = 25)
+    [InlineData("5", 2026, 11, 5)]
+    [InlineData("5/11", 2026, 11, 5)]
+    [InlineData("5/2", 2027, 2, 5)]
+    [InlineData("1/4", 2026, 4, 1)]
+    public void Accepts_day_first_and_short_formats(string text, int y, int m, int d)
     {
-        Assert.True(DateInput.TryParse(text, out DateOnly date));
+        Assert.True(DateInput.TryParse(text, Ref, out DateOnly date));
         Assert.Equal(new DateOnly(y, m, d), date);
     }
 
@@ -76,7 +92,28 @@ public class DateInputTests
     [InlineData("31/02/2026")]
     [InlineData("11/25/2026")]
     [InlineData("tomorrow")]
-    public void Rejects_invalid_dates(string text) => Assert.False(DateInput.TryParse(text, out _));
+    [InlineData("32")]
+    [InlineData("0/5/2026")]
+    [InlineData("25/11/202")]
+    public void Rejects_invalid_dates(string text) => Assert.False(DateInput.TryParse(text, Ref, out _));
+
+    // F5: a two-digit year is the nearest such year, so "62" is 1962 and not a far-future year.
+    [Theory]
+    [InlineData(26, 2026, 2026)]
+    [InlineData(27, 2026, 2027)]
+    [InlineData(62, 2026, 1962)]
+    [InlineData(99, 2026, 1999)]
+    [InlineData(2, 2026, 2002)]
+    [InlineData(0, 2099, 2100)]
+    public void Two_digit_year_is_the_nearest_year(int two, int reference, int expected) =>
+        Assert.Equal(expected, DateInput.NearestYear(two, reference));
+
+    [Fact]
+    public void Typo_year_is_not_silently_far_in_the_future()
+    {
+        Assert.True(DateInput.TryParse("25/11/62", Ref, out DateOnly date));
+        Assert.Equal(1962, date.Year);
+    }
 
     [Fact]
     public void Displays_dd_mm_yyyy() => Assert.Equal("05/01/2026", DateInput.ToDisplay(new DateOnly(2026, 1, 5)));

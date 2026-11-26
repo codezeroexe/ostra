@@ -1,10 +1,12 @@
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Varavu.Core;
 using Varavu.Core.Data;
 using Varavu.Core.Domain;
+using Varavu.Core.Services;
 using Varavu.ViewModels;
 
 [assembly: AvaloniaTestApplication(typeof(Varavu.Desktop.Tests.TestApp))]
@@ -35,6 +37,7 @@ public class ScreenTests
         books.Openings.Set(Id("1001"), fy, Money.FromRupees(5000), Side.Dr);
         books.Openings.Set(Id("1101"), fy, Money.FromRupees(245000), Side.Dr);
         books.Openings.Set(Id("2001"), fy, Money.FromRupees(180000), Side.Cr);
+        books.Openings.Post(fy);
         books.Vouchers.Post(VoucherDraft.New(VoucherType.RCT, new DateOnly(2026, 11, 1), "Pension, November",
             DraftLine.Dr(Id("1101"), Money.FromRupees(42000), PaymentMode.Bank), DraftLine.Cr(Id("4002"), Money.FromRupees(42000))));
         books.Vouchers.Post(VoucherDraft.New(VoucherType.PMT, new DateOnly(2026, 11, 22), "Saturday market and electricity bill",
@@ -51,9 +54,9 @@ public class ScreenTests
         vm.Entry.Refresh();
         vm.Entry.Narration = "Medicines";
         vm.Entry.Lines[0].Account = vm.Entry.Accounts.Single(a => a.Code == "5401");
-        vm.Entry.Lines[0].DebitText = "1,240";
-        vm.Entry.Lines[1].Account = vm.Entry.Accounts.Single(a => a.Code == "1001");
-        vm.Entry.Lines[1].CreditText = "1,000";
+        vm.Entry.Lines[0].AmountText = "1,240";
+        vm.Entry.Lines[1].Account = vm.Entry.Accounts.Single(a => a.Code == "5102");
+        vm.Entry.Lines[1].AmountText = "12x";
 
         string? dir = Environment.GetEnvironmentVariable("VARAVU_SCREENSHOTS");
         foreach (PageViewModel page in vm.Pages)
@@ -74,6 +77,35 @@ public class ScreenTests
             }
         }
 
+        window.Close();
+    }
+
+    /// <summary>F7: a whole voucher can be keyed without the mouse.</summary>
+    [AvaloniaFact]
+    public void Voucher_entry_is_keyboard_only()
+    {
+        using Books books = Books.OpenInMemory(new FixedClock(new DateTime(2026, 11, 26, 10, 0, 0, DateTimeKind.Utc)));
+        var vm = new MainViewModel(books);
+        var window = new MainWindow { DataContext = vm, Width = 1280, Height = 800 };
+        window.Show();
+        vm.SelectedPage = vm.Entry;
+        vm.Entry.Lines[0].Account = vm.Entry.Accounts.Single(a => a.Code == "5102");
+        vm.Entry.Lines[0].AmountText = "450";
+        Dispatcher.UIThread.RunJobs();
+
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.Control);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(vm.Entry.IsConfirming);
+
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(vm.Entry.IsConfirming);
+
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.Control);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(vm.Entry.IsConfirming);
+        vm.Entry.ConfirmPostCommand.Execute(null);
+        Assert.Single(books.Vouchers.List(new VoucherFilter()));
         window.Close();
     }
 }

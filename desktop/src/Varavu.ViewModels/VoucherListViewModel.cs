@@ -7,9 +7,22 @@ using Varavu.Core.Services;
 
 namespace Varavu.ViewModels;
 
-public sealed record VoucherRow(long Id, string Number, string Date, string Narration, string Amount, string Status, bool IsVoid, bool IsSystem);
+public sealed record VoucherRow(
+    long Id,
+    string Number,
+    string Date,
+    string Type,
+    string Particulars,
+    string Narration,
+    string Amount,
+    string Status,
+    bool IsVoid,
+    bool IsSystem);
 
-/// <summary>Voucher search (§6): find by number or text, then duplicate, edit or void.</summary>
+/// <summary>
+/// Voucher register / Day Book (§6, §8.3): search by narration, number, account name or amount,
+/// filter by type and dates, then duplicate, edit or void.
+/// </summary>
 public sealed partial class VoucherListViewModel : PageViewModel
 {
     private readonly Books _books;
@@ -20,19 +33,39 @@ public sealed partial class VoucherListViewModel : PageViewModel
     {
         _books = books;
         _openInEntry = openInEntry;
+        _typeFilter = TypeFilters[0];
     }
 
     public ObservableCollection<VoucherRow> Rows { get; } = new();
 
+    public IReadOnlyList<Option<VoucherType?>> TypeFilters { get; } = new[]
+    {
+        new Option<VoucherType?>(null, "All types"),
+        new Option<VoucherType?>(VoucherType.PMT, "Payment"),
+        new Option<VoucherType?>(VoucherType.RCT, "Receipt"),
+        new Option<VoucherType?>(VoucherType.JNL, "Journal"),
+        new Option<VoucherType?>(VoucherType.CTR, "Contra"),
+        new Option<VoucherType?>(VoucherType.OPN, "Opening"),
+    };
+
     [ObservableProperty]
     private string _search = string.Empty;
+
+    [ObservableProperty]
+    private Option<VoucherType?> _typeFilter;
+
+    [ObservableProperty]
+    private string _fromText = string.Empty;
+
+    [ObservableProperty]
+    private string _toText = string.Empty;
 
     [ObservableProperty]
     private bool _includeVoid;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DuplicateCommand), nameof(EditCommand), nameof(AskVoidCommand))]
-    [NotifyPropertyChangedFor(nameof(SelectedDetail))]
+    [NotifyPropertyChangedFor(nameof(SelectedDetail), nameof(ReplacedByNumber), nameof(ReplacesNumber), nameof(HasReplacedBy), nameof(HasReplaces))]
     private VoucherRow? _selected;
 
     [ObservableProperty]
@@ -44,7 +77,18 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
     public bool IsConfirmingVoid => ConfirmVoidText.Length > 0;
 
-    /// <summary>The selected voucher's lines, as text, for the placeholder detail panel.</summary>
+    /// <summary>The number of the voucher that replaced the selected one when it was edited.</summary>
+    public string? ReplacedByNumber =>
+        Selected is null ? null : _books.Vouchers.Get(Selected.Id) is { ReplacedById: long id } ? _books.Vouchers.Get(id).Number : null;
+
+    /// <summary>The number of the voucher the selected one replaced.</summary>
+    public string? ReplacesNumber => Selected is null ? null : _books.Vouchers.FindReplaced(Selected.Id)?.Number;
+
+    public bool HasReplacedBy => ReplacedByNumber is not null;
+
+    public bool HasReplaces => ReplacesNumber is not null;
+
+    /// <summary>The selected voucher's lines, as text.</summary>
     public string SelectedDetail
     {
         get
@@ -57,39 +101,76 @@ public sealed partial class VoucherListViewModel : PageViewModel
             Voucher v = _books.Vouchers.Get(Selected.Id);
             var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => $"{a.Code} {a.Name}");
             IEnumerable<string> lines = v.Lines.Select(l =>
-                $"{names[l.AccountId],-32} {(l.Debit.IsZero ? string.Empty : "Dr " + l.Debit.ToIndianString()),16} {(l.Credit.IsZero ? string.Empty : "Cr " + l.Credit.ToIndianString()),16}  {l.PaymentMode?.ToDb()}");
+                $"{names[l.AccountId],-32} {(l.Debit.IsZero ? string.Empty : "Dr " + l.Debit.ToIndianString()),16} {(l.Credit.IsZero ? string.Empty : "Cr " + l.Credit.ToIndianString()),16}  {Describe(l)}");
             string head = $"{v.Number}   {DateInput.ToDisplay(v.Date)}   {v.Narration}";
             string tail = v.Status == VoucherStatus.Void ? $"\nVOID: {v.VoidReason}" : string.Empty;
             return head + "\n" + string.Join("\n", lines) + tail;
         }
     }
 
+    private static string Describe(VoucherLine l) =>
+        string.Join("  ", new[] { l.PaymentMode is PaymentMode m ? Options.PaymentModes.First(p => p.Value == m).Label : null, l.Reference }.Where(x => !string.IsNullOrEmpty(x)));
+
     partial void OnSearchChanged(string value) => Refresh();
 
     partial void OnIncludeVoidChanged(bool value) => Refresh();
 
+    partial void OnTypeFilterChanged(Option<VoucherType?> value) => Refresh();
+
+    partial void OnFromTextChanged(string value) => Refresh();
+
+    partial void OnToTextChanged(string value) => Refresh();
+
     public override void Refresh()
     {
         long? keep = Selected?.Id;
+        DateOnly today = _books.Clock.Today;
+        DateOnly? from = null;
+        DateOnly? to = null;
+        if (!string.IsNullOrWhiteSpace(FromText))
+        {
+            if (!DateInput.TryParse(FromText, today, out DateOnly f))
+            {
+                Fail("From: not a date. Use dd/mm/yyyy.");
+                return;
+            }
+
+            from = f;
+        }
+
+        if (!string.IsNullOrWhiteSpace(ToText))
+        {
+            if (!DateInput.TryParse(ToText, today, out DateOnly t))
+            {
+                Fail("To: not a date. Use dd/mm/yyyy.");
+                return;
+            }
+
+            to = t;
+        }
+
         Rows.Clear();
         string text = Search.Trim();
         IReadOnlyList<Voucher> found;
-        if (VoucherNumber.TryParse(text, out _, out _, out _))
+        Voucher? byNumber = _books.Vouchers.FindByNumber(text);
+        if (text.Length > 0 && VoucherNumber.TryParse(text, out _, out _, out _))
         {
-            Voucher? one = _books.Vouchers.FindByNumber(text);
-            found = one is null || (!IncludeVoid && one.Status == VoucherStatus.Void) ? Array.Empty<Voucher>() : new[] { one };
+            found = byNumber is null || (!IncludeVoid && byNumber.Status == VoucherStatus.Void) ? Array.Empty<Voucher>() : new[] { byNumber };
         }
         else
         {
-            found = _books.Vouchers.List(new VoucherFilter(Text: text.Length == 0 ? null : text, IncludeVoid: IncludeVoid));
+            found = _books.Vouchers.List(new VoucherFilter(Type: TypeFilter.Value, From: from, To: to, Text: text.Length == 0 ? null : text, IncludeVoid: IncludeVoid));
         }
 
-        foreach (Voucher v in found.Reverse())
+        var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => a.Name);
+        foreach (Voucher v in found.Where(v => TypeFilter.Value is null || v.Type == TypeFilter.Value).Reverse())
         {
             Rows.Add(new VoucherRow(
                 v.Id,
                 v.Number,
                 DateInput.ToDisplay(v.Date),
+                Options.EntryTypes.FirstOrDefault(t => t.Value == v.Type)?.Label ?? (v.Type == VoucherType.OPN ? "Opening" : v.Type.ToString()),
+                Particulars(v, names),
                 v.Narration,
                 v.TotalDebit.ToDisplayString(),
                 v.Status == VoucherStatus.Void ? "Void" : "Posted",
@@ -98,6 +179,26 @@ public sealed partial class VoucherListViewModel : PageViewModel
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
+    }
+
+    /// <summary>"Dr Groceries, Electricity · Cr Cash in hand": what the entry was, at a glance.</summary>
+    private static string Particulars(Voucher v, IReadOnlyDictionary<long, string> names)
+    {
+        static string Side(string label, IEnumerable<string> accounts)
+        {
+            List<string> list = accounts.Distinct().ToList();
+            if (list.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            string shown = string.Join(", ", list.Take(2));
+            return list.Count > 2 ? $"{label} {shown} +{list.Count - 2} more" : $"{label} {shown}";
+        }
+
+        string dr = Side("Dr", v.Lines.Where(l => !l.Debit.IsZero).Select(l => names[l.AccountId]));
+        string cr = Side("Cr", v.Lines.Where(l => !l.Credit.IsZero).Select(l => names[l.AccountId]));
+        return string.Join(" · ", new[] { dr, cr }.Where(x => x.Length > 0));
     }
 
     private bool HasSelection() => Selected is not null;
@@ -122,6 +223,27 @@ public sealed partial class VoucherListViewModel : PageViewModel
         }
     }
 
+    [RelayCommand]
+    private void ShowReplacedBy() => GoTo(ReplacedByNumber);
+
+    [RelayCommand]
+    private void ShowReplaces() => GoTo(ReplacesNumber);
+
+    private void GoTo(string? number)
+    {
+        if (number is null)
+        {
+            return;
+        }
+
+        IncludeVoid = true;
+        TypeFilter = TypeFilters[0];
+        FromText = string.Empty;
+        ToText = string.Empty;
+        Search = number;
+        Selected = Rows.FirstOrDefault(r => r.Number == number);
+    }
+
     [RelayCommand(CanExecute = nameof(CanChange))]
     private void AskVoid()
     {
@@ -132,11 +254,11 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
         if (string.IsNullOrWhiteSpace(VoidReason))
         {
-            Fail("Enter a reason for deleting this voucher.");
+            Fail("Enter a reason for voiding this voucher.");
             return;
         }
 
-        ConfirmVoidText = $"Delete {Selected.Number} ({Selected.Amount})? It stays in the list as void, and balances are recalculated.";
+        ConfirmVoidText = $"Void {Selected.Number} ({Selected.Amount})? It stays in the register marked void, and balances update.";
     }
 
     [RelayCommand]

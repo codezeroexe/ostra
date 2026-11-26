@@ -16,10 +16,11 @@ public sealed partial class MainViewModel : ObservableObject
         _books = books;
         Dashboard = new DashboardViewModel(books);
         Accounts = new AccountsViewModel(books);
+        Groups = new GroupsViewModel(books);
         Openings = new OpeningBalancesViewModel(books);
         Entry = new VoucherEntryViewModel(books);
         VoucherList = new VoucherListViewModel(books, OpenDraftInEntry);
-        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Accounts, Openings };
+        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Accounts, Groups, Openings };
         _selectedPage = Dashboard;
         Tick();
     }
@@ -29,6 +30,8 @@ public sealed partial class MainViewModel : ObservableObject
     public DashboardViewModel Dashboard { get; }
 
     public AccountsViewModel Accounts { get; }
+
+    public GroupsViewModel Groups { get; }
 
     public OpeningBalancesViewModel Openings { get; }
 
@@ -50,7 +53,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         DateTime local = DateTime.Now;
         Clock = DateInput.ToDisplay(DateOnly.FromDateTime(local)) + "  " + local.ToString("hh:mm tt", CultureInfo.InvariantCulture);
-        FiscalYearLabel = "FY " + FiscalYear.For(_books.Clock.Today).Label;
+        FiscalYearLabel = "Financial year (FY) " + FiscalYear.For(_books.Clock.Today).Label;
     }
 
     partial void OnSelectedPageChanged(PageViewModel value) => value.Refresh();

@@ -175,5 +175,13 @@ internal static class Schema
             SELECT RAISE(ABORT, 'fiscal year is closed');
         END;
         """,
+
+        // v2: app settings (books-begin date, which groups are cash/bank and cards).
+        """
+        CREATE TABLE settings (
+            key    TEXT PRIMARY KEY,
+            value  TEXT NOT NULL
+        );
+        """,
     };
 }

@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Varavu.ViewModels"
+             x:Class="Varavu.Desktop.Views.GroupsView"
+             x:DataType="vm:GroupsViewModel">
+  <Grid ColumnDefinitions="*,24,320" RowDefinitions="Auto,*">
+    <TextBlock Classes="h1" Text="Account groups" Grid.ColumnSpan="3" />
+    <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+              IsReadOnly="True" GridLinesVisibility="Horizontal">
+      <DataGrid.Columns>
+        <DataGridTextColumn x:DataType="vm:GroupRow" Header="Group" Binding="{Binding Display}" Width="*" />
+        <DataGridTextColumn x:DataType="vm:GroupRow" Header="Nature" Binding="{Binding Nature}" Width="120" />
+        <DataGridTextColumn x:DataType="vm:GroupRow" Header="Accounts" Binding="{Binding Accounts}" Width="90" />
+      </DataGrid.Columns>
+    </DataGrid>
+    <StackPanel Grid.Row="1" Grid.Column="2" Spacing="8">
+      <TextBlock Text="Name" />
+      <TextBox Text="{Binding Name}" AutomationProperties.Name="Group name" />
+      <TextBlock Text="Inside group" />
+      <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" HorizontalAlignment="Stretch" AutomationProperties.Name="Parent group" />
+      <TextBlock Text="Nature" />
+      <ComboBox ItemsSource="{Binding Natures}" SelectedItem="{Binding Nature}" HorizontalAlignment="Stretch"
+                IsEnabled="{Binding !NatureIsFixed}" AutomationProperties.Name="Group nature" />
+      <WrapPanel>
+        <Button Content="Add group" Command="{Binding AddCommand}" Margin="0,0,6,6" />
+        <Button Content="Rename" Command="{Binding RenameCommand}" Margin="0,0,6,6" />
+      </WrapPanel>
+      <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+    </StackPanel>
+  </Grid>
+</UserControl>

@@ -237,7 +237,18 @@ Database guards added beyond §2: vouchers are inserted as `draft` and only then
 
 Double-posting guard: each draft carries its uuid from the moment the screen opens. Posting the same uuid again returns the voucher already posted.
 
-Opening balances: entered per account and year, then posted as one `OPN` voucher dated 1 April. Any change voids that voucher and posts a new one (so the number moves on: `OPN/2026-27/00002`, …). **Assumption:** the difference between entered debits and credits goes to Capital (3001), since net worth is assets minus liabilities; Capital's own opening is not typed in.
+Opening balances: typed per account into a draft, then posted once with "Post opening balances" as one `OPN` voucher. Posting again (only if something changed) voids the previous `OPN` and posts a new one, so the number moves on only when the figures really changed. Deactivated accounts keep their opening balance editable. **"Balances as on" date:** books may begin part-way through a year (stored in `settings`); the `OPN` voucher is dated that day and no voucher may be dated earlier. Income and expense openings are accepted only when books begin mid-year; for a 1 April start they must be zero ("start the year at zero"). **Assumption:** the difference between entered debits and credits goes to Capital (3001), since net worth is assets minus liabilities; Capital's own opening is not typed in.
+
+Voucher entry (Phase 1 additions after the banker review):
+- Payments and receipts use quick entry (pick cash/bank once, then accounts and amounts); journals and contras, or any voucher with lines on both sides, use the full Dr/Cr grid.
+- Keyboard: Enter moves to the next field, Tab or Enter past the last line adds a line, Ctrl+Enter posts (after a confirmation), Ctrl+B fills the difference, Esc cancels the confirmation.
+- Dates accept `5`, `5/11`, `05-11-2026`, `5.11.26`, `2026-11-05`. Two-digit years use the window current year −79 to +20 (so `62` means 1962, flagged by the warning below). **Soft warnings** (never block, shown at confirmation as "Post anyway"): date in another FY or more than 30 days ahead; payment not paid from cash/bank/card; receipt not into cash/bank; cash or bank going into credit.
+- Amounts: `450/-` accepted; wrong comma grouping is rejected with a message naming the cell.
+- Register search matches narration, voucher number (`pmt/2026-27/1` works), account name or code, and amount; filter by type and dates. "Void" replaces "Delete"; voided vouchers link to their replacement.
+- Account type cannot be changed once an account has entries. Account groups can be added and renamed on their own page.
+- Backup: `Books.Backup(path)` writes a consistent copy (SQLite `VACUUM INTO`). No screen for it yet.
+
+**Not done, needs a decision:** (1) configurable voucher-number series (review item F21); (2) the year-end close in §8 is still to build. Until then, after 31 March 2027 the dashboard shows the latest year that has entries and says so (review item F4 stopgap).
 
 Default chart: an Indian household chart is seeded on first run (codes 1xxx assets, 2xxx liabilities, 3001 Capital, 4xxx income, 5xxx expenses). Capital is a system account: it cannot be deleted, deactivated or recoded. Accounts with history cannot be deleted, only deactivated; deactivated accounts cannot be posted to.
 

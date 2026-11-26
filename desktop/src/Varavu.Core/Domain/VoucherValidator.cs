@@ -6,7 +6,11 @@ namespace Varavu.Core.Domain;
 /// </summary>
 public static class VoucherValidator
 {
-    public static IReadOnlyList<ValidationError> Validate(VoucherDraft draft, Func<long, Account?> findAccount)
+    /// <param name="allowInactive">
+    /// True for vouchers the app generates (opening, closing): a deactivated account may still
+    /// carry a balance that has to be brought forward.
+    /// </param>
+    public static IReadOnlyList<ValidationError> Validate(VoucherDraft draft, Func<long, Account?> findAccount, bool allowInactive = false)
     {
         var errors = new List<ValidationError>();
 
@@ -37,7 +41,7 @@ public static class VoucherValidator
             {
                 errors.Add(new ValidationError("Account", "Choose an account.", i));
             }
-            else if (!account.IsActive)
+            else if (!account.IsActive && !allowInactive)
             {
                 errors.Add(new ValidationError("Account", $"{account.Name} is deactivated. Reactivate it to post to it.", i));
             }
