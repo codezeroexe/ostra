@@ -36,11 +36,11 @@
       <ListBox Classes="nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Background="Transparent" Margin="0,8" Padding="6,0">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:PageViewModel">
-            <StackPanel Orientation="Horizontal" Spacing="10">
+            <StackPanel Orientation="Horizontal" Spacing="9">
               <!-- Each icon is drawn on a 24x24 grid and scaled as one block, so all icons share size and weight. -->
-              <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+              <Viewbox Width="15" Height="15" VerticalAlignment="Center">
                 <Path Data="{Binding Title, Converter={x:Static local:NavIcons.ForTitle}}"
-                      Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.25" Opacity="0.85"
+                      Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.8" Opacity="0.85"
                       StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
               </Viewbox>
               <TextBlock Text="{Binding Title}" FontSize="13" VerticalAlignment="Center" />
