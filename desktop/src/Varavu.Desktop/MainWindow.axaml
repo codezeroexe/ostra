@@ -9,7 +9,7 @@
         Width="1200" Height="760" MinWidth="900" MinHeight="560">
   <DockPanel>
     <!-- Top bar: name, fiscal year, date and time on every screen (§3.1). -->
-    <Border DockPanel.Dock="Top" Background="{DynamicResource VaHeader}" Padding="12,0" Height="40">
+    <Border DockPanel.Dock="Top" Background="{DynamicResource VaHeader}" Padding="14,0" Height="40">
       <Grid ColumnDefinitions="Auto,*,Auto,Auto">
         <!-- Flat mark: coin, ring and the letter വ, no gradient. -->
         <Grid Width="26" Height="26" VerticalAlignment="Center" Margin="0,0,10,0">
@@ -18,21 +18,21 @@
           <TextBlock Text="വ" Foreground="#4A3408" FontSize="14" FontWeight="Bold"
                      HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Grid>
-        <TextBlock Grid.Column="1" Text="Varavu" Foreground="{DynamicResource VaHeaderText}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="Varavu" Foreground="{DynamicResource VaHeaderText}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
         <TextBlock Grid.Column="2" Text="{Binding FiscalYearLabel}" Foreground="{DynamicResource VaHeaderText}" Margin="0,0,24,0" VerticalAlignment="Center" />
         <TextBlock Grid.Column="3" Text="{Binding Clock}" Foreground="{DynamicResource VaHeaderText}" VerticalAlignment="Center" />
       </Grid>
     </Border>
 
     <!-- Status line: the current page's last result or error (§6.3). -->
-    <Border DockPanel.Dock="Bottom" Background="{DynamicResource VaTableHeader}" BorderBrush="{DynamicResource VaLine}" BorderThickness="0,1,0,0" Padding="16,4">
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource VaSidebar}" Padding="16,5">
       <TextBlock Text="{Binding SelectedPage.Status}"
                  Classes.error="{Binding SelectedPage.StatusIsError}"
                  TextWrapping="Wrap" FontSize="12" />
     </Border>
 
     <!-- Sidebar -->
-    <Border DockPanel.Dock="Left" Width="188" Background="{DynamicResource VaSidebar}" BorderBrush="{DynamicResource VaLine}" BorderThickness="0,0,1,0">
+    <Border DockPanel.Dock="Left" Width="188" Background="{DynamicResource VaSidebar}">
       <ListBox Classes="nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Background="Transparent" Margin="0,8" Padding="6,0">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:PageViewModel">
@@ -50,6 +50,9 @@
       </ListBox>
     </Border>
 
-    <ContentControl Content="{Binding SelectedPage}" Margin="20,14" />
+    <!-- Content floats on a lighter card, as in Linear. -->
+    <Border Background="{DynamicResource VaCard}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1" CornerRadius="8" Margin="0,0,8,0">
+      <ContentControl Content="{Binding SelectedPage}" Margin="20,16" />
+    </Border>
   </DockPanel>
 </Window>
