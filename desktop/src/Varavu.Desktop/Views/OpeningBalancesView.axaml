@@ -21,14 +21,14 @@
 
     <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
       <StackPanel Orientation="Horizontal" Spacing="12">
-        <Button Content="Post opening balances" Command="{Binding AskPostCommand}" />
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Post opening balances" Command="{Binding AskPostCommand}" />
         <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" VerticalAlignment="Center" TextWrapping="Wrap" />
       </StackPanel>
       <Border Classes="confirm" IsVisible="{Binding IsConfirming}" HorizontalAlignment="Left">
         <StackPanel Spacing="8">
           <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" MaxWidth="640" />
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Content="Yes, post" Command="{Binding ConfirmPostCommand}" />
+            <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Yes, post" Command="{Binding ConfirmPostCommand}" />
             <Button Content="Cancel" Command="{Binding CancelPostCommand}" />
           </StackPanel>
         </StackPanel>

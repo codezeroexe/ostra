@@ -614,6 +614,44 @@ public class DashboardTests
     }
 }
 
+public class DashboardFiguresTests
+{
+    [Fact]
+    public void Empty_books_show_the_empty_state()
+    {
+        using Books books = Helpers.NewBooks();
+        var vm = new DashboardViewModel(books);
+        vm.Refresh();
+        Assert.False(vm.HasData);
+        Assert.True(vm.IsEmpty);
+        Assert.Empty(vm.Kpis);
+    }
+
+    [Fact]
+    public void Figures_cover_cash_income_expense_and_surplus()
+    {
+        using Books books = Helpers.NewBooks();
+        books.Fund();
+        long Id(string code) => books.Accounts.FindAccountByCode(code)!.Id;
+        books.Vouchers.Post(VoucherDraft.New(VoucherType.RCT, new DateOnly(2026, 11, 1), "Pension",
+            DraftLine.Dr(Id("1001"), Money.FromRupees(42000), PaymentMode.Cash), DraftLine.Cr(Id("4002"), Money.FromRupees(42000))));
+        books.Vouchers.Post(VoucherDraft.New(VoucherType.PMT, new DateOnly(2026, 11, 5), "Groceries",
+            DraftLine.Dr(Id("5102"), Money.FromRupees(450)), DraftLine.Cr(Id("1001"), Money.FromRupees(450), PaymentMode.Cash)));
+
+        var vm = new DashboardViewModel(books);
+        vm.Refresh();
+        Assert.True(vm.HasData);
+        Assert.Equal("FY 2026-27", vm.ShownYear);
+        Assert.Equal("₹42,000.00", vm.Kpis.Single(k => k.Label == "Income").Value);
+        Assert.Equal("₹450.00", vm.Kpis.Single(k => k.Label == "Expenses").Value);
+        Assert.Equal("₹41,550.00", vm.Kpis.Single(k => k.Label == "Surplus").Value);
+        Assert.Equal(12, vm.Months.Count);
+        Assert.Equal("Apr", vm.Months[0].Label);
+        Assert.Equal(42000m, vm.Months.Single(m => m.Label == "Nov").Income);
+        Assert.Equal("Groceries", Assert.Single(vm.TopExpenses).Name);
+    }
+}
+
 public class Round2ViewModelTests
 {
     [Fact]

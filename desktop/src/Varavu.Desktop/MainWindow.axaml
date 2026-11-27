@@ -1,38 +1,53 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Varavu.ViewModels"
+        xmlns:local="using:Varavu.Desktop"
         x:Class="Varavu.Desktop.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Varavu"
+        Background="{DynamicResource VaPage}"
         Width="1200" Height="760" MinWidth="900" MinHeight="560">
   <DockPanel>
     <!-- Top bar: name, fiscal year, date and time on every screen (§3.1). -->
-    <Border DockPanel.Dock="Top" Background="#4A3408" Padding="16,10">
-      <Grid ColumnDefinitions="*,Auto,Auto">
-        <TextBlock Text="Varavu" Foreground="#FBE7A1" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{Binding FiscalYearLabel}" Foreground="#FBE7A1" Margin="0,0,24,0" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="2" Text="{Binding Clock}" Foreground="#FBE7A1" VerticalAlignment="Center" />
+    <Border DockPanel.Dock="Top" Background="{DynamicResource VaHeader}" Padding="12,0" Height="40">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <!-- Flat mark: coin, ring and the letter വ, no gradient. -->
+        <Grid Width="26" Height="26" VerticalAlignment="Center" Margin="0,0,10,0">
+          <Ellipse Fill="#D0A748" />
+          <Ellipse Stroke="#4A3408" StrokeThickness="1" Margin="3" />
+          <TextBlock Text="വ" Foreground="#4A3408" FontSize="14" FontWeight="Bold"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Grid>
+        <TextBlock Grid.Column="1" Text="Varavu" Foreground="{DynamicResource VaHeaderText}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{Binding FiscalYearLabel}" Foreground="{DynamicResource VaHeaderText}" Margin="0,0,24,0" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="3" Text="{Binding Clock}" Foreground="{DynamicResource VaHeaderText}" VerticalAlignment="Center" />
       </Grid>
     </Border>
 
     <!-- Status line: the current page's last result or error (§6.3). -->
-    <Border DockPanel.Dock="Bottom" Background="#F3EEE2" Padding="16,6">
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource VaTableHeader}" BorderBrush="{DynamicResource VaLine}" BorderThickness="0,1,0,0" Padding="16,4">
       <TextBlock Text="{Binding SelectedPage.Status}"
                  Classes.error="{Binding SelectedPage.StatusIsError}"
-                 TextWrapping="Wrap" />
+                 TextWrapping="Wrap" FontSize="12" />
     </Border>
 
     <!-- Sidebar -->
-    <Border DockPanel.Dock="Left" Width="200" Background="#FAF7EF" BorderBrush="#E5DCC5" BorderThickness="0,0,1,0">
-      <ListBox ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Background="Transparent" Margin="0,8">
+    <Border DockPanel.Dock="Left" Width="188" Background="{DynamicResource VaSidebar}" BorderBrush="{DynamicResource VaLine}" BorderThickness="0,0,1,0">
+      <ListBox Classes="nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding SelectedPage}" Background="Transparent" Margin="0,8" Padding="6,0">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:PageViewModel">
-            <TextBlock Text="{Binding Title}" Margin="8,4" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Path Data="{Binding Title, Converter={x:Static local:NavIcons.ForTitle}}"
+                    Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.6"
+                    StrokeLineCap="Round" StrokeJoin="Round" Width="16" Height="16" Stretch="Uniform"
+                    VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+            </StackPanel>
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
     </Border>
 
-    <ContentControl Content="{Binding SelectedPage}" Margin="24,16" />
+    <ContentControl Content="{Binding SelectedPage}" Margin="20,14" />
   </DockPanel>
 </Window>

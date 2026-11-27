@@ -26,7 +26,7 @@
         <StackPanel Spacing="8">
           <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" MaxWidth="640" />
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmActionCommand}" />
+            <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmActionCommand}" />
             <Button Content="Cancel" Command="{Binding CancelConfirmCommand}" />
           </StackPanel>
         </StackPanel>

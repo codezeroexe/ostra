@@ -182,4 +182,29 @@ public class YearEndTests
         b.YearEnd.Reopen(Fy.Next, "check");
         Assert.True(b.YearEnd.Preview(Fy).CanReopen);
     }
+
+    [Fact]
+    public void Monthly_totals_leave_out_openings_and_the_year_end_close()
+    {
+        using Books b = Year();
+        b.Vouchers.Post(VoucherDraft.New(VoucherType.PMT, new DateOnly(2026, 12, 3), "Electricity",
+            DraftLine.Dr(b.Id("5201"), Rs(1830)), DraftLine.Cr(b.Id("1101"), Rs(1830), PaymentMode.Upi)));
+
+        IReadOnlyList<MonthlyResult> before = b.Ledger.Monthly(Fy);
+        Assert.Equal(12, before.Count);
+        Assert.Equal(new DateOnly(2026, 4, 1), before[0].Month);
+        Assert.Equal(new DateOnly(2027, 3, 1), before[11].Month);
+        MonthlyResult nov = before.Single(m => m.Month == new DateOnly(2026, 11, 1));
+        Assert.Equal(Rs(42000), nov.Income);
+        Assert.Equal(Rs(450), nov.Expense);
+        Assert.Equal(Rs(1830), before.Single(m => m.Month == new DateOnly(2026, 12, 1)).Expense);
+        Assert.All(before.Where(m => m.Month.Month is 4), m => Assert.True(m.Income.IsZero && m.Expense.IsZero));
+
+        b.YearEnd.Close(Fy);
+        Assert.Equal(before, b.Ledger.Monthly(Fy));
+
+        var spent = b.Ledger.ExpenseByAccount(Fy);
+        Assert.Equal(new[] { "Electricity", "Groceries" }, spent.Select(e => e.Account.Name).ToArray());
+        Assert.Equal(Rs(1830), spent[0].Spent);
+    }
 }

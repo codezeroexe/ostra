@@ -1,26 +1,91 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Varavu.ViewModels"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
              x:Class="Varavu.Desktop.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
-  <!-- Placeholder. Analytics arrive in Phase 5. -->
-  <StackPanel Spacing="8">
-    <TextBlock Classes="h1" Text="Dashboard" />
-    <Border Classes="confirm" IsVisible="{Binding HasNotice}" HorizontalAlignment="Left">
-      <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" MaxWidth="720" />
-    </Border>
-    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" MaxWidth="720" />
-    <TextBlock Text="Cash and bank" FontWeight="SemiBold" Margin="0,12,0,0" />
-    <ItemsControl ItemsSource="{Binding CashAndBank}">
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="vm:BalanceRow">
-          <Grid ColumnDefinitions="60,240,160" Margin="0,2">
-            <TextBlock Text="{Binding Code}" />
-            <TextBlock Grid.Column="1" Text="{Binding Name}" />
-            <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Balance}" />
+  <ScrollViewer>
+    <StackPanel Spacing="12">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="h1" Text="Dashboard" Margin="0" />
+        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding ShownYear}" VerticalAlignment="Bottom" />
+      </Grid>
+
+      <Border Classes="confirm" IsVisible="{Binding HasNotice}">
+        <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" />
+      </Border>
+      <!-- Summary sits flush with the title and the cards below it (N16). -->
+      <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" />
+
+      <!-- Empty state -->
+      <Border IsVisible="{Binding IsEmpty}" Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}"
+              BorderThickness="1" CornerRadius="3" Padding="24,40">
+        <StackPanel HorizontalAlignment="Center" Spacing="8" MaxWidth="460">
+          <Grid Width="48" Height="48" HorizontalAlignment="Center">
+            <Ellipse Fill="#D0A748" />
+            <Ellipse Stroke="#4A3408" StrokeThickness="1.5" Margin="6" />
+            <TextBlock Text="വ" Foreground="#4A3408" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Grid>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
-  </StackPanel>
+          <TextBlock Text="No entries yet" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap"
+                     Text="Start with Opening balances if you are carrying money forward, then record your first payment or receipt under New voucher. Charts appear here once there are entries." />
+        </StackPanel>
+      </Border>
+
+      <!-- KPI strip -->
+      <ItemsControl ItemsSource="{Binding Kpis}" IsVisible="{Binding HasData}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:Kpi">
+            <Border Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
+                    CornerRadius="3" Padding="14,10" Margin="0,0,10,0">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="section" Margin="0" Text="{Binding Label}" />
+                <TextBlock Classes="amount kpi" HorizontalAlignment="Left" Text="{Binding Value}" Classes.negative="{Binding IsNegative}" />
+                <TextBlock Classes="muted" FontSize="12" Text="{Binding Note}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Charts -->
+      <Grid ColumnDefinitions="3*,2*" IsVisible="{Binding HasData}">
+        <Border Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
+                CornerRadius="3" Padding="14,10" Margin="0,0,10,0">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="section" Margin="0" Text="INCOME AND EXPENSES BY MONTH" />
+            <lvc:CartesianChart x:Name="MonthlyChart" Height="240" LegendPosition="Bottom"
+                                AutomationProperties.Name="Income and expenses by month" />
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="1" Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
+                CornerRadius="3" Padding="14,10">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="section" Margin="0" Text="WHERE THE MONEY WENT" />
+            <lvc:CartesianChart x:Name="ExpenseChart" Height="240"
+                                AutomationProperties.Name="Largest expenses of the year" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Cash and bank -->
+      <StackPanel Spacing="4" IsVisible="{Binding HasData}">
+        <TextBlock Classes="section" Margin="0" Text="CASH AND BANK" />
+        <DataGrid ItemsSource="{Binding CashAndBank}" IsReadOnly="True" CanUserSortColumns="False" MaxHeight="200">
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="vm:BalanceRow" Header="Code" Binding="{Binding Code}" Width="80" />
+            <DataGridTextColumn x:DataType="vm:BalanceRow" Header="Account" Binding="{Binding Name}" Width="*" />
+            <DataGridTemplateColumn x:DataType="vm:BalanceRow" Header="Balance" Width="180">
+              <DataTemplate x:DataType="vm:BalanceRow">
+                <TextBlock Classes="amount" Text="{Binding Balance}" VerticalAlignment="Center" Margin="0,0,12,0" />
+              </DataTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

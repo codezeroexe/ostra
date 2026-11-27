@@ -116,7 +116,7 @@
       <TextBlock Text="Narration" />
       <TextBox x:Name="NarrationBox" Text="{Binding Narration}" Width="560" HorizontalAlignment="Left" AutomationProperties.Name="Narration" />
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button x:Name="PostButton" Content="Post  (Ctrl+Enter)" Command="{Binding AskPostCommand}" />
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  x:Name="PostButton" Content="Post  (Ctrl+Enter)" Command="{Binding AskPostCommand}" />
         <Button Content="Add line" Command="{Binding AddLineCommand}" />
         <Button Content="Clear" Command="{Binding ResetCommand}" />
         <TextBlock Classes="muted" VerticalAlignment="Center" Margin="8,0,0,0"
@@ -134,7 +134,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button x:Name="ConfirmButton" Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmPostCommand}" />
+            <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  x:Name="ConfirmButton" Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmPostCommand}" />
             <Button Content="Cancel  (Esc)" Command="{Binding CancelPostCommand}" />
           </StackPanel>
         </StackPanel>

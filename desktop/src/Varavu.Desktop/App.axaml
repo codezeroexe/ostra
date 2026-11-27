@@ -5,7 +5,6 @@
              xmlns:semi="https://irihi.tech/semi"
              x:Class="Varavu.Desktop.App"
              RequestedThemeVariant="Light">
-  <!-- Placeholder look. Zero designs the real UI; replace freely. -->
   <Application.DataTemplates>
     <DataTemplate DataType="vm:DashboardViewModel"><views:DashboardView /></DataTemplate>
     <DataTemplate DataType="vm:AccountsViewModel"><views:AccountsView /></DataTemplate>
@@ -16,20 +15,149 @@
     <DataTemplate DataType="vm:VoucherEntryViewModel"><views:VoucherEntryView /></DataTemplate>
     <DataTemplate DataType="vm:VoucherListViewModel"><views:VoucherListView /></DataTemplate>
   </Application.DataTemplates>
+  <!-- Theme: Ledger layout, Green colourway (decided by Zero 2026-11-27). Flat colours only, no gradients. -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <Color x:Key="VaHeaderColor">#14472F</Color>
+          <SolidColorBrush x:Key="VaHeader" Color="#14472F" />
+          <SolidColorBrush x:Key="VaHeaderText" Color="#E4F3EA" />
+          <SolidColorBrush x:Key="VaSidebar" Color="#E3EDE6" />
+          <SolidColorBrush x:Key="VaPage" Color="#F3F7F4" />
+          <SolidColorBrush x:Key="VaSurface" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="VaLine" Color="#CBD8CF" />
+          <SolidColorBrush x:Key="VaAccent" Color="#1F7A4D" />
+          <SolidColorBrush x:Key="VaSelection" Color="#CFE8D9" />
+          <SolidColorBrush x:Key="VaSelectionInk" Color="#0E3D25" />
+          <SolidColorBrush x:Key="VaTableHeader" Color="#E6EFE9" />
+          <SolidColorBrush x:Key="VaZebra" Color="#F7FAF8" />
+          <SolidColorBrush x:Key="VaText" Color="#15221A" />
+          <SolidColorBrush x:Key="VaMuted" Color="#5A6B60" />
+          <SolidColorBrush x:Key="VaPositive" Color="#0B7A4B" />
+          <SolidColorBrush x:Key="VaNegative" Color="#B3261E" />
+
+          <!-- Semi.Avalonia semantic colours, pointed at the green palette. -->
+          <SolidColorBrush x:Key="SemiColorPrimary" Color="#1F7A4D" />
+          <SolidColorBrush x:Key="SemiColorPrimaryPointerover" Color="#18603C" />
+          <SolidColorBrush x:Key="SemiColorPrimaryActive" Color="#14472F" />
+          <SolidColorBrush x:Key="SemiColorPrimaryLight" Color="#CFE8D9" />
+          <SolidColorBrush x:Key="SemiColorPrimaryLightPointerover" Color="#C0E0CE" />
+          <SolidColorBrush x:Key="SemiColorPrimaryLightActive" Color="#B0D8C2" />
+          <SolidColorBrush x:Key="SemiColorBackground0" Color="#F3F7F4" />
+          <SolidColorBrush x:Key="SemiColorBackground1" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="SemiColorBackground2" Color="#E6EFE9" />
+          <SolidColorBrush x:Key="SemiColorBorder" Color="#CBD8CF" />
+          <SolidColorBrush x:Key="SemiColorText0" Color="#15221A" />
+          <SolidColorBrush x:Key="SemiColorText1" Color="#15221A" />
+          <SolidColorBrush x:Key="SemiColorText2" Color="#5A6B60" />
+          <SolidColorBrush x:Key="WindowDefaultBackground" Color="#F3F7F4" />
+          <SolidColorBrush x:Key="WindowDefaultForeground" Color="#15221A" />
+
+          <!-- Lists and grids. -->
+          <SolidColorBrush x:Key="ListBoxItemSelectedBackground" Color="#CFE8D9" />
+          <SolidColorBrush x:Key="ListBoxItemSelectedForeground" Color="#0E3D25" />
+          <SolidColorBrush x:Key="ListBoxItemSelectedPointeroverBackground" Color="#CFE8D9" />
+          <SolidColorBrush x:Key="ListBoxItemPointeroverBackground" Color="#D3E3D8" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderBackground" Color="#E6EFE9" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderForeground" Color="#15221A" />
+          <SolidColorBrush x:Key="DataGridColumnHeaderPointeroverBackground" Color="#D8E6DD" />
+          <SolidColorBrush x:Key="DataGridLineBrush" Color="#CBD8CF" />
+          <SolidColorBrush x:Key="DataGridRowSelectedBackground" Color="#CFE8D9" />
+          <SolidColorBrush x:Key="DataGridRowSelectedPointeroverBackground" Color="#CFE8D9" />
+          <SolidColorBrush x:Key="DataGridRowPointeroverBackground" Color="#E6EFE9" />
+          <!-- Buttons: flat white with a hairline; Primary buttons are solid green. -->
+          <SolidColorBrush x:Key="ButtonSolidTertiaryBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonSolidTertiaryBorderBrush" Color="#CBD8CF" />
+          <SolidColorBrush x:Key="ButtonSolidTertiaryPointeroverBackground" Color="#E6EFE9" />
+          <SolidColorBrush x:Key="ButtonSolidTertiaryPointeroverBorderBrush" Color="#9DB5A6" />
+          <SolidColorBrush x:Key="ButtonSolidTertiaryPressedBackground" Color="#CFE8D9" />
+          <SolidColorBrush x:Key="ButtonSolidTertiaryPressedBorderBrush" Color="#9DB5A6" />
+          <SolidColorBrush x:Key="ButtonDefaultTertiaryForeground" Color="#15221A" />
+          <SolidColorBrush x:Key="ButtonSolidPrimaryBackground" Color="#1F7A4D" />
+          <SolidColorBrush x:Key="ButtonSolidPrimaryBorderBrush" Color="#1F7A4D" />
+          <SolidColorBrush x:Key="ButtonSolidPrimaryPointeroverBackground" Color="#18603C" />
+          <SolidColorBrush x:Key="ButtonSolidPrimaryPointeroverBorderBrush" Color="#18603C" />
+          <SolidColorBrush x:Key="ButtonSolidPrimaryPressedBackground" Color="#14472F" />
+          <SolidColorBrush x:Key="ButtonSolidPrimaryPressedBorderBrush" Color="#14472F" />
+          <SolidColorBrush x:Key="ButtonSolidForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonDefaultPrimaryForeground" Color="#1F7A4D" />
+
+          <!-- Inputs: white with a hairline. -->
+          <SolidColorBrush x:Key="TextBoxDefaultBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="TextBoxDefaultBorderBrush" Color="#CBD8CF" />
+          <SolidColorBrush x:Key="TextBoxPointeroverBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="TextBoxPointeroverBorderBrush" Color="#9DB5A6" />
+          <SolidColorBrush x:Key="TextBoxFocusBorderBrush" Color="#1F7A4D" />
+          <SolidColorBrush x:Key="TextBoxSelectionBackground" Color="#CFE8D9" />
+          <SolidColorBrush x:Key="ComboBoxSelectorBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ComboBoxSelectorBorderBrush" Color="#CBD8CF" />
+          <SolidColorBrush x:Key="ComboBoxSelectorPointeroverBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ComboBoxSelectorPointeroverBorderBrush" Color="#9DB5A6" />
+          <SolidColorBrush x:Key="ComboBoxSelectorFocusBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ComboBoxSelectorFocusBorderBrush" Color="#1F7A4D" />
+          <SolidColorBrush x:Key="ComboBoxItemSelectedBackground" Color="#CFE8D9" />
+          <SolidColorBrush x:Key="ComboBoxItemPointeroverBackground" Color="#E6EFE9" />
+          <SolidColorBrush x:Key="CheckBoxCheckedDefaultBackground" Color="#1F7A4D" />
+          <SolidColorBrush x:Key="CheckBoxCheckedDefaultBorderBrush" Color="#1F7A4D" />
+          <SolidColorBrush x:Key="CheckBoxCheckedPointeroverBackground" Color="#18603C" />
+          <SolidColorBrush x:Key="CheckBoxCheckedPointeroverBorderBrush" Color="#18603C" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <CornerRadius x:Key="ButtonCornerRadius">3</CornerRadius>
+      <CornerRadius x:Key="TextBoxDefaultCornerRadius">3</CornerRadius>
+      <CornerRadius x:Key="ListBoxItemCornerRadius">3</CornerRadius>
+      <CornerRadius x:Key="DataGridRowCornerRadius">0</CornerRadius>
+      <CornerRadius x:Key="DataGridColumnHeaderCornerRadius">0</CornerRadius>
+      <x:Double x:Key="ButtonDefaultHeight">28</x:Double>
+      <x:Double x:Key="TextBoxDefaultHeight">28</x:Double>
+      <x:Double x:Key="DataGridCellMinHeight">28</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderMinHeight">28</x:Double>
+      <x:Double x:Key="DataGridRowGroupHeaderMinHeight">28</x:Double>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.Styles>
     <semi:SemiTheme Locale="en-US" />
     <semi:DataGridSemiTheme />
+    <Style Selector="TextBlock">
+      <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
     <Style Selector="TextBlock.h1">
-      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontSize" Value="18" />
       <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource VaText}" />
       <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+      <Setter Property="Margin" Value="0,12,0,4" />
+    </Style>
+    <Style Selector="DataGrid">
+      <Setter Property="RowHeight" Value="28" />
+      <Setter Property="GridLinesVisibility" Value="All" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource VaSurface}" />
+    </Style>
+    <Style Selector="DataGridRow:nth-child(2n)">
+      <Setter Property="Background" Value="{DynamicResource VaZebra}" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="MinHeight" Value="32" />
     </Style>
     <Style Selector="TextBlock.error">
       <Setter Property="Foreground" Value="#B3261E" />
     </Style>
-    <!-- Secondary text: #5F5748 on white is 6.9:1, above the 4.5:1 minimum. -->
+    <!-- Secondary text: #5A6B60 on white is 5.6:1, above the 4.5:1 minimum. -->
     <Style Selector="TextBlock.muted">
-      <Setter Property="Foreground" Value="#5F5748" />
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
     </Style>
     <Style Selector="TextBlock.warning">
       <Setter Property="Foreground" Value="#7A4B00" />
@@ -40,10 +168,17 @@
     </Style>
     <Style Selector="Border.confirm">
       <Setter Property="Background" Value="#FFF4D6" />
-      <Setter Property="BorderBrush" Value="#D0A748" />
+      <Setter Property="BorderBrush" Value="#C9A227" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="CornerRadius" Value="3" />
       <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.kpi">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.kpi.negative">
+      <Setter Property="Foreground" Value="{DynamicResource VaNegative}" />
     </Style>
     <Style Selector="TextBlock.amount">
       <Setter Property="HorizontalAlignment" Value="Right" />

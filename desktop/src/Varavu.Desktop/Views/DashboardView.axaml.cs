@@ -1,8 +1,134 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Linq;
 using Avalonia.Controls;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using SkiaSharp;
+using Varavu.ViewModels;
 
 namespace Varavu.Desktop.Views;
 
 public partial class DashboardView : UserControl
 {
-    public DashboardView() => InitializeComponent();
+    // Flat palette from the green theme; expenses use bronze so the two series differ by hue and lightness.
+    private static readonly SKColor Income = SKColor.Parse("1F7A4D");
+    private static readonly SKColor Expense = SKColor.Parse("A8742A");
+    private static readonly SKColor Ink = SKColor.Parse("15221A");
+    private static readonly SKColor Muted = SKColor.Parse("5A6B60");
+    private static readonly SKColor Grid = SKColor.Parse("DDE7E0");
+
+    private DashboardViewModel? _vm;
+
+    public DashboardView()
+    {
+        InitializeComponent();
+        DataContextChanged += (_, _) => Attach();
+    }
+
+    private void Attach()
+    {
+        if (_vm is not null)
+        {
+            _vm.PropertyChanged -= OnChanged;
+        }
+
+        _vm = DataContext as DashboardViewModel;
+        if (_vm is not null)
+        {
+            _vm.PropertyChanged += OnChanged;
+            Rebuild();
+        }
+    }
+
+    private void OnChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(DashboardViewModel.Months) or nameof(DashboardViewModel.TopExpenses))
+        {
+            Rebuild();
+        }
+    }
+
+    private void Rebuild()
+    {
+        if (_vm is null)
+        {
+            return;
+        }
+
+        MonthlyChart.Series = new ISeries[]
+        {
+            new ColumnSeries<decimal>
+            {
+                Name = "Income",
+                Values = _vm.Months.Select(m => m.Income).ToArray(),
+                Fill = new SolidColorPaint(Income),
+                MaxBarWidth = 16,
+                Padding = 2,
+            },
+            new ColumnSeries<decimal>
+            {
+                Name = "Expenses",
+                Values = _vm.Months.Select(m => m.Expense).ToArray(),
+                Fill = new SolidColorPaint(Expense),
+                MaxBarWidth = 16,
+                Padding = 2,
+            },
+        };
+        MonthlyChart.XAxes = new[] { LabelAxis(_vm.Months.Select(m => m.Label).ToArray()) };
+        MonthlyChart.YAxes = new[] { MoneyAxis() };
+        MonthlyChart.LegendTextPaint = new SolidColorPaint(Ink);
+        MonthlyChart.LegendTextSize = 12;
+
+        // Largest first, so the biggest bar is at the top: a row chart draws its first value at the bottom.
+        var top = _vm.TopExpenses.Reverse().ToArray();
+        ExpenseChart.Series = new ISeries[]
+        {
+            new RowSeries<decimal>
+            {
+                Name = "Spent",
+                Values = top.Select(t => t.Amount).ToArray(),
+                Fill = new SolidColorPaint(Expense),
+                MaxBarWidth = 16,
+                Padding = 3,
+            },
+        };
+        ExpenseChart.YAxes = new[] { LabelAxis(top.Select(t => t.Name).ToArray()) };
+        ExpenseChart.XAxes = new[] { MoneyAxis() };
+    }
+
+    private static Axis LabelAxis(string[] labels) => new()
+    {
+        Labels = labels,
+        LabelsPaint = new SolidColorPaint(Muted),
+        TextSize = 11,
+        SeparatorsPaint = null,
+        TicksPaint = null,
+        MinStep = 1,
+        ForceStepToMin = true,
+    };
+
+    private static Axis MoneyAxis() => new()
+    {
+        Labeler = Short,
+        LabelsPaint = new SolidColorPaint(Muted),
+        TextSize = 11,
+        MinLimit = 0,
+        SeparatorsPaint = new SolidColorPaint(Grid) { StrokeThickness = 1 },
+    };
+
+    /// <summary>Axis labels in the Indian short form: ₹500, ₹12k, ₹1.5L, ₹2Cr.</summary>
+    internal static string Short(double value)
+    {
+        double abs = System.Math.Abs(value);
+        string text = abs switch
+        {
+            >= 10_000_000 => (abs / 10_000_000).ToString("0.#", CultureInfo.InvariantCulture) + "Cr",
+            >= 100_000 => (abs / 100_000).ToString("0.#", CultureInfo.InvariantCulture) + "L",
+            >= 1_000 => (abs / 1_000).ToString("0.#", CultureInfo.InvariantCulture) + "k",
+            _ => abs.ToString("0", CultureInfo.InvariantCulture),
+        };
+        return (value < 0 ? "-₹" : "₹") + text;
+    }
 }

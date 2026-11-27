@@ -22,7 +22,7 @@
       <ComboBox ItemsSource="{Binding Natures}" SelectedItem="{Binding Nature}" HorizontalAlignment="Stretch"
                 IsEnabled="{Binding !NatureIsFixed}" AutomationProperties.Name="Group nature" />
       <WrapPanel>
-        <Button Content="Add group" Command="{Binding AddCommand}" Margin="0,0,6,6" />
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Add group" Command="{Binding AddCommand}" Margin="0,0,6,6" />
         <Button Content="Rename" Command="{Binding RenameCommand}" Margin="0,0,6,6" />
       </WrapPanel>
       <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />

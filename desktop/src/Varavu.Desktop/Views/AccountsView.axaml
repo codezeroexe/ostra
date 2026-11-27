@@ -29,8 +29,8 @@
       <ComboBox ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" HorizontalAlignment="Stretch" />
       <WrapPanel>
         <Button Content="New" Command="{Binding NewCommand}" Margin="0,0,6,6" />
-        <Button Content="Add" Command="{Binding AddCommand}" Margin="0,0,6,6" />
-        <Button Content="Save changes" Command="{Binding SaveCommand}" Margin="0,0,6,6" />
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Add" Command="{Binding AddCommand}" Margin="0,0,6,6" />
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Save changes" Command="{Binding SaveCommand}" Margin="0,0,6,6" />
         <Button Content="{Binding ToggleActiveText}" Command="{Binding ToggleActiveCommand}" Margin="0,0,6,6" />
         <Button Content="Delete" Command="{Binding AskDeleteCommand}" Margin="0,0,6,6" />
       </WrapPanel>

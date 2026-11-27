@@ -46,6 +46,15 @@ public class ScreenTests
             DraftLine.Cr(Id("1001"), Money.FromRupees(450), PaymentMode.Cash),
             DraftLine.Cr(Id("1101"), Money.FromRupees(1830), PaymentMode.Upi)));
 
+        foreach ((int m, int income, int groceries, int power) in new[] { (4, 42000, 5200, 1500), (5, 42000, 4800, 1700), (6, 42000, 5600, 1900), (7, 44000, 5100, 2100), (8, 44000, 4900, 1800), (9, 44000, 5300, 1600), (10, 44000, 5000, 1750) })
+        {
+            books.Vouchers.Post(VoucherDraft.New(VoucherType.RCT, new DateOnly(2026, m, 1), "Pension",
+                DraftLine.Dr(Id("1101"), Money.FromRupees(income), PaymentMode.Bank), DraftLine.Cr(Id("4002"), Money.FromRupees(income))));
+            books.Vouchers.Post(VoucherDraft.New(VoucherType.PMT, new DateOnly(2026, m, 12), "Groceries and electricity",
+                DraftLine.Dr(Id("5102"), Money.FromRupees(groceries)), DraftLine.Dr(Id("5201"), Money.FromRupees(power)),
+                DraftLine.Cr(Id("1101"), Money.FromRupees(groceries + power), PaymentMode.Upi)));
+        }
+
         var vm = new MainViewModel(books);
         var window = new MainWindow { DataContext = vm, Width = 1280, Height = 800 };
         window.Show();
@@ -115,5 +124,17 @@ public class ScreenTests
         Dispatcher.UIThread.RunJobs();
         Assert.True(vm.Entry.IsConfirming);
         window.Close();
+    }
+
+    [Theory]
+    [InlineData(0, "₹0")]
+    [InlineData(500, "₹500")]
+    [InlineData(12000, "₹12k")]
+    [InlineData(150000, "₹1.5L")]
+    [InlineData(20000000, "₹2Cr")]
+    [InlineData(-2500, "-₹2.5k")]
+    public void Chart_axis_labels_use_the_indian_short_form(double value, string expected)
+    {
+        Assert.Equal(expected, Varavu.Desktop.Views.DashboardView.Short(value));
     }
 }

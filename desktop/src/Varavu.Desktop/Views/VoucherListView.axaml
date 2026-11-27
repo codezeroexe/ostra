@@ -15,17 +15,17 @@
     <DataGrid Grid.Row="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True" GridLinesVisibility="Horizontal">
       <DataGrid.Columns>
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Number" Binding="{Binding Number}" Width="200" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Date" Binding="{Binding Date}" Width="110" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Type" Binding="{Binding Type}" Width="100" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Particulars" Binding="{Binding Particulars}" Width="260" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Narration" Binding="{Binding Narration}" Width="*" />
-        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Amount" Width="140">
+        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Number" Binding="{Binding Number}" Width="172" />
+        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Date" Binding="{Binding Date}" Width="112" />
+        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Type" Binding="{Binding Type}" Width="86" />
+        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Particulars" Binding="{Binding Particulars}" Width="*" MinWidth="180" />
+        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Narration" Binding="{Binding Narration}" Width="1.4*" MinWidth="220" />
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Amount" Width="124">
           <DataTemplate x:DataType="vm:VoucherRow">
             <TextBlock Classes="amount" Text="{Binding Amount}" VerticalAlignment="Center" Margin="0,0,12,0" />
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Status" Binding="{Binding Status}" Width="90" />
+        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Status" Binding="{Binding Status}" Width="76" />
       </DataGrid.Columns>
     </DataGrid>
     <StackPanel Grid.Row="3" Spacing="8" Margin="0,12,0,0">
