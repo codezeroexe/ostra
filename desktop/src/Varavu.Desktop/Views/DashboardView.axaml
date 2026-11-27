@@ -19,14 +19,14 @@
 
       <!-- Empty state -->
       <Border IsVisible="{Binding IsEmpty}" Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}"
-              BorderThickness="1" CornerRadius="3" Padding="24,40">
+              BorderThickness="1" CornerRadius="10" Padding="24,40">
         <StackPanel HorizontalAlignment="Center" Spacing="8" MaxWidth="460">
           <Grid Width="48" Height="48" HorizontalAlignment="Center">
             <Ellipse Fill="#D0A748" />
             <Ellipse Stroke="#4A3408" StrokeThickness="1.5" Margin="6" />
             <TextBlock Text="വ" Foreground="#4A3408" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
           </Grid>
-          <TextBlock Text="No entries yet" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="No entries yet" FontSize="16" FontWeight="Medium" HorizontalAlignment="Center" />
           <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap"
                      Text="Start with Opening balances if you are carrying money forward, then record your first payment or receipt under New voucher. Charts appear here once there are entries." />
         </StackPanel>
@@ -40,7 +40,7 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:Kpi">
             <Border Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
-                    CornerRadius="3" Padding="14,10" Margin="0,0,10,0">
+                    CornerRadius="10" Padding="14,10" Margin="0,0,10,0">
               <StackPanel Spacing="2">
                 <TextBlock Classes="section" Margin="0" Text="{Binding Label}" />
                 <TextBlock Classes="amount kpi" HorizontalAlignment="Left" Text="{Binding Value}" Classes.negative="{Binding IsNegative}" />
@@ -54,7 +54,7 @@
       <!-- Charts -->
       <Grid ColumnDefinitions="3*,2*" IsVisible="{Binding HasData}">
         <Border Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
-                CornerRadius="3" Padding="14,10" Margin="0,0,10,0">
+                CornerRadius="10" Padding="14,10" Margin="0,0,10,0">
           <StackPanel Spacing="6">
             <TextBlock Classes="section" Margin="0" Text="INCOME AND EXPENSES BY MONTH" />
             <lvc:CartesianChart x:Name="MonthlyChart" Height="240" LegendPosition="Bottom"
@@ -62,7 +62,7 @@
           </StackPanel>
         </Border>
         <Border Grid.Column="1" Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
-                CornerRadius="3" Padding="14,10">
+                CornerRadius="10" Padding="14,10">
           <StackPanel Spacing="6">
             <TextBlock Classes="section" Margin="0" Text="WHERE THE MONEY WENT" />
             <lvc:CartesianChart x:Name="ExpenseChart" Height="240"

@@ -18,7 +18,7 @@
           <TextBlock Text="വ" Foreground="#4A3408" FontSize="14" FontWeight="Bold"
                      HorizontalAlignment="Center" VerticalAlignment="Center" />
         </Grid>
-        <TextBlock Grid.Column="1" Text="Varavu" Foreground="{DynamicResource VaHeaderText}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="Varavu" Foreground="{DynamicResource VaHeaderText}" FontSize="14" FontWeight="Medium" VerticalAlignment="Center" />
         <TextBlock Grid.Column="2" Text="{Binding FiscalYearLabel}" Foreground="{DynamicResource VaHeaderText}" Margin="0,0,24,0" VerticalAlignment="Center" />
         <TextBlock Grid.Column="3" Text="{Binding Clock}" Foreground="{DynamicResource VaHeaderText}" VerticalAlignment="Center" />
       </Grid>
@@ -51,7 +51,7 @@
     </Border>
 
     <!-- Content floats on a lighter card, as in Linear. -->
-    <Border Background="{DynamicResource VaCard}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1" CornerRadius="8" Margin="0,0,8,0">
+    <Border Background="{DynamicResource VaCard}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1" CornerRadius="12" Margin="0,0,8,0">
       <ContentControl Content="{Binding SelectedPage}" Margin="20,16" />
     </Border>
   </DockPanel>

@@ -8,14 +8,14 @@
       <TextBlock Classes="h1" Text="Backup and restore" />
       <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding LivePath, StringFormat='Your books are in one file: {0}'}" />
 
-      <TextBlock Text="Back up" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <TextBlock Text="Back up" FontWeight="Medium" Margin="0,8,0,0" />
       <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBox x:Name="BackupBox" Text="{Binding BackupPath}" Width="520" AutomationProperties.Name="Backup file" IsEnabled="{Binding CanUse}" />
         <Button Content="Choose…" Click="ChooseBackup" IsEnabled="{Binding CanUse}" />
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Back up now" Command="{Binding BackUpCommand}" IsEnabled="{Binding CanUse}" />
       </StackPanel>
 
-      <TextBlock Text="Restore" FontWeight="SemiBold" Margin="0,16,0,0" />
+      <TextBlock Text="Restore" FontWeight="Medium" Margin="0,16,0,0" />
       <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBox Text="{Binding RestorePath}" Width="520" PlaceholderText="Backup file to restore" AutomationProperties.Name="Backup file to restore" IsEnabled="{Binding CanUse}" />
         <Button Content="Choose…" Click="ChooseRestore" IsEnabled="{Binding CanUse}" />

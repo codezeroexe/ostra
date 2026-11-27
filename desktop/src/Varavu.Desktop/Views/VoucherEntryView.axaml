@@ -41,13 +41,13 @@
       <CheckBox Content="Use the full Dr / Cr grid  (F2)" IsChecked="{Binding UseFullGrid}" />
       <!-- Column headers share widths with the rows below. -->
       <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-        <TextBlock Width="308" Text="{Binding AmountHeader}" FontWeight="SemiBold" IsVisible="{Binding IsQuick}" />
-        <TextBlock Width="308" Text="Account" FontWeight="SemiBold" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="138" Text="Amount (₹)" FontWeight="SemiBold" IsVisible="{Binding IsQuick}" />
-        <TextBlock Width="138" Text="Debit (₹)" FontWeight="SemiBold" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="138" Text="Credit (₹)" FontWeight="SemiBold" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="118" Text="Mode" FontWeight="SemiBold" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="170" Text="Cheque no. / UTR / UPI ref" FontWeight="SemiBold" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="308" Text="{Binding AmountHeader}" FontWeight="Medium" IsVisible="{Binding IsQuick}" />
+        <TextBlock Width="308" Text="Account" FontWeight="Medium" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="138" Text="Amount (₹)" FontWeight="Medium" IsVisible="{Binding IsQuick}" />
+        <TextBlock Width="138" Text="Debit (₹)" FontWeight="Medium" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="138" Text="Credit (₹)" FontWeight="Medium" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="118" Text="Mode" FontWeight="Medium" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="170" Text="Cheque no. / UTR / UPI ref" FontWeight="Medium" IsVisible="{Binding IsFull}" />
       </StackPanel>
     </StackPanel>
 
@@ -100,7 +100,7 @@
 
     <StackPanel Grid.Row="2" Spacing="8" Margin="0,12,0,0">
       <StackPanel Orientation="Horizontal">
-        <TextBlock Width="308" Text="Total" FontWeight="SemiBold" />
+        <TextBlock Width="308" Text="Total" FontWeight="Medium" />
         <TextBlock Width="138" Classes="amount" Text="{Binding TotalDebitText}" Margin="0,0,8,0" IsVisible="{Binding IsFull}" />
         <TextBlock Width="138" Classes="amount" Text="{Binding TotalCreditText}" Margin="0,0,8,0" IsVisible="{Binding IsFull}" />
         <TextBlock Width="138" Classes="amount" Text="{Binding TotalDebitText}" Margin="0,0,8,0" IsVisible="{Binding IsQuick}" />
