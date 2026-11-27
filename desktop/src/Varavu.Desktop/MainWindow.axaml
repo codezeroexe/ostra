@@ -40,7 +40,7 @@
               <!-- Each icon is drawn on a 24x24 grid and scaled as one block, so all icons share size and weight. -->
               <Viewbox Width="20" Height="20" VerticalAlignment="Center">
                 <Path Data="{Binding Title, Converter={x:Static local:NavIcons.ForTitle}}"
-                      Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.75"
+                      Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.3"
                       StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
               </Viewbox>
               <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
