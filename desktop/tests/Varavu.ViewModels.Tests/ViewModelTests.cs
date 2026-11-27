@@ -169,10 +169,10 @@ public class VoucherEntryTests
         Assert.False(vm.IsConfirming);
         Assert.Contains(vm.Errors, e => e.Contains("more than a year away", StringComparison.Ordinal));
 
-        vm.DateText = "25/11/25";
+        vm.DateText = "15/04/27";
         vm.AskPostCommand.Execute(null);
         Assert.True(vm.IsConfirming);
-        Assert.Contains(vm.Warnings, w => w.Contains("2025-26", StringComparison.Ordinal));
+        Assert.Contains(vm.Warnings, w => w.Contains("2027-28", StringComparison.Ordinal));
         Assert.Equal("Post anyway", vm.ConfirmButtonText);
         vm.CancelPostCommand.Execute(null);
         Assert.DoesNotContain(books.Vouchers.List(new VoucherFilter()), v => v.Type == VoucherType.PMT);

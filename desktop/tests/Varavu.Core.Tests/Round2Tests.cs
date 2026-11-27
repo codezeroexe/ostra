@@ -130,4 +130,15 @@ public class Round2Tests
             }
         }
     }
+
+    [Fact]
+    public void First_posted_opening_sets_where_the_books_begin()
+    {
+        using Books b = Create();
+        Assert.Null(b.Settings.BooksBegin);
+        b.Openings.Set(b.Id("1001"), new FiscalYear(2026), Rs(100), Side.Dr);
+        b.Openings.Post(new FiscalYear(2026));
+        Assert.Equal(new DateOnly(2026, 4, 1), b.Settings.BooksBegin);
+        Assert.Throws<VoucherValidationException>(() => b.Vouchers.Post(Pay(b, "5102", 10, new DateOnly(2026, 3, 31))));
+    }
 }

@@ -193,6 +193,13 @@ public sealed class OpeningBalances
                 DateOnly date = OpeningDate(fy, tx);
                 var draft = new VoucherDraft(Guid.NewGuid(), VoucherType.OPN, date, $"Opening balances as on {DateInput.ToDisplay(date)}", lines);
                 _vouchers.Post(draft, tx, allowSystemTypes: true);
+
+                // The first opening posted marks where the books begin, so nothing can be dated before it (N7).
+                if (_settings.BooksBeginIn(tx) is null)
+                {
+                    _settings.Set(Settings.BooksBeginKey, DateInput.ToStorage(date), tx);
+                    _audit.Write(tx, "settings", 0, "books_begin", null, DateInput.ToStorage(date));
+                }
             }
 
             return Summary(rec, tx);
