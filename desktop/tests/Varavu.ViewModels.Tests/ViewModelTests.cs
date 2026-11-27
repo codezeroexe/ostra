@@ -794,4 +794,23 @@ public class Round2ViewModelTests
             }
         }
     }
+
+    [Fact]
+    public void Reopen_is_refused_at_the_first_click_when_the_later_year_is_closed()
+    {
+        using Books books = Helpers.NewBooks();
+        books.Fund();
+        books.PostPayment("5102", 450, string.Empty, new DateOnly(2026, 11, 5));
+        ((FixedClock)books.Clock).UtcNow = new DateTime(2027, 4, 2, 10, 0, 0, DateTimeKind.Utc);
+        books.YearEnd.Close(new FiscalYear(2026));
+        ((FixedClock)books.Clock).UtcNow = new DateTime(2028, 4, 2, 10, 0, 0, DateTimeKind.Utc);
+        books.YearEnd.Close(new FiscalYear(2027));
+
+        var vm = new YearEndViewModel(books) { YearLabel = "2026-27" };
+        vm.Refresh();
+        Assert.True(vm.IsClosed);
+        Assert.False(vm.AskReopenCommand.CanExecute(null));
+        Assert.Contains("Reopen 2027-28 first", vm.BlockedReason, StringComparison.Ordinal);
+        Assert.False(vm.IsConfirming);
+    }
 }

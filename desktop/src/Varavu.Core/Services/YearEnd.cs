@@ -26,6 +26,8 @@ public sealed record YearEndPreview(
 {
     public bool CanClose => BlockedReason is null && !IsClosed;
 
+    public bool CanReopen => IsClosed && BlockedReason is null;
+
     /// <summary>Income minus expense. Negative is a deficit.</summary>
     public bool IsDeficit => Surplus.IsNegative;
 }
@@ -223,7 +225,10 @@ public sealed class YearEnd
     {
         if (rec.IsClosed)
         {
-            return null;
+            // A closed year can be reopened only while the year after it is open (N15).
+            return _years.Find(fy.Next) is { IsClosed: true }
+                ? $"{fy.Next.Label} is closed. Reopen {fy.Next.Label} first, then {fy.Label}."
+                : null;
         }
 
         DateOnly today = _db.Clock.Today;

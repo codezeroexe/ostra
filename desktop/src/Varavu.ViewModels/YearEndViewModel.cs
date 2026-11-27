@@ -52,7 +52,6 @@ public sealed partial class YearEndViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AskReopenCommand))]
-    [NotifyPropertyChangedFor(nameof(IsClosed))]
     private bool _canReopen;
 
     [ObservableProperty]
@@ -70,7 +69,7 @@ public sealed partial class YearEndViewModel : PageViewModel
 
     public bool HasBlockedReason => BlockedReason.Length > 0;
 
-    public bool IsClosed => CanReopen;
+    public bool IsClosed { get; private set; }
 
     public bool ConfirmingReopen => _confirmingReopen;
 
@@ -117,7 +116,9 @@ public sealed partial class YearEndViewModel : PageViewModel
             : p.CanClose ? "Open. Nothing is written until you confirm." : "Open.";
         BlockedReason = p.BlockedReason ?? string.Empty;
         CanClose = p.CanClose;
-        CanReopen = p.IsClosed;
+        CanReopen = p.CanReopen;
+        IsClosed = p.IsClosed;
+        OnPropertyChanged(nameof(IsClosed));
         ConfirmText = string.Empty;
         _confirmingReopen = false;
         OnPropertyChanged(nameof(ConfirmButtonText));

@@ -165,4 +165,21 @@ public class YearEndTests
         b.YearEnd.Close(Fy);
         Assert.Empty(b.YearEnd.ReopenedYears());
     }
+
+    [Fact]
+    public void An_earlier_year_cannot_be_reopened_while_the_later_year_is_closed()
+    {
+        using Books b = Year();
+        b.YearEnd.Close(Fy);
+        ((FixedClock)b.Clock).UtcNow = new DateTime(2028, 4, 2, 10, 0, 0, DateTimeKind.Utc);
+        b.YearEnd.Close(Fy.Next);
+
+        YearEndPreview p = b.YearEnd.Preview(Fy);
+        Assert.True(p.IsClosed);
+        Assert.False(p.CanReopen);
+        Assert.Contains("Reopen 2027-28 first", p.BlockedReason, StringComparison.Ordinal);
+
+        b.YearEnd.Reopen(Fy.Next, "check");
+        Assert.True(b.YearEnd.Preview(Fy).CanReopen);
+    }
 }
