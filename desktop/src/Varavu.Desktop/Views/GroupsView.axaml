@@ -39,15 +39,27 @@
                   </StackPanel>
                 </Border>
                 <ListBox ItemsSource="{Binding Rows}" Background="Transparent" Padding="0" SelectionChanged="GroupPicked">
+                  <ListBox.Styles><Style Selector="ListBoxItem"><Setter Property="Padding" Value="4,0" /><Setter Property="MinHeight" Value="0" /><Setter Property="Margin" Value="0,0,0,2" /></Style></ListBox.Styles>
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:GroupRow">
-                      <Grid ColumnDefinitions="Auto,*,Auto" Height="32">
-                        <Border Classes="tile" Width="24" Height="24" Margin="0,0,10,0">
-                          <Viewbox Width="13" Height="13"><Path Data="{Binding Nature, Converter={x:Static local:NavIcons.ForNature}}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-                        </Border>
-                        <TextBlock Grid.Column="1" Text="{Binding Display}" VerticalAlignment="Center" Classes="rowtitle" />
-                        <Border Grid.Column="2" Classes="chip"><TextBlock Text="{Binding AccountsText}" Foreground="{DynamicResource VaMuted}" /></Border>
-                      </Grid>
+                      <StackPanel>
+                        <Grid ColumnDefinitions="*,Auto" Height="34" Margin="4,0">
+                          <TextBlock Text="{Binding Display}" VerticalAlignment="Center" Classes="rowtitle" />
+                          <Border Grid.Column="1" Classes="chip"><TextBlock Text="{Binding AccountsText}" Foreground="{DynamicResource VaMuted}" /></Border>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Lines}" Margin="14,0,0,4" IsHitTestVisible="False">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AccountLine">
+                              <Grid ColumnDefinitions="22,Auto,*" Height="28">
+                                <Path Data="M0.5,0 V28" Stroke="{DynamicResource VaPlaceholder}" Opacity="0.55" StrokeThickness="1" Stretch="None" HorizontalAlignment="Left" IsVisible="{Binding !IsLast}" />
+                                <Path Data="M0.5,0 V8 Q0.5,14 6.5,14 H16" Stroke="{DynamicResource VaPlaceholder}" Opacity="0.55" StrokeThickness="1" Stretch="None" HorizontalAlignment="Left" />
+                                <TextBlock Grid.Column="1" Classes="mono caption" Text="{Binding Code}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center" Classes.muted="{Binding !IsActive}" TextTrimming="CharacterEllipsis" />
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
                     </DataTemplate>
                   </ListBox.ItemTemplate>
                 </ListBox>

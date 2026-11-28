@@ -6,8 +6,13 @@ using Varavu.Core.Domain;
 
 namespace Varavu.ViewModels;
 
-public sealed record GroupRow(long Id, string Name, string Display, string Nature, int Accounts)
+/// <summary>One account shown under its category in the tree.</summary>
+public sealed record AccountLine(string Code, string Name, bool IsActive, bool IsLast);
+
+public sealed record GroupRow(long Id, string Name, string Display, string Nature, int Accounts, IReadOnlyList<AccountLine>? Items = null)
 {
+    public IReadOnlyList<AccountLine> Lines => Items ?? Array.Empty<AccountLine>();
+
     public string AccountsText => Accounts switch { 0 => "No accounts", 1 => "1 account", _ => $"{Accounts} accounts" };
 }
 
@@ -69,7 +74,13 @@ public sealed partial class GroupsViewModel : PageViewModel
         long? keep = Selected?.Id;
         var groups = _books.Accounts.ListGroups();
         var children = groups.ToLookup(g => g.ParentId);
-        var accountCount = _books.Accounts.ListAccounts().GroupBy(a => a.GroupId).ToDictionary(g => g.Key, g => g.Count());
+        var byGroup = _books.Accounts.ListAccounts().GroupBy(a => a.GroupId).ToDictionary(
+            g => g.Key,
+            g =>
+            {
+                var ordered = g.OrderBy(a => a.Code, StringComparer.Ordinal).ToList();
+                return (IReadOnlyList<AccountLine>)ordered.Select((a, i) => new AccountLine(a.Code, a.Name, a.IsActive, i == ordered.Count - 1)).ToList();
+            });
 
         Rows.Clear();
         Parents.Clear();
@@ -79,7 +90,7 @@ public sealed partial class GroupsViewModel : PageViewModel
             foreach (AccountGroup g in children[parent].OrderBy(x => x.SortOrder).ThenBy(x => x.Name))
             {
                 string indent = new(' ', depth * 4);
-                Rows.Add(new GroupRow(g.Id, g.Name, indent + g.Name, g.Nature.ToDb(), accountCount.GetValueOrDefault(g.Id)));
+                Rows.Add(new GroupRow(g.Id, g.Name, indent + g.Name, g.Nature.ToDb(), byGroup.GetValueOrDefault(g.Id)?.Count ?? 0, byGroup.GetValueOrDefault(g.Id)));
                 Parents.Add(new Option<long?>(g.Id, indent + g.Name));
                 Walk(g.Id, depth + 1);
             }
