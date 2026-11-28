@@ -75,6 +75,8 @@ public class ScreenTests
         var vm = new MainViewModel(books);
         var window = new MainWindow { DataContext = vm, Width = 1280, Height = 800 };
         window.Show();
+        // The app starts dark; these captures are the light set until said otherwise.
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
 
         // Show the entry screen part-filled and unbalanced, as a person would see it mid-typing.
         vm.Entry.Refresh();
@@ -262,7 +264,35 @@ public class ScreenTests
         Save("new-voucher-dark");
         vm.Palette.Open();
         Save("palette-dark");
+        vm.Palette.Close();
+
+        // The hints, in both themes, then Settings at the smallest window.
+        void SaveHints(string suffix)
+        {
+            vm.ShowHintsCommand.Execute(null);
+            foreach (string name in new[] { "hint-new", "hint-entries", "hint-phone", "hint-reports", "hint-bills", "hint-budgets", "hint-theme", "hint-settings" })
+            {
+                // Let the spotlight finish sliding before the capture.
+                Dispatcher.UIThread.RunJobs();
+                Thread.Sleep(320);
+                AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+                Save(name + suffix);
+                vm.NextHintCommand.Execute(null);
+            }
+
+            Assert.False(vm.IsHinting);
+        }
+
+        SaveHints("-dark");
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+        SaveHints(string.Empty);
+        window.Width = 1090;
+        window.Height = 600;
+        foreach (PageViewModel page in vm.BookSettings.Concat(vm.SafetySettings))
+        {
+            vm.SelectedPage = page;
+            Save("small-" + page.Title.Replace(' ', '-').ToLowerInvariant());
+        }
 
         window.Close();
     }

@@ -49,7 +49,8 @@ public sealed partial class MainViewModel : ObservableObject
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ostra backups");
         Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
         Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Audit, PinPage, Backup, Import, PhoneInbox, ConnectPhone };
-        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, PhoneInbox, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Audit, PinPage, Backup };
+        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, PhoneInbox, Reports, Planner, Budgets };
+        InitShell();
         _selectedPage = Dashboard;
         _behindPage = Dashboard;
         Palette = new CommandPaletteViewModel(BuildCommands);
@@ -60,9 +61,6 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<PageViewModel> NavPages { get; }
 
     public CommandPaletteViewModel Palette { get; }
-
-    /// <summary>The window sets this to switch between the light and dark theme.</summary>
-    public Action? ToggleTheme { get; set; }
 
     /// <summary>The sidebar can be hidden (Ctrl+B) to give the content the full width.</summary>
     [ObservableProperty]
@@ -85,7 +83,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The sidebar's selection. Choosing a page there closes the New voucher dialog.</summary>
     public PageViewModel? NavSelection
     {
-        get => ContentPage == Import ? VoucherList : ContentPage == ConnectPhone ? PhoneInbox : ContentPage;
+        get => IsSettings ? null : ContentPage == Import ? VoucherList : ContentPage == ConnectPhone ? PhoneInbox : ContentPage;
         set
         {
             if (value is not null)
@@ -116,13 +114,14 @@ public sealed partial class MainViewModel : ObservableObject
     private IEnumerable<PaletteCommand> BuildCommands()
     {
         yield return new PaletteCommand("New entry", "Ctrl+N", NewVoucher);
-        foreach (PageViewModel page in NavPages)
+        foreach (PageViewModel page in NavPages.Concat(SettingsPages))
         {
             yield return new PaletteCommand("Go to " + page.Title, string.Empty, () => SelectedPage = page);
         }
 
         yield return new PaletteCommand("Show or hide the sidebar", "Ctrl+B", () => ToggleSidebar());
-        yield return new PaletteCommand("Switch between light and dark", string.Empty, () => ToggleTheme?.Invoke());
+        yield return new PaletteCommand("Switch between light and dark", string.Empty, () => SwitchTheme());
+        yield return new PaletteCommand("Show hints", string.Empty, () => ShowHints());
     }
 
     public ObservableCollection<PageViewModel> Pages { get; }
@@ -174,6 +173,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (HasPin && !Backup.NeedsRestart)
         {
             Palette.Close();
+            HintIndex = -1;
             PinPage.Refresh();
             UnlockPin = string.Empty;
             IsPinWrong = false;
@@ -191,6 +191,10 @@ public sealed partial class MainViewModel : ObservableObject
         {
             IsLocked = false;
             ContentPage.Refresh();
+            if (_hintsDue)
+            {
+                ShowHints();
+            }
         }
     }
 
@@ -229,6 +233,11 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        if (SettingsPages.Contains(value))
+        {
+            _lastSettingsPage = value;
+        }
+
         if (value != Entry)
         {
             _pendingOnPost = null;
@@ -238,6 +247,8 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEntryOpen));
         OnPropertyChanged(nameof(ContentPage));
         OnPropertyChanged(nameof(NavSelection));
+        OnPropertyChanged(nameof(IsSettings));
+        OnPropertyChanged(nameof(SettingsSelection));
         value.Refresh();
     }
 

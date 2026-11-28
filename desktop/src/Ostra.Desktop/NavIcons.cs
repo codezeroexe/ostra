@@ -68,6 +68,9 @@ public static class NavIcons
     public static readonly FuncValueConverter<string?, Geometry?> ForKpi =
         new(label => label is not null && KpiIcons.TryGetValue(label, out Geometry? g) ? g : null);
 
+    public static readonly Geometry Gear = Geometry.Parse("M12,15 A3,3 0 1 0 12,9 A3,3 0 1 0 12,15 Z M10.3,3.5 H13.7 L14.2,6 L15.9,7 L18.3,6.2 L20,9.1 L18.1,10.8 V13.2 L20,14.9 L18.3,17.8 L15.9,17 L14.2,18 L13.7,20.5 H10.3 L9.8,18 L8.1,17 L5.7,17.8 L4,14.9 L5.9,13.2 V10.8 L4,9.1 L5.7,6.2 L8.1,7 L9.8,6 Z");
+    public static readonly Geometry Sun = Geometry.Parse("M12,16 A4,4 0 1 0 12,8 A4,4 0 1 0 12,16 Z M12,3 V5 M12,19 V21 M3,12 H5 M19,12 H21 M5.6,5.6 L7,7 M17,17 L18.4,18.4 M18.4,5.6 L17,7 M7,17 L5.6,18.4");
+    public static readonly Geometry Moon = Geometry.Parse("M19.5,14.5 A8,8 0 0 1 9.5,4.5 A8,8 0 1 0 19.5,14.5 Z");
     public static Geometry PageDashboard => Icons["Dashboard"];
     public static Geometry PageNewEntry => Icons["New entry"];
     public static Geometry PageEntries => Icons["Entries"];

@@ -18,6 +18,7 @@ public partial class MainWindow : Window
         _clock.Tick += (_, _) => (DataContext as MainViewModel)?.Tick();
         Opened += (_, _) =>
         {
+            PlaceHintSoon();
             (DataContext as MainViewModel)?.SelectedPage.Refresh();
             _clock.Start();
             FocusPin();
@@ -36,9 +37,20 @@ public partial class MainWindow : Window
             return;
         }
 
-        vm.ToggleTheme = ToggleTheme;
+        ApplyTheme(vm.IsDark);
+        SizeChanged += (_, _) => PlaceHintSoon();
+        PlaceHintSoon();
         vm.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName == nameof(MainViewModel.IsDark))
+            {
+                ApplyTheme(vm.IsDark);
+            }
+            else if (e.PropertyName == nameof(MainViewModel.HintIndex))
+            {
+                PlaceHintSoon();
+            }
+
             if (e.PropertyName == nameof(MainViewModel.IsLocked))
             {
                 FocusPin();
@@ -61,12 +73,50 @@ public partial class MainWindow : Window
         }
     }
 
-    private void ToggleTheme()
+    private static void ApplyTheme(bool dark)
     {
         if (Application.Current is { } app)
         {
-            app.RequestedThemeVariant = app.ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
+            app.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
         }
+    }
+
+    // After layout, so a page change or a resize has already moved the control.
+    private void PlaceHintSoon() => Dispatcher.UIThread.Post(PlaceHint, DispatcherPriority.Background);
+
+    private void PlaceHint()
+    {
+        if (Vm is not { CurrentHint: { } hint } vm || this.FindControl<Canvas>("HintLayer") is not { } layer
+            || this.FindControl<Border>("HintSpot") is not { } spot || this.FindControl<Border>("HintCard") is not { } card)
+        {
+            return;
+        }
+
+        ListBox nav = this.FindControl<ListBox>("NavList")!;
+        Control? target = hint.Target switch
+        {
+            "new" => this.FindControl<Button>("NewButton"),
+            "theme" => this.FindControl<Button>("ThemeButton"),
+            "settings" => this.FindControl<Button>("GearButton"),
+            "entries" => nav.ContainerFromItem(vm.VoucherList),
+            "phone" => nav.ContainerFromItem(vm.PhoneInbox),
+            "reports" => nav.ContainerFromItem(vm.Reports),
+            "bills" => nav.ContainerFromItem(vm.Planner),
+            _ => nav.ContainerFromItem(vm.Budgets),
+        };
+        if (target?.TranslatePoint(default, layer) is not Point at)
+        {
+            return;
+        }
+
+        spot.Width = target.Bounds.Width + 6;
+        spot.Height = target.Bounds.Height + 6;
+        Canvas.SetLeft(spot, at.X - 3);
+        Canvas.SetTop(spot, at.Y - 3);
+        card.Measure(Size.Infinity);
+        Canvas.SetLeft(card, at.X + target.Bounds.Width + 16);
+        Canvas.SetTop(card, Math.Max(8, Math.Min(at.Y - 8, Bounds.Height - card.DesiredSize.Height - 12)));
+        this.FindControl<Button>("HintNext")?.Focus();
     }
 
     /// <summary>Ctrl+K palette, Ctrl+N new voucher, Esc closes the palette or the voucher dialog. Palette: arrows and Enter.</summary>
@@ -74,6 +124,18 @@ public partial class MainWindow : Window
     {
         if (Vm is not MainViewModel vm || e.Handled || vm.IsLocked)
         {
+            return;
+        }
+
+        // The tour holds the keyboard: Esc ends it, everything else stays on its buttons.
+        if (vm.IsHinting)
+        {
+            if (e.Key == Key.Escape)
+            {
+                vm.EndHintsCommand.Execute(null);
+                e.Handled = true;
+            }
+
             return;
         }
 

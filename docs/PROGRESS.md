@@ -27,6 +27,7 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 - [x] Restyle Starting balances, Close the year, Backup and restore and the New entry dialog to match the accepted screens: plain words, no Dr/Cr outside the full entry grid; light and dark screenshots to the owner (owner, 28 Nov; do after Excel import) (done, waiting for the owner to confirm the screenshots)
 
 - Snapshot carries `history[]` and `expense_by_account[]` for the phone Insights screen (mock-up approved by the owner).
+- [x] Settings page behind a gear icon, light and dark toggle (dark by default), and hints that point at the controls (owner, 28 Nov; hints replace a setup wizard) (screenshots sent, waiting for the owner; untested: Windows)
 
 ## 3. App icon
 - [ ] Vector layers, PNGs, generator script, `ICON-COMPOSER.md`
@@ -44,5 +45,6 @@ Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It de
 - "Copy last year's budgets" never replaces a budget already set in the target year.
 - Universal build: `lipo` alone cannot merge .NET's per-processor libraries, so both builds sit in `Resources/` behind a `lipo`-merged launcher.
 - PIN lock is a screen lock, not encryption: anyone with `ostra.db` or a backup can open it with another SQLite tool. The PIN travels with backups, so restoring brings back that backup's PIN (or none). There is no reset for a forgotten PIN. No idle auto-lock and no attempt limit.
-- Audit trail: no user column (single user). Rows that recorded only the new values are compared with the previous row for the same item. Mark done and delete of a reminder record no field values. The detail panel is 340px (mock-up 380) so the list still fits at the smallest window.
+- Audit trail: no user column (single user). Rows that recorded only the new values are compared with the previous row for the same item. Mark done and delete of a reminder record no field values. The detail panel is 300px (mock-up 380) so the list still fits beside the settings list at the smallest window, 1090×600.
 - Phone sync: two new NuGet/framework dependencies (QRCoder for the QR code, ASP.NET Core for the HTTPS server). The sync password is at least 6 characters. Opening Connect a phone makes a new code. The PIN lock does not stop receiving. mDNS is a small built-in responder, so no extra package.
+- Settings and hints: the sidebar keeps daily pages only. The theme and "hints seen" are stored in the settings table without audit rows (display preferences, not books). Hints start on first launch, after the PIN unlock if there is one. The smallest window grew from 960 to 1090 wide so setup screens fit beside the settings list.

@@ -751,7 +751,7 @@ public class ShellTests
         main.NewVoucherCommand.Execute(null);
         Assert.True(main.IsEntryOpen);
         Assert.Same(main.Accounts, main.ContentPage);
-        Assert.Same(main.Accounts, main.NavSelection);
+        Assert.Same(main.Accounts, main.SettingsSelection);
 
         main.CloseEntryCommand.Execute(null);
         Assert.False(main.IsEntryOpen);
@@ -774,8 +774,7 @@ public class ShellTests
     {
         using Books books = Helpers.NewBooks();
         var main = new MainViewModel(books);
-        bool toggled = false;
-        main.ToggleTheme = () => toggled = true;
+        bool dark = main.IsDark;
 
         main.Palette.Open();
         Assert.True(main.Palette.IsOpen);
@@ -790,7 +789,7 @@ public class ShellTests
         main.Palette.Open();
         main.Palette.Query = "dark";
         main.Palette.RunSelected();
-        Assert.True(toggled);
+        Assert.NotEqual(dark, main.IsDark);
 
         main.Palette.Open();
         main.Palette.Move(1);

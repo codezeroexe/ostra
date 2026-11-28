@@ -20,6 +20,7 @@ public partial class App : Application
             var vm = new MainViewModel(books, DatabasePath);
             var phones = SyncServer.For(books, Path.GetDirectoryName(Path.GetFullPath(DatabasePath))!);
             vm.UsePhoneServer(phones);
+            vm.StartHintsIfNew();
             desktop.MainWindow = new MainWindow { DataContext = vm };
             desktop.Exit += (_, _) =>
             {
