@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
@@ -64,7 +66,7 @@ public partial class DashboardView : UserControl
         }
 
         SKColor income = Tone("VaPositiveFill", "0B9B5A");
-        SKColor expense = Tone("VaSeries2", "5B6FA3");
+        SKColor expense = Tone("VaNegativeFill", "E5484D");
         SKColor ink = Tone("VaText", "131315");
         SKColor muted = Tone("VaMuted", "68686A");
         SKColor grid = Tone("VaDivider", "EEEEF0");
@@ -93,21 +95,48 @@ public partial class DashboardView : UserControl
         MonthlyChart.LegendTextPaint = new SolidColorPaint(ink);
         MonthlyChart.LegendTextSize = 12;
 
-        // Largest first, so the biggest bar is at the top: a row chart draws its first value at the bottom.
-        var top = _vm.TopExpenses.Reverse().ToArray();
-        ExpenseChart.Series = new ISeries[]
+        // Donut: one slice per category, a card-coloured gap between slices, legend built beside it.
+        SKColor card = Tone("VaCard", "F9F9FB");
+        var slices = new List<ISeries>();
+        ExpenseLegend.Children.Clear();
+        for (int i = 0; i < _vm.TopExpenses.Count; i++)
         {
-            new RowSeries<decimal>
+            CategoryPoint point = _vm.TopExpenses[i];
+            string key = "VaCat" + (i + 1);
+            slices.Add(new PieSeries<decimal>
             {
-                Name = "Spent",
-                Values = top.Select(t => t.Amount).ToArray(),
-                Fill = new SolidColorPaint(expense),
-                MaxBarWidth = 16,
-                Padding = 3,
-            },
-        };
-        ExpenseChart.YAxes = new[] { LabelAxis(top.Select(t => t.Name).ToArray(), muted) };
-        ExpenseChart.XAxes = new[] { MoneyAxis(muted, grid) };
+                Name = point.Name,
+                Values = new[] { point.Amount },
+                Fill = new SolidColorPaint(Tone(key, "5B7CFA")),
+                Stroke = new SolidColorPaint(card) { StrokeThickness = 3 },
+                InnerRadius = 62,
+                MaxRadialColumnWidth = 22,
+                HoverPushout = 3,
+            });
+            ExpenseLegend.Children.Add(LegendRow(point, key));
+        }
+
+        ExpenseChart.Series = slices;
+    }
+
+    private Control LegendRow(CategoryPoint point, string colourKey)
+    {
+        var swatch = new Border { Width = 10, Height = 10, CornerRadius = new Avalonia.CornerRadius(5), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        swatch.Bind(Border.BackgroundProperty, this.GetResourceObservable(colourKey));
+        var name = new TextBlock { Text = point.Name, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        var share = new TextBlock { Text = point.Share, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        share.Classes.Add("muted");
+        var amount = new TextBlock { Text = point.AmountText, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right };
+        amount.Classes.Add("amount");
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), ColumnSpacing = 10, Height = 26 };
+        grid.Children.Add(swatch);
+        Grid.SetColumn(name, 1);
+        grid.Children.Add(name);
+        Grid.SetColumn(share, 2);
+        grid.Children.Add(share);
+        Grid.SetColumn(amount, 3);
+        grid.Children.Add(amount);
+        return grid;
     }
 
     private static Axis LabelAxis(string[] labels, SKColor muted) => new()

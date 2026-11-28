@@ -29,6 +29,9 @@ public sealed partial class DashboardViewModel : PageViewModel
     /// <summary>False until something is posted; the page then shows an empty state instead of charts.</summary>
     public bool HasData { get; private set; }
 
+    /// <summary>The total of the categories in the donut, shown in its centre.</summary>
+    public string TopExpensesTotal { get; private set; } = string.Empty;
+
     /// <summary>The latest vouchers of the year shown (newest first, at most six), in the same form as the voucher list.</summary>
     public IReadOnlyList<VoucherRow> Recent { get; private set; } = Array.Empty<VoucherRow>();
 
@@ -104,14 +107,16 @@ public sealed partial class DashboardViewModel : PageViewModel
                 .ToList();
 
             var spent = _books.Ledger.ExpenseByAccount(shown.Year);
-            var top = spent.Take(6).Select(e => new CategoryPoint(e.Account.Name, e.Spent.Rupees)).ToList();
+            var top = spent.Take(6).Select(e => new CategoryPoint(e.Account.Name, e.Spent.Rupees) { AmountText = e.Spent.ToDisplayString() }).ToList();
             decimal rest = spent.Skip(6).Sum(e => e.Spent.Rupees);
             if (rest > 0)
             {
-                top.Add(new CategoryPoint("Other", rest));
+                top.Add(new CategoryPoint("Other", rest) { AmountText = Money.FromRupees(rest).ToDisplayString() });
             }
 
-            TopExpenses = top;
+            decimal total = top.Sum(c => c.Amount);
+            TopExpenses = top.Select(c => c with { Share = total == 0 ? "0%" : (c.Amount / total * 100m).ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "%" }).ToList();
+            TopExpensesTotal = Money.FromRupees(total).ToDisplayString();
             HasData = true;
             ShownYear = $"FY {shown.Label}";
             ShowsOtherYear = shown.Year != current;
@@ -132,6 +137,7 @@ public sealed partial class DashboardViewModel : PageViewModel
         OnPropertyChanged(nameof(Kpis));
         OnPropertyChanged(nameof(Months));
         OnPropertyChanged(nameof(TopExpenses));
+        OnPropertyChanged(nameof(TopExpensesTotal));
         OnPropertyChanged(nameof(HasData));
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(ShownYear));
@@ -148,7 +154,14 @@ public sealed record Kpi(string Label, string Value, string Note, bool IsNegativ
 
 public sealed record MonthPoint(string Label, decimal Income, decimal Expense);
 
-public sealed record CategoryPoint(string Name, decimal Amount);
+public sealed record CategoryPoint(string Name, decimal Amount)
+{
+    /// <summary>Share of the total, as text for the legend ("62%").</summary>
+    public string Share { get; init; } = string.Empty;
+
+    /// <summary>The amount as Indian-format text for the legend.</summary>
+    public string AmountText { get; init; } = string.Empty;
+}
 
 public sealed record BalanceRow(string Code, string Name, string Balance)
 {

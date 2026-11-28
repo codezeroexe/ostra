@@ -310,12 +310,34 @@
       <Setter Property="Padding" Value="12" />
     </Style>
     <Style Selector="TextBlock.kpi">
-      <Setter Property="FontSize" Value="20" />
-      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontSize" Value="25" />
+      <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="TextBlock.kpi.negative">
-      <Setter Property="Foreground" Value="{DynamicResource VaNegative}" />
+    <!-- Big KPI cards: neutral by default, tinted green (money in) or red (money out). -->
+    <Style Selector="Border.kpicard">
+      <Setter Property="Padding" Value="22,20" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource VaRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
     </Style>
+    <Style Selector="Border.kpicard.positive"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /><Setter Property="BorderBrush" Value="{DynamicResource VaPositiveSoft}" /></Style>
+    <Style Selector="Border.kpicard.negative"><Setter Property="Background" Value="{DynamicResource VaNegativeSoft}" /><Setter Property="BorderBrush" Value="{DynamicResource VaNegativeSoft}" /></Style>
+    <Style Selector="Border.kpibadge">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="Background" Value="{DynamicResource VaTile}" />
+    </Style>
+    <Style Selector="Border.kpicard Border.kpibadge"><Setter Property="Background" Value="{DynamicResource VaRaised}" /></Style>
+    <Style Selector="Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Path.kpiicon"><Setter Property="Stroke" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="TextBlock.kpilabel"><Setter Property="FontWeight" Value="Medium" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="TextBlock.kpinote"><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Border.kpicard.positive TextBlock.kpi, Border.kpicard.positive TextBlock.kpilabel, Border.kpicard.positive TextBlock.kpinote"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Border.kpicard.negative TextBlock.kpi, Border.kpicard.negative TextBlock.kpilabel, Border.kpicard.negative TextBlock.kpinote"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
+    <Style Selector="Border.kpicard.positive Path.kpiicon, Border.kpicard.positive Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Border.kpicard.negative Path.kpiicon, Border.kpicard.negative Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaNegative}" /></Style>
     <Style Selector="TextBlock.amount">
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="FontFeatures" Value="+tnum" />

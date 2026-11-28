@@ -31,6 +31,7 @@ public static class NavIcons
 
     public static readonly Geometry SectionBars = Geometry.Parse("M6,19.5 V12 M12,19.5 V5 M18,19.5 V9.5");
     public static readonly Geometry SectionHBars = Geometry.Parse("M4.5,6.5 H17 M4.5,12 H12.5 M4.5,17.5 H15");
+    public static readonly Geometry SectionPie = Geometry.Parse("M12,3.5 V12 H20.5 M12,3.5 A8.5,8.5 0 1 0 20.5,12 A8.5,8.5 0 0 0 12,3.5 Z");
     public static readonly Geometry SectionRecent = Geometry.Parse("M12,6.5 V12 L15.5,14 M12,20.5 A8.5,8.5 0 1 0 12,3.5 A8.5,8.5 0 0 0 12,20.5 Z");
 
     private static readonly Dictionary<string, Geometry> KpiIcons = new()
