@@ -150,7 +150,7 @@ Entries are saved on the phone first, so nothing needs the PC to be on. When the
 
 | Call | Auth | Body | Answer |
 |---|---|---|---|
-| `POST /v1/pair` | none | `{pair_code, password, device_id, device_name}` | 200 `{token, server_id, name}`. 403 wrong password (5 wrong tries cancel the code), 410 code used or expired |
+| `POST /v1/pair` | none | `{pair_code, password, device_id, device_name}` | 200 `{token, server_id, name}`. 403 wrong password; the 5th wrong try cancels the code and answers 410. 410 code used, cancelled or expired (show a new QR) |
 | `POST /v1/entries` | `Authorization: Bearer <token>` | one entry (§3) | 200 `{uuid, status: "received" or "duplicate"}`; 422 `{uuid, status: "rejected", reason}`; 400 not JSON; 413 over 64 KB |
 | `GET /v1/snapshot` | bearer | none | 200 the snapshot (§6) |
 
