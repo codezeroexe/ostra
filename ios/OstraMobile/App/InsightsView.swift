@@ -31,7 +31,7 @@ struct InsightsView: View {
         .navigationTitle("Insights")
         .toolbar {
             if #available(iOS 26.0, *) {
-                ToolbarItem(placement: .topBarTrailing) { LogoMark(size: 34) }
+                ToolbarItem(placement: .topBarLeading) { LogoMark(size: 34) }
                     .sharedBackgroundVisibility(.hidden)
             } else {
                 ToolbarItem(placement: .topBarLeading) { LogoMark(size: 28) }
