@@ -1,12 +1,16 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Ostra.ViewModels"
+             xmlns:local="using:Ostra.Desktop"
              x:Class="Ostra.Desktop.Views.BackupView"
              x:DataType="vm:BackupViewModel">
-  <!-- Settings page (reference §6): 576px centred column, section headings above white cards, rows with a control at the right. -->
+  <!-- Same header and full width as Entries; section headings above cards. -->
   <ScrollViewer>
-    <StackPanel MaxWidth="576" HorizontalAlignment="Center" Margin="0,8,0,24">
-      <TextBlock Text="Backup and restore" FontSize="24" FontWeight="Medium" />
+    <StackPanel Margin="0,0,0,24">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageBackup}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+        <TextBlock Classes="h1" Text="Backup and restore" Margin="0" VerticalAlignment="Center" />
+      </StackPanel>
       <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding LivePath, StringFormat='Your books are in one file: {0}'}" />
 
       <TextBlock Classes="h2" Text="Back up" />
@@ -27,7 +31,7 @@
         </StackPanel>
       </Border>
 
-      <TextBlock Classes="h2" Text="Danger zone" />
+      <TextBlock Classes="h2" Text="Restore" />
       <Border Classes="card">
         <StackPanel>
           <Grid ColumnDefinitions="*,Auto" Margin="0,10">

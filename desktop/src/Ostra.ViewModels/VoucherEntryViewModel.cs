@@ -387,7 +387,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         }
     }
 
-    /// <summary>Current balance of an account in the financial year of the voucher date, as "₹1,234.00 Dr".</summary>
+    /// <summary>Current balance of an account in the financial year of the voucher date, as "₹1,234.00"; the full grid adds Dr or Cr, the quick form a minus sign when it is the unusual way round.</summary>
     private string BalanceText(AccountOption? account)
     {
         if (account is null)
@@ -403,7 +403,17 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         }
 
         Core.Domain.AccountBalance b = _books.Ledger.Balance(account.Id, fy.Id);
-        return b.Net.IsZero ? "Balance ₹0.00" : $"Balance {b.Closing.ToDisplayString()} {b.ClosingSide}";
+        if (b.Net.IsZero)
+        {
+            return "Balance ₹0.00";
+        }
+
+        if (IsFull)
+        {
+            return $"Balance {b.Closing.ToDisplayString()} {b.ClosingSide}";
+        }
+
+        return $"Balance {(b.ClosingSide == b.Account.NormalSide ? string.Empty : "−")}{b.Closing.ToDisplayString()}";
     }
 
     [RelayCommand]

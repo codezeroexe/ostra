@@ -27,7 +27,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
 
     public ObservableCollection<OpeningGroupViewModel> Groups { get; } = new();
 
-    public IReadOnlyList<Option<Side>> Sides => Options.Sides;
+    public IReadOnlyList<Option<Side>> Sides => Options.OpeningSides;
 
     [ObservableProperty]
     private string _yearLabel;
@@ -190,10 +190,11 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         }
 
         Money diff = s.DifferenceToCapital;
-        string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Debit" : "Credit")}";
+        // Capital takes the other side: more owned than owed gives a positive net worth.
+        string capital = diff.IsZero ? "nothing" : (diff.IsNegative ? "−" : string.Empty) + diff.Abs().ToDisplayString();
         string replaces = s.Voucher is null ? string.Empty : $" This replaces {s.Voucher.Number}, which is marked void.";
-        ConfirmText = $"Post starting balances as on {DateInput.ToDisplay(s.OpeningDate)}: debits {s.TotalDebit.ToDisplayString()}, credits {s.TotalCredit.ToDisplayString()}, " +
-            $"balancing figure to Capital (net worth) {capital}.{replaces}";
+        ConfirmText = $"Post starting balances as on {DateInput.ToDisplay(s.OpeningDate)}: you have {s.TotalDebit.ToDisplayString()}, you owe {s.TotalCredit.ToDisplayString()}, " +
+            $"net worth {capital}.{replaces}";
     }
 
     /// <summary>Step 2: post one OPN voucher.</summary>
@@ -285,7 +286,7 @@ public sealed class OpeningGroupViewModel : ObservableObject
 
     public IReadOnlyList<OpeningRowViewModel> Rows { get; }
 
-    /// <summary>Net of the group's typed amounts, as "₹1,00,000.00 Debit".</summary>
+    /// <summary>Net of the group's typed amounts, as "You have ₹1,00,000.00".</summary>
     public string Subtotal
     {
         get => _subtotal;
@@ -295,7 +296,7 @@ public sealed class OpeningGroupViewModel : ObservableObject
     internal void UpdateSubtotal()
     {
         Money net = Rows.Where(row => !row.HasAmountError).Aggregate(Money.Zero, (sum, row) => sum + row.Signed);
-        Subtotal = net.IsZero ? string.Empty : $"{net.Abs().ToDisplayString()} {(net.IsNegative ? "Credit" : "Debit")}";
+        Subtotal = net.IsZero ? string.Empty : $"{(net.IsNegative ? "You owe" : "You have")} {net.Abs().ToDisplayString()}";
     }
 }
 
@@ -312,7 +313,7 @@ public sealed partial class OpeningRowViewModel : ObservableObject
         Code = account.Code;
         Name = account.IsActive ? account.Name : $"{account.Name} (inactive)";
         _amountText = balance is null ? string.Empty : balance.Amount.ToIndianString();
-        _side = Options.Sides.First(s => s.Value == (balance?.Side ?? account.NormalSide));
+        _side = Options.OpeningSides.First(s => s.Value == (balance?.Side ?? account.NormalSide));
         _savedText = _amountText;
         _savedSide = _side.Value;
     }

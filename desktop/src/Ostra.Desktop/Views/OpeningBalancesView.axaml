@@ -57,7 +57,7 @@
             <TextBlock Classes="caption muted" Text="Code" />
             <TextBlock Grid.Column="1" Classes="caption muted" Text="Account" />
             <TextBlock Grid.Column="2" Classes="caption muted" Text="Amount" HorizontalAlignment="Right" />
-            <TextBlock Grid.Column="3" Classes="caption muted" Text="Balance side" />
+            <TextBlock Grid.Column="3" Classes="caption muted" Text="Have or owe" />
           </Grid>
         </Border>
         <ItemsControl ItemsSource="{Binding Groups}">

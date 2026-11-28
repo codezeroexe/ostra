@@ -74,6 +74,8 @@ public static class NavIcons
     public static Geometry PageBudgets => Icons["Budgets"];
     public static Geometry PageCategories => Icons["Categories"];
     public static Geometry PageStarting => Icons["Starting balances"];
+    public static Geometry PageClose => Icons["Close the year"];
+    public static Geometry PageBackup => Icons["Backup and restore"];
 
     public static readonly FuncValueConverter<string?, Geometry?> ForTitle =
         new(title => title is not null && Icons.TryGetValue(title, out Geometry? g) ? g : null);

@@ -285,7 +285,7 @@ public class VoucherEntryTests
         var vm = new VoucherEntryViewModel(books);
         vm.Refresh();
         vm.Lines[0].Account = vm.Acc("1001");
-        Assert.Equal("Balance ₹1,00,000.00 Dr", vm.Lines[0].BalanceText);
+        Assert.Equal("Balance ₹1,00,000.00", vm.Lines[0].BalanceText);
         vm.Lines[1].Account = vm.Acc("5102");
         Assert.Equal("Balance ₹0.00", vm.Lines[1].BalanceText);
     }
@@ -519,7 +519,7 @@ public class OpeningBalancesPageTests
         Row(vm, "1101").AmountText = "2,00,000";
         OpeningRowViewModel loan = Row(vm, "2001");
         loan.AmountText = "1,50,000";
-        Assert.Equal("₹2,05,000.00 Debit", vm.Groups.Single(g => g.Title == "Assets: Cash and bank").Subtotal);
+        Assert.Equal("You have ₹2,05,000.00", vm.Groups.Single(g => g.Title == "Assets: Cash and bank").Subtotal);
         Assert.Equal("₹2,05,000.00", vm.DebitTotal);
         Assert.Equal("₹1,50,000.00", vm.CreditTotal);
         Assert.Equal("₹55,000.00", vm.NetWorth);
@@ -528,7 +528,7 @@ public class OpeningBalancesPageTests
 
         vm.AskPostCommand.Execute(null);
         Assert.True(vm.IsConfirming);
-        Assert.Contains("balancing figure to Capital (net worth) ₹55,000.00 Credit", vm.ConfirmText, StringComparison.Ordinal);
+        Assert.Contains("net worth ₹55,000.00", vm.ConfirmText, StringComparison.Ordinal);
         Assert.Empty(books.Vouchers.List(new VoucherFilter(IncludeVoid: true)));
 
         vm.ConfirmPostCommand.Execute(null);
