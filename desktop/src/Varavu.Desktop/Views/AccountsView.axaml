@@ -81,19 +81,21 @@
       </DataGrid.Columns>
     </DataGrid>
 
-    <Grid Grid.Row="1" ColumnDefinitions="96,*,210,130,Auto" ColumnSpacing="8" Margin="0,0,0,12">
-      <TextBox Text="{Binding Code}" PlaceholderText="Code" FontFamily="{DynamicResource MonoFont}" AutomationProperties.Name="Account code" />
+    <Grid Grid.Row="1" ColumnDefinitions="110,*,200,176,Auto" ColumnSpacing="8" Margin="0,0,0,12">
+      <TextBox Text="{Binding Code}" PlaceholderText="Code" FontFamily="{DynamicResource MonoFont}" AutomationProperties.Name="Account code">
+        <TextBox.InnerLeftContent><Viewbox Width="14" Height="14" Margin="10,0,0,0"><Path Data="{x:Static local:NavIcons.HeaderVoucher}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox></TextBox.InnerLeftContent>
+      </TextBox>
       <TextBox Grid.Column="1" Text="{Binding Name}" PlaceholderText="Account name" AutomationProperties.Name="Account name">
         <TextBox.InnerLeftContent>
           <Viewbox Width="14" Height="14" Margin="10,0,0,0"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
         </TextBox.InnerLeftContent>
       </TextBox>
-      <ComboBox Grid.Column="2" ItemsSource="{Binding Groups}" SelectedItem="{Binding Group}" PlaceholderText="Category" HorizontalAlignment="Stretch" AutomationProperties.Name="Category" />
-      <ComboBox Grid.Column="3" ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" PlaceholderText="Balance side" HorizontalAlignment="Stretch" AutomationProperties.Name="Balance side" />
+      <Grid Grid.Column="2"><ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding Group}" PlaceholderText="Category" HorizontalAlignment="Stretch" CornerRadius="8" Height="28" MinHeight="28" Padding="34,0,8,0" AutomationProperties.Name="Category" /><Viewbox Width="14" Height="14" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"><Path Data="{x:Static local:NavIcons.SectionFolder}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox></Grid>
+      <Grid Grid.Column="3"><ComboBox ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" PlaceholderText="Balance side" HorizontalAlignment="Stretch" CornerRadius="8" Height="28" MinHeight="28" Padding="34,0,8,0" AutomationProperties.Name="Balance side" /><Viewbox Width="14" Height="14" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"><Path Data="{x:Static local:NavIcons.HeaderAmount}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox></Grid>
       <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-        <Button Classes="ghost" Content="New" Command="{Binding NewCommand}" IsVisible="{Binding IsEditing}" />
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add account" Command="{Binding AddCommand}" IsVisible="{Binding IsNewAccount}" />
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save changes" Command="{Binding SaveCommand}" IsVisible="{Binding IsEditing}" />
+        <Button Classes="ghost" Content="New" Command="{Binding NewCommand}" IsVisible="{Binding IsEditing}" CornerRadius="8" />
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Command="{Binding AddCommand}" IsVisible="{Binding IsNewAccount}" CornerRadius="8" Height="28" MinHeight="28"><StackPanel Orientation="Horizontal" Spacing="6"><Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.RowPlus}" Stroke="White" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox><TextBlock Text="Add account" /></StackPanel></Button>
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Command="{Binding SaveCommand}" IsVisible="{Binding IsEditing}" CornerRadius="8" Height="28" MinHeight="28"><StackPanel Orientation="Horizontal" Spacing="6"><Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.RowCheck}" Stroke="White" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox><TextBlock Text="Save changes" /></StackPanel></Button>
       </StackPanel>
     </Grid>
     <StackPanel Grid.Row="2" Spacing="6" Margin="0,0,0,8">

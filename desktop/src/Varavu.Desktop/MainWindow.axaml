@@ -35,7 +35,16 @@
             </Viewbox>
           </Button>
         </Grid>
-        <TextBlock DockPanel.Dock="Top" Classes="caption" Text="{Binding FiscalYearChip}" Margin="8,4,0,6" TextTrimming="CharacterEllipsis" />
+        <Border DockPanel.Dock="Top" Margin="0,8,0,12" Padding="10,0" Height="32" CornerRadius="8" Background="{DynamicResource VaRaised}"
+                BorderBrush="{DynamicResource VaLine}" BorderThickness="1" ToolTip.Tip="{Binding FiscalYearLabel}">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Viewbox Width="14" Height="14">
+              <Path Data="{x:Static local:NavIcons.HeaderDate}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6"
+                    StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+            </Viewbox>
+            <TextBlock Text="{Binding FiscalYearChip}" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource VaText}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Border>
         <ListBox Classes="nav" ItemsSource="{Binding NavPages}" SelectedItem="{Binding NavSelection}" Background="Transparent" Padding="0">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:PageViewModel">
