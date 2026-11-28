@@ -85,7 +85,7 @@ struct InsightsView: View {
                     Text(Money.format(slice.paise, decimals: false)).font(.num(14))
                 } label: {
                     Label { Text(slice.name) } icon: {
-                        Image(systemName: "circle.fill").font(.system(size: 9)).foregroundStyle(slice.color)
+                        Image(systemName: icon(for: slice.name)).foregroundStyle(slice.color)
                     }
                 }
             }
@@ -130,6 +130,17 @@ struct InsightsView: View {
                 }
             }
         }
+    }
+
+    /// Account names are the user's own, so match on words and fall back to a tag.
+    private func icon(for account: String) -> String {
+        let icons = [("grocer", "cart.fill"), ("household", "house.fill"), ("electric", "bolt.fill"),
+                     ("power", "bolt.fill"), ("water", "drop.fill"), ("phone", "phone.fill"),
+                     ("internet", "wifi"), ("fuel", "fuelpump.fill"), ("medic", "cross.case.fill"),
+                     ("insurance", "shield.fill"), ("interest", "percent"), ("bank", "building.columns.fill"),
+                     ("everything else", "ellipsis.circle.fill")]
+        let name = account.lowercased()
+        return icons.first { name.contains($0.0) }?.1 ?? "tag.fill"
     }
 
     private func rate(_ month: Snapshot.Month) -> Int? {
