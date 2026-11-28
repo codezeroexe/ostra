@@ -134,6 +134,14 @@
     <Style Selector="TextBlock.mono, TextBlock.amount">
       <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
     </Style>
+    <!-- Amount chip: tinted capsule, green for money in, red for money out; other vouchers stay plain. -->
+    <Style Selector="Border.amountchip">
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="9,2" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.amountchip.positive"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /></Style>
+    <Style Selector="Border.amountchip.negative"><Setter Property="Background" Value="{DynamicResource VaNegativeSoft}" /></Style>
     <Style Selector="TextBlock.positive"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
     <Style Selector="TextBlock.negative"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
 

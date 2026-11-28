@@ -94,7 +94,9 @@
           </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2" HorizontalAlignment="Right">
-              <TextBlock Classes="amount" Text="{Binding Signed}" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}" HorizontalAlignment="Right" />
+              <Border Classes="amountchip" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}">
+                <TextBlock Classes="amount" Text="{Binding Signed}" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}" />
+              </Border>
               <TextBlock Classes="caption negative" Text="Void" HorizontalAlignment="Right" IsVisible="{Binding IsVoid}" />
             </StackPanel>
           </DataTemplate>
