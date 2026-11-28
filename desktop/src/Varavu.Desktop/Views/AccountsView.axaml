@@ -5,7 +5,10 @@
              x:Class="Varavu.Desktop.Views.AccountsView"
              x:DataType="vm:AccountsViewModel">
   <Grid RowDefinitions="Auto,Auto,Auto,*">
-    <TextBlock Classes="h1" Text="Accounts" Margin="0,0,0,12" />
+    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+      <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageAccounts}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+      <TextBlock Classes="h1" Text="Accounts" Margin="0" VerticalAlignment="Center" />
+    </StackPanel>
 
     <DataGrid Grid.Row="3" RowHeight="46" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True" HorizontalScrollBarVisibility="Disabled">

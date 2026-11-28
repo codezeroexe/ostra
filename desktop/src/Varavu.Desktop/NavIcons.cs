@@ -62,6 +62,13 @@ public static class NavIcons
     public static readonly FuncValueConverter<string?, Geometry?> ForKpi =
         new(label => label is not null && KpiIcons.TryGetValue(label, out Geometry? g) ? g : null);
 
+    public static Geometry PageDashboard => Icons["Dashboard"];
+    public static Geometry PageNewEntry => Icons["New entry"];
+    public static Geometry PageEntries => Icons["Entries"];
+    public static Geometry PageAccounts => Icons["Accounts"];
+    public static Geometry PageCategories => Icons["Categories"];
+    public static Geometry PageStarting => Icons["Starting balances"];
+
     public static readonly FuncValueConverter<string?, Geometry?> ForTitle =
         new(title => title is not null && Icons.TryGetValue(title, out Geometry? g) ? g : null);
 }

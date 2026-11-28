@@ -8,7 +8,10 @@
   <ScrollViewer>
     <StackPanel Spacing="12" Margin="0,0,14,0">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Classes="h1" Text="Dashboard" Margin="0" />
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0">
+          <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageDashboard}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+          <TextBlock Classes="h1" Text="Dashboard" Margin="0" VerticalAlignment="Center" />
+        </StackPanel>
         <TextBlock Grid.Column="1" Classes="muted" Text="{Binding ShownYear}" VerticalAlignment="Bottom" IsVisible="{Binding ShowsOtherYear}" />
       </Grid>
 

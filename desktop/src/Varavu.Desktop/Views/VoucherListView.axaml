@@ -6,7 +6,10 @@
              x:DataType="vm:VoucherListViewModel">
   <Grid RowDefinitions="Auto,Auto,*,Auto">
     <StackPanel Spacing="12" Margin="0,0,0,12">
-      <TextBlock Classes="h1" Text="Entries" Margin="0" />
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0">
+        <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageEntries}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+        <TextBlock Classes="h1" Text="Entries" Margin="0" VerticalAlignment="Center" />
+      </StackPanel>
       <!-- Type tabs as pills (reference §3). -->
       <ListBox Classes="seg" ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding TypeFilter}" AutomationProperties.Name="Entry type" />
     </StackPanel>

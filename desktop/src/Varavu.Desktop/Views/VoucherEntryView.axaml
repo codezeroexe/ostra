@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Varavu.Desktop"
              xmlns:vm="using:Varavu.ViewModels"
              xmlns:c="using:Varavu.Desktop.Controls"
              x:Class="Varavu.Desktop.Views.VoucherEntryView"
@@ -9,7 +10,10 @@
        Ctrl+B = fill the difference on the current line, Esc = cancel the confirmation. -->
   <Grid RowDefinitions="Auto,*,Auto">
     <StackPanel Spacing="8">
-      <TextBlock Classes="h1" Text="{Binding Heading}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageNewEntry}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+        <TextBlock Classes="h1" Text="{Binding Heading}" Margin="0" VerticalAlignment="Center" />
+      </StackPanel>
       <StackPanel Orientation="Horizontal" Spacing="12">
         <StackPanel Spacing="4">
           <TextBlock Text="Date (dd/mm/yyyy)" />

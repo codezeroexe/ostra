@@ -16,6 +16,24 @@ public sealed record GroupRow(long Id, string Name, string Display, string Natur
     public string AccountsText => Accounts switch { 0 => "No accounts", 1 => "1 account", _ => $"{Accounts} accounts" };
 }
 
+/// <summary>One line of the category tree: a top-level category, a sub-category or an account, with the connector lines to draw.</summary>
+public sealed record TreeNode(
+    int Depth, string Title, string Code, string CountText, bool IsActive, bool IsLast, IReadOnlyList<bool> Guides, string Nature, GroupRow? Group)
+{
+    public bool IsRoot => Depth == 0;
+
+    public bool IsAccount => Group is null;
+
+    public bool IsGroup => Group is not null;
+
+    public bool HasElbow => Depth > 0;
+
+    public bool HasCount => CountText.Length > 0;
+
+    public bool HasCode => Code.Length > 0;
+
+}
+
 /// <summary>One bar of the grouped list: a nature (Assets, Liabilities...) and the groups under it.</summary>
 public sealed record GroupSection(string Title, string Nature, IReadOnlyList<GroupRow> Rows);
 
@@ -31,6 +49,9 @@ public sealed partial class GroupsViewModel : PageViewModel
     }
 
     public ObservableCollection<GroupRow> Rows { get; } = new();
+
+    /// <summary>The whole chart as one tree: categories, sub-categories and their accounts, in drawing order.</summary>
+    public IReadOnlyList<TreeNode> Tree { get; private set; } = Array.Empty<TreeNode>();
 
     /// <summary>The same groups arranged under Assets, Liabilities, Capital, Income and Expenses.</summary>
     public IReadOnlyList<GroupSection> Sections { get; private set; } = Array.Empty<GroupSection>();
@@ -102,6 +123,41 @@ public sealed partial class GroupsViewModel : PageViewModel
             ("asset", "Assets"), ("liability", "Liabilities"), ("equity", "Capital"), ("income", "Income"), ("expense", "Expenses"),
         }.Select(n => new GroupSection(n.Item2, n.Item1, Rows.Where(r => r.Nature == n.Item1).ToList())).Where(x => x.Rows.Count > 0).ToList();
         OnPropertyChanged(nameof(Sections));
+
+        var tree = new List<TreeNode>();
+        string[] natureOrder = { "asset", "liability", "equity", "income", "expense" };
+        void Emit(AccountGroup g, int depth, IReadOnlyList<bool> guides, bool isLast)
+        {
+            GroupRow row = Rows.First(r => r.Id == g.Id);
+            tree.Add(new TreeNode(depth, g.Name, string.Empty, row.Accounts > 0 ? row.AccountsText : string.Empty, true, isLast, guides, row.Nature, row));
+            var kids = children[g.Id].OrderBy(x => x.SortOrder).ThenBy(x => x.Name).ToList();
+            var lines = row.Lines;
+            int total = kids.Count + lines.Count;
+            List<bool> next = new(guides);
+            if (depth >= 1)
+            {
+                next.Add(!isLast);
+            }
+
+            for (int i = 0; i < kids.Count; i++)
+            {
+                Emit(kids[i], depth + 1, next, i == total - 1);
+            }
+
+            for (int i = 0; i < lines.Count; i++)
+            {
+                AccountLine a = lines[i];
+                tree.Add(new TreeNode(depth + 1, a.Name, a.Code, string.Empty, a.IsActive, kids.Count + i == total - 1, next, row.Nature, null));
+            }
+        }
+
+        foreach (AccountGroup root in children[null].OrderBy(x => Array.IndexOf(natureOrder, x.Nature.ToDb())).ThenBy(x => x.SortOrder).ThenBy(x => x.Name))
+        {
+            Emit(root, 0, Array.Empty<bool>(), true);
+        }
+
+        Tree = tree;
+        OnPropertyChanged(nameof(Tree));
         Parent = Parents[0];
         Nature ??= Natures[0];
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
