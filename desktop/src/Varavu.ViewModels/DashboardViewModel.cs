@@ -79,8 +79,35 @@ public sealed partial class DashboardViewModel : PageViewModel
 
     public bool HasNotice => Notice.Length > 0;
 
+    /// <summary>Bills, EMIs and reminders due in the next week or overdue, and budgets near or over the limit this month.</summary>
+    public IReadOnlyList<AttentionRow> Attention { get; private set; } = Array.Empty<AttentionRow>();
+
+    public bool HasAttention => Attention.Count > 0;
+
+    private void LoadAttention()
+    {
+        DateOnly today = _books.Clock.Today;
+        var rows = new List<AttentionRow>();
+        foreach (DueItem d in _books.Trackers.Due(today.AddDays(7)))
+        {
+            int days = d.DueDate.DayNumber - today.DayNumber;
+            string when = days < 0 ? $"{-days} days late" : days == 0 ? "due today" : days == 1 ? "due tomorrow" : $"due {DateInput.ToDisplay(d.DueDate)}";
+            rows.Add(new AttentionRow(d.Kind == "Card" ? "Card bill" : d.Kind, d.Title, (d.Amount is Money m ? m.ToIndianString() + ", " : string.Empty) + when, days < 0));
+        }
+
+        foreach (BudgetLine b in _books.Budgets.Utilisation(FiscalYear.For(today), today.Month).Where(b => b.State != BudgetState.Ok))
+        {
+            rows.Add(new AttentionRow("Budget", b.Name, $"{b.Percent}% of {b.Budget.ToIndianString()} used this month", b.State == BudgetState.Over));
+        }
+
+        Attention = rows;
+        OnPropertyChanged(nameof(Attention));
+        OnPropertyChanged(nameof(HasAttention));
+    }
+
     public override void Refresh()
     {
+        LoadAttention();
         FiscalYear current = FiscalYear.For(_books.Clock.Today);
 
         // Year-end close is not built yet, so a new year starts empty. Until it is, show the most
@@ -181,6 +208,8 @@ public sealed partial class DashboardViewModel : PageViewModel
         OnPropertyChanged(nameof(Summary));
     }
 }
+
+public sealed record AttentionRow(string Kind, string Title, string Detail, bool IsUrgent);
 
 public sealed record Kpi(string Label, string Value, string Note, bool IsNegative, bool IsPositive = false, bool IsOutflow = false)
 {
