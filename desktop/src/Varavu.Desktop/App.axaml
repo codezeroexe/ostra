@@ -4,6 +4,7 @@
              xmlns:views="using:Varavu.Desktop.Views"
              xmlns:semi="https://irihi.tech/semi"
              x:Class="Varavu.Desktop.App"
+             Name="Ostra"
              RequestedThemeVariant="Light">
   <Application.DataTemplates>
     <DataTemplate DataType="vm:DashboardViewModel"><views:DashboardView /></DataTemplate>
@@ -14,6 +15,9 @@
     <DataTemplate DataType="vm:OpeningBalancesViewModel"><views:OpeningBalancesView /></DataTemplate>
     <DataTemplate DataType="vm:VoucherEntryViewModel"><views:VoucherEntryView /></DataTemplate>
     <DataTemplate DataType="vm:VoucherListViewModel"><views:VoucherListView /></DataTemplate>
+    <DataTemplate DataType="vm:ReportsViewModel"><views:ReportsView /></DataTemplate>
+    <DataTemplate DataType="vm:PlannerViewModel"><views:PlannerView /></DataTemplate>
+    <DataTemplate DataType="vm:BudgetsViewModel"><views:BudgetsView /></DataTemplate>
   </Application.DataTemplates>
   <!-- Theme: Linear-derived structure (docs: /mnt/project-files/design-reference). Colours live in Themes/Light.axaml and
        Themes/Dark.axaml with identical keys; views use the Va* keys only. No gradients. -->

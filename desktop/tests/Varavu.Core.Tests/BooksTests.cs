@@ -279,7 +279,7 @@ public class DatabaseRuleTests
 
             using (Books again = Books.Open(path))
             {
-                Assert.Equal(2, again.Database.SchemaVersion);
+                Assert.Equal(Varavu.Core.Data.Schema.Migrations.Length, again.Database.SchemaVersion);
                 Assert.Single(again.Vouchers.List(new VoucherFilter()));
             }
         }

@@ -11,3 +11,4 @@ local.properties
 *.keystore
 *.jks
 *.db
+desktop/publish/

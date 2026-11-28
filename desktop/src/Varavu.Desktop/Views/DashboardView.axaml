@@ -18,6 +18,26 @@
       <Border Classes="confirm" IsVisible="{Binding HasNotice}">
         <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" />
       </Border>
+      <!-- Bills, EMIs and reminders due this week, and budgets near or over the limit. -->
+      <Border Classes="card" IsVisible="{Binding HasAttention}">
+        <StackPanel Spacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Viewbox Width="14" Height="14"><Path Data="{x:Static local:NavIcons.PageBills}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+            <TextBlock Classes="h2" Text="Needs attention" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding Attention}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AttentionRow">
+                <Grid ColumnDefinitions="90,*,Auto" ColumnSpacing="12" Margin="0,3">
+                  <TextBlock Classes="caption muted" Text="{Binding Kind}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding Detail}" Classes.error="{Binding IsUrgent}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
       <!-- Summary sits flush with the title and the cards below it (N16). -->
       <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" />
 

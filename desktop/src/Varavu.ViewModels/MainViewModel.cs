@@ -22,10 +22,27 @@ public sealed partial class MainViewModel : ObservableObject
         Entry = new VoucherEntryViewModel(books);
         VoucherList = new VoucherListViewModel(books, OpenDraftInEntry);
         YearEnd = new YearEndViewModel(books);
+        Reports = new ReportsViewModel(books, number =>
+        {
+            SelectedPage = VoucherList;
+            VoucherList.GoTo(number);
+        });
+        Planner = new PlannerViewModel(books, (draft, onPosted) =>
+        {
+            OpenDraftInEntry(draft, null);
+            _pendingOnPost = onPosted;
+        });
+        Budgets = new BudgetsViewModel(books);
+        Entry.Posted += (_, _) =>
+        {
+            Action? pending = _pendingOnPost;
+            _pendingOnPost = null;
+            pending?.Invoke();
+        };
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Varavu backups");
         Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
-        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Accounts, Groups, Openings, YearEnd, Backup };
-        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Accounts, Groups, Openings, YearEnd, Backup };
+        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup };
+        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup };
         _selectedPage = Dashboard;
         _behindPage = Dashboard;
         Palette = new CommandPaletteViewModel(BuildCommands);
@@ -113,6 +130,15 @@ public sealed partial class MainViewModel : ObservableObject
 
     public YearEndViewModel YearEnd { get; }
 
+    public ReportsViewModel Reports { get; }
+
+    public PlannerViewModel Planner { get; }
+
+    public BudgetsViewModel Budgets { get; }
+
+    /// <summary>Set when the planner opens a draft: marks the bill paid once that draft is posted.</summary>
+    private Action? _pendingOnPost;
+
     public BackupViewModel Backup { get; }
 
     public VoucherEntryViewModel Entry { get; }
@@ -152,6 +178,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (value != Entry)
         {
+            _pendingOnPost = null;
             _behindPage = value;
         }
 
