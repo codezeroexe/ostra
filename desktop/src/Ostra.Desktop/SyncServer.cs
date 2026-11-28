@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using Avalonia.Threading;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.AspNetCore.Hosting;
@@ -12,6 +13,7 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Ostra.Core;
 using Ostra.Core.Services;
 using Ostra.ViewModels;
 
@@ -23,11 +25,22 @@ namespace Ostra.Desktop;
 /// </summary>
 /// <param name="handle">Method, path, bearer token and body to a response.</param>
 /// <param name="folder">Where the certificate and its private key are kept.</param>
-public sealed class SyncServer(Func<string, string, string?, string, Task<SyncResponse>> handle, string folder, int preferredPort = 47615)
+/// <param name="serverId">Names the books on the network (mDNS). Null does not announce, for tests.</param>
+public sealed class SyncServer(Func<string, string, string?, string, Task<SyncResponse>> handle, string folder, int preferredPort = 47615, Func<string>? serverId = null)
     : IPhoneServer, IDisposable
 {
+    /// <summary>The app's listener: answers on the UI thread, because the books have a single database connection.</summary>
+    public static SyncServer For(Books books, string folder, int preferredPort = 47615) =>
+        new(
+            (method, path, bearer, body) => Dispatcher.UIThread.InvokeAsync(
+                () => SyncApi.Handle(books, Environment.MachineName, method, path, bearer, body)).GetTask(),
+            folder,
+            preferredPort,
+            preferredPort == 0 ? null : () => books.Phones.ServerId);
+
     private WebApplication? _app;
     private string? _fingerprint;
+    private MdnsAdvertiser? _mdns;
 
     public bool IsListening => _app is not null;
 
@@ -65,10 +78,23 @@ public sealed class SyncServer(Func<string, string, string?, string, Task<SyncRe
         }).GetAwaiter().GetResult();
         string address = _app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.First();
         Port = int.Parse(address[(address.LastIndexOf(':') + 1)..], System.Globalization.CultureInfo.InvariantCulture);
+        if (serverId is not null)
+        {
+            try
+            {
+                _mdns = new MdnsAdvertiser(new Mdns(serverId(), Port), () => Hosts.Select(IPAddress.Parse).ToList());
+            }
+            catch (SocketException)
+            {
+                // Not announced; the QR code's addresses still work.
+            }
+        }
     }
 
     public void Dispose()
     {
+        _mdns?.Dispose();
+        _mdns = null;
         if (_app is { } app)
         {
             _app = null;
