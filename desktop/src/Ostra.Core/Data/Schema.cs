@@ -298,5 +298,31 @@ internal static class Schema
             voucher_id  INTEGER NOT NULL REFERENCES vouchers(id)
         );
         """,
+
+        // v5: home Wi-Fi phone sync. Entries wait in sync_inbox until reviewed; a device keeps only its token's hash.
+        """
+        CREATE TABLE sync_inbox (
+            id          INTEGER PRIMARY KEY,
+            uuid        TEXT NOT NULL UNIQUE,
+            device_id   TEXT NOT NULL,
+            raw_json    TEXT NOT NULL,
+            status      TEXT NOT NULL CHECK (status IN ('pending', 'posted', 'rejected')),
+            reason      TEXT,
+            voucher_id  INTEGER REFERENCES vouchers(id),
+            received_at TEXT NOT NULL,
+            updated_at  TEXT NOT NULL
+        );
+
+        CREATE TABLE sync_devices (
+            id          INTEGER PRIMARY KEY,
+            device_id   TEXT NOT NULL UNIQUE,
+            name        TEXT NOT NULL,
+            token_hash  TEXT NOT NULL,
+            last_seen   TEXT,
+            revoked_at  TEXT,
+            created_at  TEXT NOT NULL,
+            updated_at  TEXT NOT NULL
+        );
+        """,
     };
 }

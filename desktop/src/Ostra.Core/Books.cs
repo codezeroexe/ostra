@@ -24,6 +24,9 @@ public sealed class Books : IDisposable
         Import = new ExcelImport(db, Accounts, Vouchers);
         Pin = new PinLock(db, Settings, Audit);
         AuditTrail = new AuditTrail(Audit, Accounts);
+        Phones = new PhoneSync(db, Settings, Audit);
+        Inbox = new PhoneInbox(db, Accounts, Vouchers, Audit);
+        Snapshot = new PhoneSnapshot(db, Accounts, Years, Ledger, Budgets, Trackers, Inbox);
         Accounts.SeedDefaults();
     }
 
@@ -58,6 +61,12 @@ public sealed class Books : IDisposable
     public PinLock Pin { get; }
 
     public AuditTrail AuditTrail { get; }
+
+    public PhoneSync Phones { get; }
+
+    public PhoneInbox Inbox { get; }
+
+    public PhoneSnapshot Snapshot { get; }
 
     public IClock Clock => Database.Clock;
 

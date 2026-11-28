@@ -105,8 +105,8 @@ public sealed class AuditTrail
 
     private static string ActionLabel(string action) => action switch
     {
-        "create" => "Added",
-        "update" or "set" or "amend" or "books_begin" or "pin_change" => "Changed",
+        "create" or "sync_password_set" => "Added",
+        "update" or "set" or "amend" or "books_begin" or "pin_change" or "sync_password_change" => "Changed",
         "delete" => "Deleted",
         "post" => "Posted",
         "void" => "Voided",
@@ -117,6 +117,10 @@ public sealed class AuditTrail
         "complete" => "Done",
         "payment" => "Paid",
         "undo-payment" => "Unpaid",
+        "receive" => "Received",
+        "reject" => "Rejected",
+        "pair" => "Connected",
+        "revoke" => "Removed",
         _ => action,
     };
 
@@ -138,7 +142,10 @@ public sealed class AuditTrail
             "card_statements" => ("Bills and reminders", "Card statement"),
             "budgets" => ("Budgets", "Budget: " + (after.GetValueOrDefault("Account") ?? after.GetValueOrDefault("Category") ?? account)),
             "settings" when e.Action.StartsWith("pin_", StringComparison.Ordinal) => ("Settings", "PIN lock"),
+            "settings" when e.Action.StartsWith("sync_", StringComparison.Ordinal) => ("Settings", "Sync password"),
             "settings" => ("Settings", "Date the books begin"),
+            "sync_inbox" => ("Phone", after.TryGetValue("Number", out string? posted) ? "Phone entry, posted as " + posted : "Phone entry"),
+            "sync_devices" => ("Phone", "Phone: " + name),
             _ => ("Settings", e.Entity),
         };
     }
@@ -187,6 +194,7 @@ public sealed class AuditTrail
                 "emi" => "EMI",
                 "fy" => "Financial year",
                 "pinlock" => "PIN lock",
+                "syncpassword" => "Sync password",
                 "normalside" => "Balance side",
                 "isactive" => "In use",
                 "isclosed" => "Closed",
@@ -231,7 +239,7 @@ public sealed class AuditTrail
 
                 return key switch
                 {
-                    "status" => s == "void" ? "Voided" : "Posted",
+                    "status" => s == "void" ? "Voided" : s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..],
                     "side" => s == "Dr" ? "Debit" : "Credit",
                     _ => s,
                 };

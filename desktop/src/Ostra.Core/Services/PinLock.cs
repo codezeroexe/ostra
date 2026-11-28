@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Ostra.Core.Data;
 using Ostra.Core.Domain;
 
@@ -11,7 +10,6 @@ namespace Ostra.Core.Services;
 public sealed class PinLock
 {
     private const string Key = "pin_hash";
-    private const int Iterations = 200_000;
 
     private readonly OstraDatabase _db;
     private readonly Settings _settings;
@@ -26,18 +24,7 @@ public sealed class PinLock
 
     public bool IsSet => _settings.Get(Key) is not null;
 
-    public bool Verify(string pin)
-    {
-        string[]? parts = _settings.Get(Key)?.Split('$');
-        if (parts is not { Length: 4 } || !int.TryParse(parts[1], out int iterations))
-        {
-            return false;
-        }
-
-        byte[] expected = Convert.FromBase64String(parts[3]);
-        byte[] actual = Hash(pin.Trim(), Convert.FromBase64String(parts[2]), iterations, expected.Length);
-        return CryptographicOperations.FixedTimeEquals(actual, expected);
-    }
+    public bool Verify(string pin) => SecretHash.Matches(_settings.Get(Key), pin.Trim());
 
     /// <summary>Turns the lock on, or changes the PIN. <paramref name="current"/> is required when a PIN exists.</summary>
     public void Set(string current, string pin)
@@ -50,8 +37,7 @@ public sealed class PinLock
             throw new MasterDataException("A PIN is 4 to 8 digits.");
         }
 
-        byte[] salt = RandomNumberGenerator.GetBytes(16);
-        string stored = $"pbkdf2-sha256${Iterations}${Convert.ToBase64String(salt)}${Convert.ToBase64String(Hash(pin, salt, Iterations, 32))}";
+        string stored = SecretHash.Make(pin);
         Store(stored, had ? "pin_change" : "pin_on", had ? "on" : "off", "on");
     }
 
@@ -81,7 +67,4 @@ public sealed class PinLock
             _settings.Set(Key, value, tx);
             _audit.Write(tx, "settings", 0, action, new { PinLock = before }, new { PinLock = after });
         });
-
-    private static byte[] Hash(string pin, byte[] salt, int iterations, int length) =>
-        Rfc2898DeriveBytes.Pbkdf2(pin, salt, iterations, HashAlgorithmName.SHA256, length);
 }
