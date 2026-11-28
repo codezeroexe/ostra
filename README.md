@@ -1,4 +1,4 @@
-# Varavu (വരവ്)
+# Ostra
 
 A personal double-entry accounting app.
 
