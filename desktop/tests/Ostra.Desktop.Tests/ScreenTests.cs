@@ -135,6 +135,15 @@ public class ScreenTests
             vm.HasPin = false;
         }
 
+        // Phone inbox and Connect a phone, with a stand-in for the network listener.
+        void SavePhone(string suffix)
+        {
+            vm.SelectedPage = vm.PhoneInbox;
+            Save("phone-inbox" + suffix);
+            vm.OpenConnectPhoneCommand.Execute(null);
+            Save("phone-connect" + suffix);
+        }
+
         // Command palette (Ctrl+K), then the dark variant of the main screens.
         void Save(string name)
         {
@@ -210,6 +219,22 @@ public class ScreenTests
         SaveSections("-dark");
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
 
+        vm.UsePhoneServer(new StandInServer());
+        SavePhone("-off");
+        books.Phones.SetPassword("family-wifi");
+        books.Phones.Pair(books.Phones.NewCode().Code, "family-wifi", "pixel", "Android phone");
+        int sent = 0;
+        void Send(string date, long paise, string account, string narration) => books.Inbox.Receive("pixel",
+            $$$"""{"schema_version":1,"uuid":"6f1c2a9e-3b7d-4e1a-9c55-0d2f8e7a1b3{{{sent++}}}","kind":"expense","payload":{"date":"{{{date}}}","amount_paise":{{{paise}}},"account_code":"{{{account}}}","paid_from_code":"1101","payment_mode":"upi","narration":"{{{narration}}}"}}""");
+        Send("2026-11-26", 64000, "5102", "Vegetables");
+        Send("2026-11-25", 150000, "5201", "Electricity");
+        Send("2026-11-24", 200000, "5999", "Tuition");
+        SavePhone(string.Empty);
+        Assert.NotNull(vm.ConnectPhone.QrPng);
+        Assert.Equal("3", vm.PhoneInbox.Badge);
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+        SavePhone("-dark");
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         SavePin(string.Empty);
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
         SavePin("-dark");
@@ -302,4 +327,17 @@ public class ScreenTests
         Assert.True(Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface(family, weight: Avalonia.Media.FontWeight.SemiBold), out var semi));
         Assert.StartsWith("Geist Mono", semi!.FamilyName, StringComparison.Ordinal);
     }
+}
+
+internal sealed class StandInServer : IPhoneServer
+{
+    public bool IsListening { get; private set; }
+
+    public int Port => 47615;
+
+    public string Fingerprint => new('a', 64);
+
+    public IReadOnlyList<string> Hosts => ["192.168.1.5"];
+
+    public void Start() => IsListening = true;
 }

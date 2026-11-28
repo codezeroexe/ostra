@@ -58,6 +58,10 @@
                         StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
                 </Viewbox>
                 <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                <Border Background="{DynamicResource VaRaised}" CornerRadius="8" Padding="6,0" VerticalAlignment="Center"
+                        IsVisible="{Binding Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Classes="mono" FontSize="11" Text="{Binding Badge}" />
+                </Border>
               </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>

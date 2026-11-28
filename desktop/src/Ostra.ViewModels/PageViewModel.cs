@@ -12,6 +12,10 @@ public abstract partial class PageViewModel : ObservableObject
 
     public string Title { get; }
 
+    /// <summary>A count shown beside the page in the sidebar. Empty shows nothing.</summary>
+    [ObservableProperty]
+    private string _badge = string.Empty;
+
     [ObservableProperty]
     private string _status = string.Empty;
 

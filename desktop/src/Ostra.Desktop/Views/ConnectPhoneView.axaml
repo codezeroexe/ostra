@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ostra.ViewModels"
+             x:Class="Ostra.Desktop.Views.ConnectPhoneView"
+             x:Name="Root"
+             x:DataType="vm:ConnectPhoneViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.panel">
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="20" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <StackPanel Spacing="16">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Classes="ghost" Content="Phone inbox" Padding="6,2" VerticalAlignment="Center"
+                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenPhoneInboxCommand}" />
+        <TextBlock Classes="muted" Text="/" VerticalAlignment="Center" />
+        <TextBlock Classes="h1" Margin="0" Text="Connect a phone" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+        <Border Classes="panel">
+          <StackPanel Spacing="14">
+            <TextBlock Classes="h2" Margin="0" Text="1. Sync password" />
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldlabel" Text="The phone asks for this once" />
+              <TextBox Text="{Binding Password}" PasswordChar="•" AutomationProperties.Name="Sync password"
+                       PlaceholderText="At least 6 characters" />
+            </StackPanel>
+            <Button HorizontalAlignment="Left" Content="{Binding PasswordButtonText}" Command="{Binding SetPasswordCommand}" />
+
+            <TextBlock Classes="h2" Margin="0,16,0,0" Text="Connected phone" />
+            <TextBlock Classes="muted" Text="No phone connected yet." IsVisible="{Binding !HasDevices}" />
+            <ItemsControl ItemsSource="{Binding Devices}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DeviceRow">
+                  <Border BorderBrush="{DynamicResource VaLine}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,0,0,12">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Classes="muted" Text="{Binding LastSeen}" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="danger" Content="Remove" CommandParameter="{Binding Id}"
+                              Command="{Binding #Root.((vm:ConnectPhoneViewModel)DataContext).RemoveCommand}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Column="1" Classes="panel">
+          <StackPanel Spacing="14">
+            <TextBlock Classes="h2" Margin="0" Text="2. Scan with the phone app" />
+            <Panel Width="240" Height="240" HorizontalAlignment="Center">
+              <Border BorderBrush="{DynamicResource VaLine}" BorderThickness="1" CornerRadius="10" IsVisible="{Binding !HasCode}" />
+              <Border Background="White" CornerRadius="10" Padding="2" IsVisible="{Binding HasCode}">
+                <Image x:Name="Qr" AutomationProperties.Name="Pairing QR code" />
+              </Border>
+            </Panel>
+            <TextBlock Classes="muted" Text="{Binding CodeText}" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
+            <Button HorizontalAlignment="Center" Content="New code" Command="{Binding NewCodeCommand}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -24,6 +24,8 @@ public sealed partial class MainViewModel : ObservableObject
         Groups = new GroupsViewModel(books);
         Openings = new OpeningBalancesViewModel(books);
         Entry = new VoucherEntryViewModel(books);
+        PhoneInbox = new PhoneInboxViewModel(books);
+        ConnectPhone = new ConnectPhoneViewModel(books);
         VoucherList = new VoucherListViewModel(books, OpenDraftInEntry);
         YearEnd = new YearEndViewModel(books);
         Import = new ImportViewModel(books, () => SelectedPage = VoucherList!);
@@ -46,8 +48,8 @@ public sealed partial class MainViewModel : ObservableObject
         };
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ostra backups");
         Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
-        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Audit, PinPage, Backup, Import };
-        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Audit, PinPage, Backup };
+        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Audit, PinPage, Backup, Import, PhoneInbox, ConnectPhone };
+        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, PhoneInbox, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Audit, PinPage, Backup };
         _selectedPage = Dashboard;
         _behindPage = Dashboard;
         Palette = new CommandPaletteViewModel(BuildCommands);
@@ -83,7 +85,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The sidebar's selection. Choosing a page there closes the New voucher dialog.</summary>
     public PageViewModel? NavSelection
     {
-        get => ContentPage == Import ? VoucherList : ContentPage;
+        get => ContentPage == Import ? VoucherList : ContentPage == ConnectPhone ? PhoneInbox : ContentPage;
         set
         {
             if (value is not null)
@@ -241,6 +243,40 @@ public sealed partial class MainViewModel : ObservableObject
 
     [RelayCommand]
     private void OpenImport() => SelectedPage = Import;
+
+    public PhoneInboxViewModel PhoneInbox { get; }
+
+    public ConnectPhoneViewModel ConnectPhone { get; }
+
+    [RelayCommand]
+    private void OpenConnectPhone() => SelectedPage = ConnectPhone;
+
+    [RelayCommand]
+    private void OpenPhoneInbox() => SelectedPage = PhoneInbox;
+
+    /// <summary>
+    /// Gives the screens the network listener. It starts now only if a sync password exists,
+    /// so someone who never uses a phone is never asked to allow network access.
+    /// </summary>
+    public void UsePhoneServer(IPhoneServer server)
+    {
+        PhoneInbox.Server = server;
+        ConnectPhone.Server = server;
+        if (_books.Phones.HasPassword)
+        {
+            try
+            {
+                server.Start();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                PhoneInbox.Status = "Cannot receive from the phone: " + ex.Message;
+                PhoneInbox.StatusIsError = true;
+            }
+        }
+
+        PhoneInbox.Refresh();
+    }
 
     private void OpenDraftInEntry(VoucherDraft draft, long? amendId)
     {

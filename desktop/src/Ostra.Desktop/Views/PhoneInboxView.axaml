@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ostra.ViewModels"
+             xmlns:local="using:Ostra.Desktop"
+             x:Class="Ostra.Desktop.Views.PhoneInboxView"
+             x:DataType="vm:PhoneInboxViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.panel">
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*" RowSpacing="16">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <StackPanel Spacing="3">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+            <Path Data="{x:Static local:NavIcons.PagePhone}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6"
+                  StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+          </Viewbox>
+          <TextBlock Classes="h1" Margin="0" Text="Phone inbox" VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBlock Classes="muted" Text="{Binding Subtitle}" TextWrapping="Wrap" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="Connect a phone" VerticalAlignment="Center"
+              Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenConnectPhoneCommand}" />
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,340" ColumnSpacing="14">
+      <Border Classes="panel" Padding="4">
+        <Panel>
+          <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:InboxRow">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14" Margin="0,5">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap"
+                               Classes.error="{Binding IsProblem}" Classes.muted="{Binding !IsProblem}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Amount}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="muted" Text="Nothing waiting. Entries from the phone appear here." IsVisible="{Binding !HasRows}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+      </Border>
+
+      <Border Grid.Column="1" Classes="panel" Padding="18" IsVisible="{Binding HasSelected}">
+        <ScrollViewer>
+          <StackPanel Spacing="10">
+            <TextBlock Classes="h2" Margin="0" Text="Check and post" />
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldlabel" Text="Date" />
+              <TextBox Text="{Binding DateText}" AutomationProperties.Name="Date" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldlabel" Text="Type" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" AutomationProperties.Name="Type" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldlabel" Text="{Binding AccountLabel}" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}"
+                        PlaceholderText="Choose an account" AutomationProperties.Name="{Binding AccountLabel}" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldlabel" Text="{Binding OtherLabel}" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Accounts}" SelectedItem="{Binding Other}"
+                        PlaceholderText="Choose an account" AutomationProperties.Name="{Binding OtherLabel}" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldlabel" Text="Amount" />
+              <TextBox Text="{Binding AmountText}" AutomationProperties.Name="Amount" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldlabel" Text="Narration" />
+              <TextBox Text="{Binding Narration}" AutomationProperties.Name="Narration" />
+            </StackPanel>
+
+            <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="error" Text="{Binding}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding !IsRejecting}">
+              <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding PostText}" Command="{Binding PostCommand}" />
+              <Button Classes="danger" Content="Reject with a reason" Command="{Binding AskRejectCommand}" />
+            </StackPanel>
+
+            <StackPanel Spacing="8" Margin="0,6,0,0" IsVisible="{Binding IsRejecting}">
+              <TextBlock Classes="fieldlabel" Text="Why? The phone shows this." />
+              <TextBox Text="{Binding RejectReason}" AutomationProperties.Name="Reason for rejecting" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="danger" Content="Reject" Command="{Binding RejectCommand}" />
+                <Button Classes="ghost" Content="Cancel" Command="{Binding CancelRejectCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>
