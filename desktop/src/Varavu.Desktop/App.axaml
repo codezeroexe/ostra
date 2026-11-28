@@ -158,6 +158,57 @@
       <Setter Property="Background" Value="{DynamicResource VaHover}" />
     </Style>
 
+    <!-- Segmented tabs: a grey track, the selected segment is a raised white capsule. -->
+    <Style Selector="ListBox.seg">
+      <Setter Property="Background" Value="{DynamicResource VaWindow}" />
+      <Setter Property="Padding" Value="2" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem">
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VaHover}" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VaRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{DynamicResource VaText}" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+    <!-- Toggle chip: off = outlined, on = accent-tinted with accent text. -->
+    <Style Selector="ToggleButton.chip">
+      <Setter Property="Height" Value="28" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource VaRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VaAccentSoft}" />
+      <Setter Property="Foreground" Value="{DynamicResource VaAccent}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaAccent}" />
+    </Style>
+
     <!-- Group bar (reference §3, §8): 32px grey strip, 8px radius. -->
     <Style Selector="Border.groupbar">
       <Setter Property="Background" Value="{DynamicResource VaWindow}" />
