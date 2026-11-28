@@ -69,6 +69,11 @@ public partial class MainWindow : Window
                 vm.Palette.Open();
                 e.Handled = true;
             }
+            else if (ctrl && e.Key == Key.B)
+            {
+                vm.ToggleSidebarCommand.Execute(null);
+                e.Handled = true;
+            }
             else if (ctrl && e.Key == Key.N)
             {
                 vm.Palette.Close();

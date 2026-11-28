@@ -685,6 +685,19 @@ public class VoucherSignTests
 public class ShellTests
 {
     [Fact]
+    public void Sidebar_can_be_hidden_and_shown()
+    {
+        using Books books = Helpers.NewBooks();
+        var main = new MainViewModel(books);
+        Assert.True(main.IsSidebarOpen);
+        main.ToggleSidebarCommand.Execute(null);
+        Assert.False(main.IsSidebarOpen);
+        Assert.True(main.IsSidebarHidden);
+        main.ToggleSidebarCommand.Execute(null);
+        Assert.True(main.IsSidebarOpen);
+    }
+
+    [Fact]
     public void New_voucher_is_a_dialog_over_the_current_page()
     {
         using Books books = Helpers.NewBooks();

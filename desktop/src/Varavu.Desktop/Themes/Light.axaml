@@ -9,7 +9,7 @@
   <SolidColorBrush x:Key="VaDivider" Color="#EEEEF0" />
   <SolidColorBrush x:Key="VaText" Color="#131315" />
   <SolidColorBrush x:Key="VaMuted" Color="#68686A" />
-  <SolidColorBrush x:Key="VaPlaceholder" Color="#A0A0A4" />
+  <SolidColorBrush x:Key="VaPlaceholder" Color="#6C6C70" />
   <SolidColorBrush x:Key="VaAccent" Color="#1B2A4A" />
   <SolidColorBrush x:Key="VaBrand" Color="#1B2A4A" />
   <SolidColorBrush x:Key="VaAccentHover" Color="#26396A" />
@@ -78,7 +78,7 @@
   <SolidColorBrush x:Key="TextBoxPointeroverBorderBrush" Color="#E6E6E9" />
   <SolidColorBrush x:Key="TextBoxFocusBorderBrush" Color="#1B2A4A" />
   <SolidColorBrush x:Key="TextBoxSelectionBackground" Color="#E3E6EE" />
-  <SolidColorBrush x:Key="TextBoxPlaceholderForeground" Color="#A0A0A4" />
+  <SolidColorBrush x:Key="TextBoxPlaceholderForeground" Color="#6C6C70" />
   <SolidColorBrush x:Key="ComboBoxSelectorBackground" Color="#FFFFFF" />
   <SolidColorBrush x:Key="ComboBoxSelectorBorderBrush" Color="#E6E6E9" />
   <SolidColorBrush x:Key="ComboBoxSelectorPointeroverBackground" Color="#FFFFFF" />

@@ -40,6 +40,16 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The window sets this to switch between the light and dark theme.</summary>
     public Action? ToggleTheme { get; set; }
 
+    /// <summary>The sidebar can be hidden (Ctrl+B) to give the content the full width.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSidebarHidden))]
+    private bool _isSidebarOpen = true;
+
+    public bool IsSidebarHidden => !IsSidebarOpen;
+
+    [RelayCommand]
+    private void ToggleSidebar() => IsSidebarOpen = !IsSidebarOpen;
+
     /// <summary>The page shown behind the New voucher dialog, and the one that returns when it closes.</summary>
     private PageViewModel _behindPage;
 
@@ -87,6 +97,7 @@ public sealed partial class MainViewModel : ObservableObject
             yield return new PaletteCommand("Go to " + page.Title, string.Empty, () => SelectedPage = page);
         }
 
+        yield return new PaletteCommand("Show or hide the sidebar", "Ctrl+B", () => ToggleSidebar());
         yield return new PaletteCommand("Switch between light and dark", string.Empty, () => ToggleTheme?.Invoke());
     }
 

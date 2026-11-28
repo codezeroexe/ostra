@@ -139,9 +139,9 @@
     </Style>
     <Style Selector="ListBox.pills ListBoxItem">
       <Setter Property="Padding" Value="12,0" />
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="Height" Value="26" />
-      <Setter Property="CornerRadius" Value="13" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="CornerRadius" Value="14" />
       <Setter Property="Background" Value="{DynamicResource VaRaised}" />
       <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
       <Setter Property="BorderThickness" Value="1" />
@@ -166,8 +166,8 @@
     </Style>
     <!-- Icon tile (reference §8): 26px, tinted. -->
     <Style Selector="Border.tile">
-      <Setter Property="Width" Value="26" />
-      <Setter Property="Height" Value="26" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
       <Setter Property="CornerRadius" Value="6" />
       <Setter Property="Background" Value="{DynamicResource VaTile}" />
     </Style>
