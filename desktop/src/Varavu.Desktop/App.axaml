@@ -37,6 +37,9 @@
           <SolidColorBrush x:Key="VaMuted" Color="#68686A" />
           <SolidColorBrush x:Key="VaPositive" Color="#0B7A4B" />
           <SolidColorBrush x:Key="VaNegative" Color="#B3261E" />
+          <SolidColorBrush x:Key="VaWarningText" Color="#7A4B00" />
+          <SolidColorBrush x:Key="VaWarningFill" Color="#FFF4D6" />
+          <SolidColorBrush x:Key="VaWarningLine" Color="#C9A227" />
 
           <!-- Semi.Avalonia semantic colours, pointed at the green palette. -->
           <SolidColorBrush x:Key="SemiColorPrimary" Color="#1F7A4D" />
@@ -128,6 +131,10 @@
     <Style Selector="TextBlock">
       <Setter Property="FontFeatures" Value="+tnum" />
     </Style>
+    <!-- Typed amounts and dates keep one digit width, as the read-only text already does. -->
+    <Style Selector="TextBox">
+      <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
     <Style Selector="TextBlock.h1">
       <Setter Property="FontSize" Value="16" />
       <Setter Property="FontWeight" Value="Medium" />
@@ -166,22 +173,22 @@
       <Setter Property="MinHeight" Value="28" />
     </Style>
     <Style Selector="TextBlock.error">
-      <Setter Property="Foreground" Value="#B3261E" />
+      <Setter Property="Foreground" Value="{DynamicResource VaNegative}" />
     </Style>
     <!-- Secondary text: #5A6B60 on white is 5.6:1, above the 4.5:1 minimum. -->
     <Style Selector="TextBlock.muted">
       <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
     </Style>
     <Style Selector="TextBlock.warning">
-      <Setter Property="Foreground" Value="#7A4B00" />
+      <Setter Property="Foreground" Value="{DynamicResource VaWarningText}" />
     </Style>
     <Style Selector="TextBox.invalid">
-      <Setter Property="BorderBrush" Value="#B3261E" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaNegative}" />
       <Setter Property="BorderThickness" Value="2" />
     </Style>
     <Style Selector="Border.confirm">
-      <Setter Property="Background" Value="#FFF4D6" />
-      <Setter Property="BorderBrush" Value="#C9A227" />
+      <Setter Property="Background" Value="{DynamicResource VaWarningFill}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaWarningLine}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Padding" Value="12" />
