@@ -39,8 +39,12 @@ public sealed record Voucher(
     VoucherSource Source,
     string? VoidReason,
     long? ReplacedById,
-    IReadOnlyList<VoucherLine> Lines)
+    IReadOnlyList<VoucherLine> Lines,
+    DateTime CreatedUtc = default)
 {
+    /// <summary>When the entry was recorded, in Indian Standard Time (UTC+5:30), as shown to the user.</summary>
+    public DateTime CreatedLocal => CreatedUtc.AddHours(5).AddMinutes(30);
+
     public Money TotalDebit => Lines.Aggregate(Money.Zero, (sum, l) => sum + l.Debit);
 
     public Money TotalCredit => Lines.Aggregate(Money.Zero, (sum, l) => sum + l.Credit);

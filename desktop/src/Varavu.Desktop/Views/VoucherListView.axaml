@@ -19,7 +19,14 @@
               IsReadOnly="True" CanUserSortColumns="True" >
       <DataGrid.Columns>
         <DataGridTextColumn x:DataType="vm:VoucherRow" FontFamily="{DynamicResource MonoFont}" Header="Number" Binding="{Binding Number}" Width="172" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" FontFamily="{DynamicResource MonoFont}" Header="Date" Binding="{Binding Date}" Width="112" />
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Date" Width="112">
+          <DataTemplate x:DataType="vm:VoucherRow">
+            <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+              <TextBlock Classes="mono" Text="{Binding Date}" />
+              <TextBlock Classes="caption mono" Text="{Binding Time}" />
+            </StackPanel>
+          </DataTemplate>
+        </DataGridTemplateColumn>
         <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Type" Binding="{Binding Type}" Width="86" />
         <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Particulars" Binding="{Binding Particulars}" Width="*" MinWidth="180" />
         <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Narration" Binding="{Binding Narration}" Width="1.4*" MinWidth="220" />

@@ -19,7 +19,8 @@ public sealed record VoucherRow(
     bool IsVoid,
     bool IsSystem,
     bool InClosedYear = false,
-    VoucherType Kind = VoucherType.JNL)
+    VoucherType Kind = VoucherType.JNL,
+    string Time = "")
 {
     /// <summary>A receipt is money in (+, green) and a payment is money out (−, red). Journals, contras and openings carry no sign.</summary>
     public bool IsIn => Kind == VoucherType.RCT && !IsVoid;
@@ -112,7 +113,8 @@ public sealed partial class VoucherListViewModel : PageViewModel
             var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => $"{a.Code} {a.Name}");
             IEnumerable<string> lines = v.Lines.Select(l =>
                 $"{names[l.AccountId],-32} {(l.Debit.IsZero ? string.Empty : "Dr " + l.Debit.ToIndianString()),16} {(l.Credit.IsZero ? string.Empty : "Cr " + l.Credit.ToIndianString()),16}  {Describe(l)}");
-            string head = $"{v.Number}   {DateInput.ToDisplay(v.Date)}   {v.Narration}";
+            string recorded = v.CreatedUtc == default ? string.Empty : $"   (recorded {DateInput.ToDisplay(DateOnly.FromDateTime(v.CreatedLocal))} {v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)})";
+            string head = $"{v.Number}   {DateInput.ToDisplay(v.Date)}   {v.Narration}{recorded}";
             string tail = v.Status == VoucherStatus.Void ? $"\nVOID: {v.VoidReason}" : string.Empty;
             return head + "\n" + string.Join("\n", lines) + tail;
         }
@@ -188,7 +190,8 @@ public sealed partial class VoucherListViewModel : PageViewModel
                 v.Status == VoucherStatus.Void,
                 v.Type is VoucherType.OPN or VoucherType.CLS,
                 closedYears.Contains(v.FiscalYearId),
-                v.Type));
+                v.Type,
+                v.CreatedUtc == default ? string.Empty : v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)));
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
