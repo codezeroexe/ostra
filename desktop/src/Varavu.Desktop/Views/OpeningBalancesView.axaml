@@ -5,76 +5,119 @@
              x:Class="Varavu.Desktop.Views.OpeningBalancesView"
              x:DataType="vm:OpeningBalancesViewModel"
              x:Name="Root">
-  <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,12">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <Viewbox Width="16" Height="16" VerticalAlignment="Center">
+        <Path Data="{x:Static local:NavIcons.PageStarting}" Stroke="{DynamicResource VaMuted}"
+              StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+      </Viewbox>
+      <TextBlock Classes="h1" Text="{Binding Heading}" Margin="0" VerticalAlignment="Center" />
+    </StackPanel>
+
+    <WrapPanel Grid.Row="1" ItemSpacing="12" LineSpacing="8">
       <StackPanel Orientation="Horizontal" Spacing="8">
-        <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageStarting}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-        <TextBlock Classes="h1" Text="{Binding Heading}" Margin="0" VerticalAlignment="Center" />
+        <TextBlock Classes="muted" Text="Financial year" VerticalAlignment="Center" />
+        <TextBox Text="{Binding YearLabel}" Width="100" FontFamily="{DynamicResource MonoFont}"
+                 AutomationProperties.Name="Financial year, like 2026-27" />
+        <Button Content="Show" Command="{Binding LoadYearCommand}" />
       </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Classes="muted" Text="Balances as on" VerticalAlignment="Center" />
+        <TextBox Text="{Binding BooksBeginText}" Width="120" FontFamily="{DynamicResource MonoFont}"
+                 AutomationProperties.Name="Balances as on date, dd/mm/yyyy" />
+        <Button Content="Set date" Command="{Binding SetBooksBeginCommand}" />
+      </StackPanel>
+    </WrapPanel>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="12">
       <Border Classes="card" Padding="14,10">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Classes="muted" Text="Financial year" VerticalAlignment="Center" />
-          <TextBox Text="{Binding YearLabel}" Width="100" AutomationProperties.Name="Financial year, like 2026-27" />
-          <Button Content="Show" Command="{Binding LoadYearCommand}" />
-          <Border Classes="divider" Width="1" Height="20" BorderThickness="1,0,0,0" Margin="12,0" />
-          <TextBlock Classes="muted" Text="Balances as on" VerticalAlignment="Center" />
-          <TextBox Text="{Binding BooksBeginText}" Width="120" AutomationProperties.Name="Balances as on date, dd/mm/yyyy" />
-          <Button Content="Set date" Command="{Binding SetBooksBeginCommand}" />
+        <StackPanel Spacing="4">
+          <TextBlock Classes="kpilabel" Text="You have" />
+          <TextBlock Classes="amount" FontSize="20" Text="{Binding DebitTotal}" />
         </StackPanel>
       </Border>
-      <TextBlock Classes="muted" Text="{Binding VoucherInfo}" TextWrapping="Wrap" />
-      <Border Classes="chip" HorizontalAlignment="Left" Padding="12,5"><TextBlock Text="{Binding Totals}" /></Border>
-    </StackPanel>
+      <Border Grid.Column="1" Classes="card" Padding="14,10">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="kpilabel" Text="You owe" />
+          <TextBlock Classes="amount" FontSize="20" Text="{Binding CreditTotal}" />
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Classes="card" Padding="14,10">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="kpilabel" Text="Net worth" />
+          <TextBlock Classes="amount" FontSize="20" Text="{Binding NetWorth}" />
+        </StackPanel>
+      </Border>
+    </Grid>
 
-    <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
-      <StackPanel Orientation="Horizontal" Spacing="12">
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Post starting balances" Command="{Binding AskPostCommand}" />
-        <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" VerticalAlignment="Center" TextWrapping="Wrap" />
+    <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="8">
+        <Border BorderBrush="{DynamicResource VaDivider}" BorderThickness="0,0,0,1" Padding="12,0,12,8">
+          <Grid ColumnDefinitions="76,*,160,116" ColumnSpacing="12">
+            <TextBlock Classes="caption muted" Text="Code" />
+            <TextBlock Grid.Column="1" Classes="caption muted" Text="Account" />
+            <TextBlock Grid.Column="2" Classes="caption muted" Text="Amount" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="3" Classes="caption muted" Text="Balance side" />
+          </Grid>
+        </Border>
+        <ItemsControl ItemsSource="{Binding Groups}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:OpeningGroupViewModel">
+              <StackPanel Margin="0,0,0,8">
+                <Border Background="{DynamicResource VaWindow}" CornerRadius="8" MinHeight="32" Padding="12,6">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Classes="rowtitle" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="amount" Text="{Binding Subtotal}" VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:OpeningRowViewModel">
+                      <Border BorderBrush="{DynamicResource VaDivider}" BorderThickness="0,0,0,1" Padding="12,6">
+                        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="76,*,160,116" ColumnSpacing="12">
+                          <TextBlock Classes="mono muted" Text="{Binding Code}" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                          <TextBox Grid.Column="2" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right"
+                                   PlaceholderText="0.00" Text="{Binding AmountText}" Classes.invalid="{Binding HasAmountError}"
+                                   AutomationProperties.Name="{Binding AutomationName}" />
+                          <ComboBox Grid.Column="3" ItemsSource="{Binding #Root.((vm:OpeningBalancesViewModel)DataContext).Sides}"
+                                    SelectedItem="{Binding Side}" HorizontalAlignment="Stretch" MinHeight="28" CornerRadius="8"
+                                    AutomationProperties.Name="{Binding SideAutomationName}" />
+                          <TextBlock Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" Classes="error" Margin="0,4,0,0"
+                                     Text="{Binding AmountError}" IsVisible="{Binding HasAmountError}" TextWrapping="Wrap" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </StackPanel>
-      <Border Classes="confirm" IsVisible="{Binding IsConfirming}" HorizontalAlignment="Left">
-        <StackPanel Spacing="8">
-          <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" MaxWidth="640" />
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Yes, post" Command="{Binding ConfirmPostCommand}" />
-            <Button Content="Cancel" Command="{Binding CancelPostCommand}" />
-          </StackPanel>
-        </StackPanel>
-      </Border>
-    </StackPanel>
-
-    <ScrollViewer>
-      <ItemsControl ItemsSource="{Binding Groups}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="vm:OpeningGroupViewModel">
-            <StackPanel Margin="0,0,0,12">
-              <Border Classes="groupbar" Margin="0,0,0,4">
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Classes="rowtitle" Text="{Binding Title}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Classes="amount" Text="{Binding Subtotal}" VerticalAlignment="Center" />
-                </Grid>
-              </Border>
-              <ItemsControl ItemsSource="{Binding Rows}">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:OpeningRowViewModel">
-                    <StackPanel Margin="0,1">
-                      <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Classes="mono" Width="70" Margin="12,0,0,0" Text="{Binding Code}" VerticalAlignment="Center" />
-                        <TextBlock Width="320" Text="{Binding Name}" VerticalAlignment="Center" />
-                        <TextBox Width="170" HorizontalContentAlignment="Right" PlaceholderText="0.00" Text="{Binding AmountText}"
-                                 Classes.invalid="{Binding HasAmountError}" AutomationProperties.Name="{Binding AutomationName}" />
-                        <ComboBox Width="90" ItemsSource="{Binding #Root.((vm:OpeningBalancesViewModel)DataContext).Sides}"
-                                  SelectedItem="{Binding Side}" AutomationProperties.Name="Debit or credit" />
-                      </StackPanel>
-                      <TextBlock Classes="error" Margin="398,0,0,0" Text="{Binding AmountError}"
-                                 IsVisible="{Binding HasAmountError}" />
-                    </StackPanel>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
     </ScrollViewer>
-  </DockPanel>
+
+    <Border Grid.Row="4" BorderBrush="{DynamicResource VaDivider}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel VerticalAlignment="Center" IsVisible="{Binding !IsConfirming}">
+          <TextBlock Classes="muted" Text="{Binding VoucherInfo}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Status}"
+                     Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" CornerRadius="8"
+                Content="Post starting balances" Command="{Binding AskPostCommand}" IsVisible="{Binding !IsConfirming}"
+                VerticalAlignment="Center" />
+        <Border Grid.ColumnSpan="2" Classes="confirm" IsVisible="{Binding IsConfirming}">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Content="Cancel" Command="{Binding CancelPostCommand}" />
+              <Button Theme="{DynamicResource SolidButton}" Classes="Primary" CornerRadius="8"
+                      Content="Yes, post" Command="{Binding ConfirmPostCommand}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
 </UserControl>

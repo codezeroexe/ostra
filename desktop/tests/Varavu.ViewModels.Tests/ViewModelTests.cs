@@ -519,13 +519,16 @@ public class OpeningBalancesPageTests
         Row(vm, "1101").AmountText = "2,00,000";
         OpeningRowViewModel loan = Row(vm, "2001");
         loan.AmountText = "1,50,000";
-        Assert.Equal("₹2,05,000.00 Dr", vm.Groups.Single(g => g.Title == "Assets: Cash and bank").Subtotal.Replace("₹2,05,000.00 Dr", "₹2,05,000.00 Dr"));
+        Assert.Equal("₹2,05,000.00 Debit", vm.Groups.Single(g => g.Title == "Assets: Cash and bank").Subtotal);
+        Assert.Equal("₹2,05,000.00", vm.DebitTotal);
+        Assert.Equal("₹1,50,000.00", vm.CreditTotal);
+        Assert.Equal("₹55,000.00", vm.NetWorth);
         Assert.True(vm.AskPostCommand.CanExecute(null));
         Assert.Empty(books.Vouchers.List(new VoucherFilter(IncludeVoid: true)));
 
         vm.AskPostCommand.Execute(null);
         Assert.True(vm.IsConfirming);
-        Assert.Contains("balancing figure to Capital (net worth) ₹55,000.00 Cr", vm.ConfirmText, StringComparison.Ordinal);
+        Assert.Contains("balancing figure to Capital (net worth) ₹55,000.00 Credit", vm.ConfirmText, StringComparison.Ordinal);
         Assert.Empty(books.Vouchers.List(new VoucherFilter(IncludeVoid: true)));
 
         vm.ConfirmPostCommand.Execute(null);

@@ -37,7 +37,18 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
     private string _booksBeginText;
 
     [ObservableProperty]
-    private string _totals = string.Empty;
+    [NotifyPropertyChangedFor(nameof(Totals))]
+    private string _debitTotal = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Totals))]
+    private string _creditTotal = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Totals))]
+    private string _netWorth = string.Empty;
+
+    public string Totals => $"You have {DebitTotal}   You owe {CreditTotal}   Net worth {NetWorth}";
 
     [ObservableProperty]
     private string _voucherInfo = string.Empty;
@@ -179,7 +190,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         }
 
         Money diff = s.DifferenceToCapital;
-        string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Dr" : "Cr")}";
+        string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Debit" : "Credit")}";
         string replaces = s.Voucher is null ? string.Empty : $" This replaces {s.Voucher.Number}, which is marked void.";
         ConfirmText = $"Post starting balances as on {DateInput.ToDisplay(s.OpeningDate)}: debits {s.TotalDebit.ToDisplayString()}, credits {s.TotalCredit.ToDisplayString()}, " +
             $"balancing figure to Capital (net worth) {capital}.{replaces}";
@@ -236,8 +247,9 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         }
 
         Money diff = dr - cr;
-        string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Dr" : "Cr")}";
-        Totals = $"You have {dr.ToDisplayString()}   You owe {cr.ToDisplayString()}   Net worth {(diff.IsNegative ? "-" : string.Empty)}{diff.Abs().ToDisplayString()}";
+        DebitTotal = dr.ToDisplayString();
+        CreditTotal = cr.ToDisplayString();
+        NetWorth = $"{(diff.IsNegative ? "-" : string.Empty)}{diff.Abs().ToDisplayString()}";
 
         bool carried = TryYear(out FiscalYear year) && _books.Openings.Summary(year).CarriedForward;
         CanPost = !carried && (Groups.SelectMany(g => g.Rows).Any(r => r.IsDirty)
@@ -273,7 +285,7 @@ public sealed class OpeningGroupViewModel : ObservableObject
 
     public IReadOnlyList<OpeningRowViewModel> Rows { get; }
 
-    /// <summary>Net of the group's typed amounts, as "₹1,00,000.00 Dr".</summary>
+    /// <summary>Net of the group's typed amounts, as "₹1,00,000.00 Debit".</summary>
     public string Subtotal
     {
         get => _subtotal;
@@ -282,8 +294,8 @@ public sealed class OpeningGroupViewModel : ObservableObject
 
     internal void UpdateSubtotal()
     {
-        Money net = Rows.Aggregate(Money.Zero, (s, r) => s + r.Signed);
-        Subtotal = net.IsZero ? string.Empty : $"{net.Abs().ToDisplayString()} {(net.IsNegative ? "Cr" : "Dr")}";
+        Money net = Rows.Where(row => !row.HasAmountError).Aggregate(Money.Zero, (sum, row) => sum + row.Signed);
+        Subtotal = net.IsZero ? string.Empty : $"{net.Abs().ToDisplayString()} {(net.IsNegative ? "Credit" : "Debit")}";
     }
 }
 
@@ -320,6 +332,8 @@ public sealed partial class OpeningRowViewModel : ObservableObject
     private Option<Side> _side;
 
     public string AutomationName => $"Opening balance of {Name}";
+
+    public string SideAutomationName => $"Balance side for {Name}";
 
     public bool IsDirty => AmountText.Trim() != _savedText.Trim() || Side.Value != _savedSide;
 
