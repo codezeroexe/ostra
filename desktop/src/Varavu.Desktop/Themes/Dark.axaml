@@ -11,6 +11,7 @@
   <SolidColorBrush x:Key="VaMuted" Color="#8C8C92" />
   <SolidColorBrush x:Key="VaPlaceholder" Color="#5E5E64" />
   <SolidColorBrush x:Key="VaAccent" Color="#3B4D7A" />
+  <SolidColorBrush x:Key="VaBrand" Color="#828A9B" />
   <SolidColorBrush x:Key="VaAccentHover" Color="#4A5E92" />
   <SolidColorBrush x:Key="VaAccentPressed" Color="#2F3F66" />
   <SolidColorBrush x:Key="VaOnAccent" Color="#FFFFFF" />

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Varavu.ViewModels"
+             xmlns:local="using:Varavu.Desktop"
              xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
              x:Class="Varavu.Desktop.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
@@ -21,11 +22,10 @@
       <Border IsVisible="{Binding IsEmpty}" Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}"
               BorderThickness="1" CornerRadius="10" Padding="24,40">
         <StackPanel HorizontalAlignment="Center" Spacing="8" MaxWidth="460">
-          <Grid Width="48" Height="48" HorizontalAlignment="Center">
-            <Ellipse Fill="#D0A748" />
-            <Ellipse Stroke="#4A3408" StrokeThickness="1.5" Margin="6" />
-            <TextBlock Text="വ" Foreground="#4A3408" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Grid>
+          <Viewbox Width="40" Height="40" HorizontalAlignment="Center">
+            <Path Data="{x:Static local:NavIcons.Mark}" Stroke="{DynamicResource VaBrand}" StrokeThickness="4.5"
+                  StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="64" Height="64" />
+          </Viewbox>
           <TextBlock Text="No entries yet" FontSize="16" FontWeight="Medium" HorizontalAlignment="Center" />
           <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap"
                      Text="Start with Opening balances if you are carrying money forward, then record your first payment or receipt under New voucher. Charts appear here once there are entries." />
