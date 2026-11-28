@@ -22,6 +22,13 @@ public static class NavIcons
     /// <summary>The Ostra mark on a 64x64 grid: an open ring resting on a base line. Stroke 4.5, round caps and joins.</summary>
     public static readonly Geometry Mark = Geometry.Parse("M18,44 A19,19 0 1 1 46,44 M20,54 L44,54");
 
+    // Column-title icons (24 grid, same thin stroke as the sidebar).
+    public static readonly Geometry HeaderDate = Geometry.Parse("M6.5,5 H17.5 A2,2 0 0 1 19.5,7 V17.5 A2,2 0 0 1 17.5,19.5 H6.5 A2,2 0 0 1 4.5,17.5 V7 A2,2 0 0 1 6.5,5 Z M4.5,10 H19.5 M8.5,3 V6.5 M15.5,3 V6.5");
+    public static readonly Geometry HeaderVoucher = Geometry.Parse("M9.5,4.5 L8,19.5 M16,4.5 L14.5,19.5 M5,9 H19.5 M4.5,15 H19");
+    public static readonly Geometry HeaderDetails = Geometry.Parse("M4.5,7 H19.5 M4.5,12 H19.5 M4.5,17 H13");
+    public static readonly Geometry HeaderMethod = Geometry.Parse("M6,5.5 H18 A2,2 0 0 1 20,7.5 V16.5 A2,2 0 0 1 18,18.5 H6 A2,2 0 0 1 4,16.5 V7.5 A2,2 0 0 1 6,5.5 Z M4,10 H20 M7.5,14.5 H10.5");
+    public static readonly Geometry HeaderAmount = Geometry.Parse("M7,5.5 H17 M7,10 H17 M7,5.5 H10.5 A4,4 0 0 1 10.5,13.5 H7 L16,19.5");
+
     public static readonly FuncValueConverter<string?, Geometry?> ForTitle =
         new(title => title is not null && Icons.TryGetValue(title, out Geometry? g) ? g : null);
 }

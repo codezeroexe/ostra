@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Varavu.ViewModels"
+             xmlns:local="using:Varavu.Desktop"
              x:Class="Varavu.Desktop.Views.VoucherListView"
              x:DataType="vm:VoucherListViewModel">
   <Grid RowDefinitions="Auto,Auto,*,Auto">
@@ -31,7 +32,13 @@
     <DataGrid Grid.Row="2" RowHeight="54" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True" >
       <DataGrid.Columns>
-        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Date" Width="112" SortMemberPath="Date">
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="112" SortMemberPath="Date">
+          <DataGridTemplateColumn.Header>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDate}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Text="Date" />
+            </StackPanel>
+          </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
               <TextBlock Classes="mono" Text="{Binding Date}" />
@@ -39,7 +46,13 @@
             </StackPanel>
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Voucher" Width="190" SortMemberPath="Number">
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="190" SortMemberPath="Number">
+          <DataGridTemplateColumn.Header>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderVoucher}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Text="Voucher" />
+            </StackPanel>
+          </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
               <TextBlock Text="{Binding Type}" />
@@ -47,7 +60,13 @@
             </StackPanel>
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Details" Width="*" MinWidth="260" SortMemberPath="Narration">
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="*" MinWidth="260" SortMemberPath="Narration">
+          <DataGridTemplateColumn.Header>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Text="Details" />
+            </StackPanel>
+          </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
               <TextBlock Text="{Binding Narration}" TextTrimming="CharacterEllipsis" />
@@ -55,14 +74,23 @@
             </StackPanel>
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Method" Width="156" SortMemberPath="Method">
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="156" SortMemberPath="Method">
+          <DataGridTemplateColumn.Header>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderMethod}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Text="Method" />
+            </StackPanel>
+          </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <TextBlock Margin="12,0" VerticalAlignment="Center" Text="{Binding Method}" TextTrimming="CharacterEllipsis" Classes="muted" />
           </DataTemplate>
         </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="140">
           <DataGridTemplateColumn.Header>
-            <TextBlock Text="Amount" HorizontalAlignment="Right" />
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+              <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderAmount}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Text="Amount" />
+            </StackPanel>
           </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2" HorizontalAlignment="Right">

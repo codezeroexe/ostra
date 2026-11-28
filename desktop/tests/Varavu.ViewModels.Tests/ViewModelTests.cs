@@ -384,6 +384,13 @@ public class RegisterTests
         list.FromText = "2/11";
         list.ToText = "10/11/2026";
         Assert.Equal("05/11/2026", list.Rows.Single().Date);
+        Assert.Equal(new DateTime(2026, 11, 10), list.ToDate);
+        list.ToDate = new DateTime(2026, 11, 12);
+        Assert.Equal("12/11/2026", list.ToText);
+        list.ClearDatesCommand.Execute(null);
+        Assert.False(list.HasDateFilter);
+        list.FromText = "2/11";
+        list.ToText = "10/11/2026";
         list.ToText = "xx";
         Assert.True(list.StatusIsError);
     }
