@@ -20,6 +20,16 @@ dotnet run --project src/Varavu.Desktop     # run the app (Mac or Windows)
 dotnet run --project src/Varavu.Desktop -- --db /tmp/try.db   # use a throwaway ledger
 ```
 
+Mac app (`Ostra.app`, self-contained, no .NET needed to run it). On the Mac, with the .NET 10 SDK installed:
+
+```sh
+cd desktop
+./build-mac.sh                 # builds publish/mac/Ostra.app for this Mac
+open publish/mac/Ostra.app     # or drag it into Applications
+```
+
+`./build-mac.sh osx-x64` builds for an Intel Mac. The app is signed ad hoc, not notarised: the first time, right-click it, choose Open, then Open again. For an icon, add a 1024×1024 PNG at `assets/logo/ostra-1024.png` before building.
+
 Windows `.exe` (one self-contained file, no installer, works from a Mac too):
 
 ```sh
@@ -35,11 +45,15 @@ Screenshots of every screen: `VARAVU_SCREENSHOTS=/tmp/shots dotnet test tests/Va
 |---|---|
 | `src/Varavu.Core` | Money, fiscal years, dates, chart of accounts, vouchers, opening balances, ledger balances, SQLite schema. No UI. |
 | `src/Varavu.ViewModels` | Screen logic (CommunityToolkit.Mvvm). No UI types, so it is unit-tested. |
-| `src/Varavu.Desktop` | Avalonia windows and views. Placeholder layouts for Zero to redesign. |
+| `src/Varavu.Desktop` | Avalonia windows and views. |
 | `tests/*` | xUnit tests for each, plus a headless render of every screen. |
 
 The ledger file lives at `%LOCALAPPDATA%\Varavu\varavu.db` on Windows and `~/Library/Application Support/Varavu/varavu.db` on a Mac.
 
 ## Status
 
-Phase 1 (accounting foundation) in progress: chart of accounts, opening balances, voucher entry with debit = credit check, numbering, edit / delete / duplicate, ledger balances. No login yet (see spec §9).
+Phase 1 (accounting foundation): chart of accounts, opening balances, voucher entry with debit = credit check, numbering, edit / delete / duplicate, ledger balances, year-end close, backup and restore.
+
+Phase 2: reports (trial balance, ledger extract, ledger enquiry across accounts and years, income and expenditure with last year's figures, assets and liabilities), each exportable to PDF and Excel; bills and reminders (reminders, loan EMIs, recurring payments and receipts, credit-card statements), each of which can be marked paid or turned into a voucher; monthly and yearly budgets with over and near-limit warnings; a Needs attention panel on the dashboard.
+
+Not built yet: Excel import, login and roles, an audit trail screen, Google Drive backup, and the Android app (see spec).

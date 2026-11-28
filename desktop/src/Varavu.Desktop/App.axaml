@@ -4,6 +4,7 @@
              xmlns:views="using:Varavu.Desktop.Views"
              xmlns:semi="https://irihi.tech/semi"
              x:Class="Varavu.Desktop.App"
+             Name="Ostra"
              RequestedThemeVariant="Light">
   <Application.DataTemplates>
     <DataTemplate DataType="vm:DashboardViewModel"><views:DashboardView /></DataTemplate>

@@ -78,7 +78,7 @@ public partial class VoucherEntryView : UserControl
         IInputElement? focused = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
         var focusedControl = focused as Control;
 
-        if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.Control)
+        if (e.Key == Key.Enter && (e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == KeyModifiers.Meta))
         {
             if (_vm.AskPostCommand.CanExecute(null))
             {
@@ -89,7 +89,7 @@ public partial class VoucherEntryView : UserControl
             return;
         }
 
-        if (e.Key == Key.B && e.KeyModifiers == KeyModifiers.Control)
+        if (e.Key == Key.B && (e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == KeyModifiers.Meta))
         {
             if (focusedControl?.DataContext is EntryLineViewModel line)
             {
