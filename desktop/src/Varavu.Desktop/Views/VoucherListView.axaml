@@ -49,7 +49,10 @@
             </StackPanel>
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Amount" Width="140">
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="140">
+          <DataGridTemplateColumn.Header>
+            <TextBlock Text="Amount" HorizontalAlignment="Right" />
+          </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2" HorizontalAlignment="Right">
               <TextBlock Classes="amount" Text="{Binding Signed}" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}" HorizontalAlignment="Right" />
