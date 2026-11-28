@@ -52,17 +52,20 @@ public sealed class PhoneSnapshot
 
         var balances = yearId is long id ? _ledger.Balances(id, today).ToDictionary(b => b.Account.Id) : [];
 
-        // Income and expense of this month, leaving out opening and year-end closing entries.
+        // Income and expense for the last six months, leaving out opening and year-end closing entries.
         var month = new DateOnly(today.Year, today.Month, 1);
+        var periods = Enumerable.Range(-5, 6).Select(n => month.AddMonths(n).ToString("yyyy-MM", CultureInfo.InvariantCulture)).ToList();
         var totals = _db.Query(
-            "SELECT l.account_id, SUM(l.debit) - SUM(l.credit) FROM voucher_lines l JOIN vouchers v ON v.id = l.voucher_id " +
-            "WHERE v.status = 'posted' AND v.type NOT IN ('OPN', 'CLS') AND v.date >= $from AND v.date <= $to GROUP BY l.account_id",
-            r => (Id: r.GetInt64(0), Net: r.GetInt64(1)),
+            "SELECT substr(v.date, 1, 7), l.account_id, SUM(l.debit) - SUM(l.credit) FROM voucher_lines l JOIN vouchers v ON v.id = l.voucher_id " +
+            "WHERE v.status = 'posted' AND v.type NOT IN ('OPN', 'CLS') AND v.date >= $from AND v.date <= $to GROUP BY 1, l.account_id",
+            r => (Period: r.GetString(0), Id: r.GetInt64(1), Net: r.GetInt64(2)),
             null,
-            ("$from", DateInput.ToStorage(month)),
+            ("$from", DateInput.ToStorage(month.AddMonths(-5))),
             ("$to", DateInput.ToStorage(month.AddMonths(1).AddDays(-1))));
-        var natureOf = _accounts.ListAccounts().ToDictionary(a => a.Id, a => groups[a.GroupId].Nature);
-        long Sum(GroupNature nature) => totals.Where(t => natureOf[t.Id] == nature).Sum(t => t.Net);
+        var all = _accounts.ListAccounts().ToDictionary(a => a.Id);
+        GroupNature NatureOf(long accountId) => groups[all[accountId].GroupId].Nature;
+        long Sum(string period, GroupNature nature) => totals.Where(t => t.Period == period && NatureOf(t.Id) == nature).Sum(t => t.Net);
+        var history = periods.Select(p => new { Period = p, IncomePaise = -Sum(p, GroupNature.Income), ExpensePaise = Sum(p, GroupNature.Expense) }).ToList();
 
         var snapshot = new
         {
@@ -85,12 +88,11 @@ public sealed class PhoneSnapshot
                 BalancePaise = balances.TryGetValue(a.Id, out AccountBalance? b) ? b.Closing.Paise : 0,
                 Side = (b?.ClosingSide ?? Side.Dr).ToDb(),
             }),
-            Month = new
-            {
-                Period = today.ToString("yyyy-MM", CultureInfo.InvariantCulture),
-                IncomePaise = -Sum(GroupNature.Income),
-                ExpensePaise = Sum(GroupNature.Expense),
-            },
+            Month = history[^1],
+            History = history,
+            ExpenseByAccount = totals
+                .Where(t => t.Period.CompareTo(periods[^2]) >= 0 && t.Net != 0 && NatureOf(t.Id) == GroupNature.Expense)
+                .Select(t => new { t.Period, all[t.Id].Code, all[t.Id].Name, AmountPaise = t.Net }),
             Budgets = _budgets.Utilisation(fy, today.Month).Select(l => new
             {
                 Name = l.AccountId is long accountId ? _accounts.FindAccount(accountId)?.Name ?? l.Name : l.Name,

@@ -129,6 +129,13 @@ public class PhoneSyncTests
         JsonElement snapshot = JsonDocument.Parse(Call("GET", "/v1/snapshot", token).Body).RootElement;
         Assert.Equal("2026-27", snapshot.GetProperty("fy").GetString());
         Assert.Equal(45000, snapshot.GetProperty("month").GetProperty("expense_paise").GetInt64());
+        JsonElement history = snapshot.GetProperty("history");
+        Assert.Equal(6, history.GetArrayLength());
+        Assert.Equal("2026-06", history[0].GetProperty("period").GetString());
+        Assert.Equal(45000, history[5].GetProperty("expense_paise").GetInt64());
+        JsonElement spent = Assert.Single(snapshot.GetProperty("expense_by_account").EnumerateArray());
+        Assert.Equal("2026-11", spent.GetProperty("period").GetString());
+        Assert.Equal(45000, spent.GetProperty("amount_paise").GetInt64());
         JsonElement status = snapshot.GetProperty("inbox_status");
         Assert.Equal(v.Number, status[0].GetProperty("number").GetString());
         Assert.Equal("Entered twice", status[1].GetProperty("reason").GetString());

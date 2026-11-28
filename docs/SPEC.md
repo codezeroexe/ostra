@@ -190,6 +190,8 @@ Built fresh for each `GET /v1/snapshot`.
   "accounts": [ { "code": "5102", "name": "Groceries", "group": "Household", "nature": "Dr", "kind": "expense", "uses": 12 } ],
   "balances": [ { "code": "1001", "name": "Cash in hand", "balance_paise": 1234500, "side": "Dr" } ],
   "month": { "period": "2026-11", "income_paise": 8500000, "expense_paise": 3120000 },
+  "history": [ { "period": "2026-06", "income_paise": 8000000, "expense_paise": 5800000 } ],
+  "expense_by_account": [ { "period": "2026-11", "code": "5102", "name": "Groceries", "amount_paise": 1780000 } ],
   "budgets": [ { "name": "Groceries", "period": "month", "budget_paise": 1000000, "actual_paise": 920000, "state": "near" } ],
   "reminders": [ { "id": "EMI:3:2026-12-05", "kind": "EMI", "title": "Home loan", "due_date": "2026-12-05", "amount_paise": 2345600 } ],
   "inbox_status": [ { "uuid": "6f1c...", "status": "posted", "number": "PMT/2026-27/00042" } ]
@@ -198,6 +200,7 @@ Built fresh for each `GET /v1/snapshot`.
 
 - `accounts`: active only. `kind` is `cash`, `bank`, `income`, `expense`, `asset`, `liability` or `equity`. In the "Cash and bank" group, a name containing "cash" is `cash`, otherwise `bank`. `uses` counts posted voucher lines.
 - `balances`: cash and bank accounts only; unsigned, with `side`.
+- `history` is the last 6 months, oldest first; the last element equals `month`. `expense_by_account` covers the current and previous month, in any order. Same rules as `month`.
 - `month` totals may be negative. `budgets` are those covering today; `state` is `ok`, `near` or `over`.
 - `reminders`: everything due within 60 days, overdue included, unpaid only. `kind` is `Reminder`, `EMI`, `Payment`, `Receipt` or `Card`; `amount_paise` may be null. Loans and recurring items list only their next occurrence.
 - `inbox_status`: that device's entries; `status` is `pending`, `posted` (with `number`) or `rejected` (with `reason`).

@@ -26,7 +26,7 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 
 - [x] Restyle Starting balances, Close the year, Backup and restore and the New entry dialog to match the accepted screens: plain words, no Dr/Cr outside the full entry grid; light and dark screenshots to the owner (owner, 28 Nov; do after Excel import) (done, waiting for the owner to confirm the screenshots)
 
-- Pending (phone Insights screen, not final until the owner OKs its mock-up): snapshot may add `history[]` (6 months incl. current: `period, income_paise, expense_paise`) and `expense_by_account[]` (current and previous month: `period, code, name, amount_paise`). Same rules as `month`; leave closing vouchers out.
+- Snapshot carries `history[]` and `expense_by_account[]` for the phone Insights screen (mock-up approved by the owner).
 
 ## 3. App icon
 - [ ] Vector layers, PNGs, generator script, `ICON-COMPOSER.md`
@@ -45,4 +45,4 @@ Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It de
 - Universal build: `lipo` alone cannot merge .NET's per-processor libraries, so both builds sit in `Resources/` behind a `lipo`-merged launcher.
 - PIN lock is a screen lock, not encryption: anyone with `ostra.db` or a backup can open it with another SQLite tool. The PIN travels with backups, so restoring brings back that backup's PIN (or none). There is no reset for a forgotten PIN. No idle auto-lock and no attempt limit.
 - Audit trail: no user column (single user). Rows that recorded only the new values are compared with the previous row for the same item. Mark done and delete of a reminder record no field values. The detail panel is 340px (mock-up 380) so the list still fits at the smallest window.
-- Phone sync: two new NuGet/framework dependencies (QRCoder for the QR code, ASP.NET Core for the HTTPS server). The sync password is at least 6 characters. Opening Connect a phone makes a new code. The PIN lock does not stop receiving. `history[]` and `expense_by_account[]` are not in the snapshot yet. mDNS is a small built-in responder, so no extra package.
+- Phone sync: two new NuGet/framework dependencies (QRCoder for the QR code, ASP.NET Core for the HTTPS server). The sync password is at least 6 characters. Opening Connect a phone makes a new code. The PIN lock does not stop receiving. mDNS is a small built-in responder, so no extra package.
