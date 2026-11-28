@@ -32,6 +32,23 @@ public class ReportsViewModelTests
     }
 
     [Fact]
+    public void Trial_balance_can_include_the_closing_entries()
+    {
+        using Books books = Helpers.NewBooks(new DateTime(2027, 4, 2));
+        books.Fund();
+        books.PostPayment("5102", 450);
+        books.YearEnd.Close(new FiscalYear(2026));
+        var vm = new ReportsViewModel(books, _ => { });
+        vm.Refresh();
+        vm.LastYearCommand.Execute(null);
+        Assert.True(vm.ShowsClosingToggle);
+        string Rows() => string.Join("|", vm.Document!.Rows.Select(r => string.Join(",", r.Cells.Select(c => c.Text))));
+        string without = Rows();
+        vm.ShowClosing = true;
+        Assert.NotEqual(without, Rows());
+    }
+
+    [Fact]
     public void Bad_dates_clear_the_report_with_a_message()
     {
         using Books books = Helpers.NewBooks();

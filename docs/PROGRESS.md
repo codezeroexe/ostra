@@ -10,7 +10,7 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 - Plan approved; .NET 10 SDK installed in `~/.dotnet` (set `DOTNET_ROOT` and `PATH`). PR 5 had 2 failing backup tests on a Mac, fixed.
 
 ## 1. Gaps
-- [ ] Trial balance "Show closing entries" toggle; export and open every report
+- [x] Trial balance "Show closing entries" toggle; all five reports exported to PDF and Excel and checked
 - [ ] Edit credit-card statements
 - [ ] Reminders open a voucher draft
 - [ ] Undo a paid loan instalment from the screen

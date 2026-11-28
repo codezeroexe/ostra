@@ -31,6 +31,7 @@
             <Button Content="Last year" Command="{Binding LastYearCommand}" />
           </StackPanel>
         </StackPanel>
+        <ToggleSwitch IsVisible="{Binding ShowsClosingToggle}" IsChecked="{Binding ShowClosing}" VerticalAlignment="Bottom" OnContent="Show closing entries" OffContent="Show closing entries" AutomationProperties.Name="Show closing entries" />
         <StackPanel Spacing="4" IsVisible="{Binding ShowsAccount}">
           <TextBlock Classes="fieldlabel" Text="Account" />
           <c:AccountPicker ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" Width="240" AutomationProperties.Name="Account" />
