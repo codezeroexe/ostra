@@ -26,9 +26,14 @@
 
     <!-- Status line: the current page's last result or error (§6.3). -->
     <Border DockPanel.Dock="Bottom" Background="{DynamicResource VaSidebar}" Padding="16,5">
-      <TextBlock Text="{Binding SelectedPage.Status}"
-                 Classes.error="{Binding SelectedPage.StatusIsError}"
-                 TextWrapping="Wrap" FontSize="12" />
+      <!-- Errors carry a text cue as well as colour (WCAG 1.4.1). -->
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="Error:" FontSize="12" FontWeight="Medium" Classes="error"
+                   IsVisible="{Binding SelectedPage.StatusIsError}" />
+        <TextBlock Text="{Binding SelectedPage.Status}"
+                   Classes.error="{Binding SelectedPage.StatusIsError}"
+                   TextWrapping="Wrap" FontSize="12" />
+      </StackPanel>
     </Border>
 
     <!-- Sidebar -->
