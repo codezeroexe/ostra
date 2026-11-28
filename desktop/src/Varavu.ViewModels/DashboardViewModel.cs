@@ -124,7 +124,7 @@ public sealed partial class DashboardViewModel : PageViewModel
             Money cashTotal = cash.Aggregate(Money.Zero, (sum, b) => sum + b.Net);
             Kpis = new[]
             {
-                new Kpi("Cash and bank", cashTotal.ToDisplayString(), $"{cash.Count} account(s), closing", cashTotal.IsNegative),
+                new Kpi("Cash and bank", cashTotal.ToDisplayString(), $"{cash.Count} {(cash.Count == 1 ? "account" : "accounts")}, closing", cashTotal.IsNegative),
                 new Kpi("Income", income.ToDisplayString(), "Total received", false, IsPositive: true),
                 new Kpi("Expenses", expense.ToDisplayString(), "Total spent", false, IsOutflow: true),
                 new Kpi(surplus.IsNegative ? "Deficit" : "Surplus", surplus.Abs().ToDisplayString(), "Income less expenses", surplus.IsNegative, IsPositive: !surplus.IsNegative),

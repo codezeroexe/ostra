@@ -6,7 +6,10 @@ using Varavu.Core.Domain;
 
 namespace Varavu.ViewModels;
 
-public sealed record GroupRow(long Id, string Name, string Display, string Nature, int Accounts);
+public sealed record GroupRow(long Id, string Name, string Display, string Nature, int Accounts)
+{
+    public string AccountsText => Accounts switch { 0 => "No accounts", 1 => "1 account", _ => $"{Accounts} accounts" };
+}
 
 /// <summary>One bar of the grouped list: a nature (Assets, Liabilities...) and the groups under it.</summary>
 public sealed record GroupSection(string Title, string Nature, IReadOnlyList<GroupRow> Rows);
@@ -41,7 +44,12 @@ public sealed partial class GroupsViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RenameCommand))]
+    [NotifyPropertyChangedFor(nameof(IsEditing), nameof(IsNewCategory))]
     private GroupRow? _selected;
+
+    public bool IsEditing => Selected is not null;
+
+    public bool IsNewCategory => Selected is null;
 
     [ObservableProperty]
     private string _name = string.Empty;
