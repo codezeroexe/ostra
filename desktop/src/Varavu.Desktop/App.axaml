@@ -79,6 +79,8 @@
     <Style Selector="DataGridColumnHeader /template/ Rectangle#VerticalSeparator">
       <Setter Property="IsVisible" Value="False" />
     </Style>
+    <!-- No keyboard-focus box on the first cell of read-only tables. -->
+    <Style Selector="DataGridCell /template/ Rectangle#FocusVisual"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="DataGridRow">
       <Setter Property="Margin" Value="0,0,0,0" />
     </Style>

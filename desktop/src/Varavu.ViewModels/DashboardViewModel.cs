@@ -29,10 +29,16 @@ public sealed partial class DashboardViewModel : PageViewModel
     /// <summary>False until something is posted; the page then shows an empty state instead of charts.</summary>
     public bool HasData { get; private set; }
 
+    /// <summary>The latest vouchers of the year shown (newest first, at most six), in the same form as the voucher list.</summary>
+    public IReadOnlyList<VoucherRow> Recent { get; private set; } = Array.Empty<VoucherRow>();
+
     public bool IsEmpty => !HasData;
 
     /// <summary>Which year the figures belong to, for example "FY 2026-27".</summary>
     public string ShownYear { get; private set; } = string.Empty;
+
+    /// <summary>The year is already in the sidebar; it is repeated on the page only when the page shows a different year.</summary>
+    public bool ShowsOtherYear { get; private set; }
 
     public string Summary { get; private set; } = string.Empty;
 
@@ -56,11 +62,13 @@ public sealed partial class DashboardViewModel : PageViewModel
         if (shown is null)
         {
             CashAndBank = Array.Empty<BalanceRow>();
+            Recent = Array.Empty<VoucherRow>();
             Kpis = Array.Empty<Kpi>();
             Months = Array.Empty<MonthPoint>();
             TopExpenses = Array.Empty<CategoryPoint>();
             HasData = false;
             ShownYear = $"FY {current.Label}";
+            ShowsOtherYear = false;
             Summary = $"Nothing posted in {current.Label} yet.";
         }
         else
@@ -79,10 +87,18 @@ public sealed partial class DashboardViewModel : PageViewModel
             Kpis = new[]
             {
                 new Kpi("Cash and bank", cashTotal.ToDisplayString(), $"{cash.Count} account(s), closing", cashTotal.IsNegative),
-                new Kpi("Income", income.ToDisplayString(), $"FY {shown.Label}", false),
-                new Kpi("Expenses", expense.ToDisplayString(), $"FY {shown.Label}", false),
-                new Kpi(surplus.IsNegative ? "Deficit" : "Surplus", surplus.Abs().ToDisplayString(), "Income less expenses", surplus.IsNegative),
+                new Kpi("Income", income.ToDisplayString(), "Total received", false, IsPositive: true),
+                new Kpi("Expenses", expense.ToDisplayString(), "Total spent", false, IsOutflow: true),
+                new Kpi(surplus.IsNegative ? "Deficit" : "Surplus", surplus.Abs().ToDisplayString(), "Income less expenses", surplus.IsNegative, IsPositive: !surplus.IsNegative),
             };
+            var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => a.Name);
+            var closedYears = _books.Years.List().Where(y => y.IsClosed).Select(y => y.Id).ToHashSet();
+            Recent = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id))
+                .Where(v => v.Type is not (VoucherType.OPN or VoucherType.CLS))
+                .Reverse()
+                .Take(6)
+                .Select(v => VoucherListViewModel.ToRow(v, names, closedYears))
+                .ToList();
             Months = monthly
                 .Select(m => new MonthPoint(m.Month.ToString("MMM", System.Globalization.CultureInfo.InvariantCulture), m.Income.Rupees, m.Expense.Rupees))
                 .ToList();
@@ -98,9 +114,10 @@ public sealed partial class DashboardViewModel : PageViewModel
             TopExpenses = top;
             HasData = true;
             ShownYear = $"FY {shown.Label}";
+            ShowsOtherYear = shown.Year != current;
             int count = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id)).Count;
             Summary = shown.Year == current
-                ? $"{count} voucher(s) posted in {current.Label}."
+                ? $"{count} voucher(s) posted."
                 : $"Nothing posted in {current.Label} yet. Showing the closing position of {shown.Label} ({count} voucher(s)); close {shown.Label} on the Year-end close page to carry its balances into {current.Label}.";
         }
 
@@ -111,17 +128,23 @@ public sealed partial class DashboardViewModel : PageViewModel
         OnPropertyChanged(nameof(Notice));
         OnPropertyChanged(nameof(HasNotice));
         OnPropertyChanged(nameof(CashAndBank));
+        OnPropertyChanged(nameof(Recent));
         OnPropertyChanged(nameof(Kpis));
         OnPropertyChanged(nameof(Months));
         OnPropertyChanged(nameof(TopExpenses));
         OnPropertyChanged(nameof(HasData));
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(ShownYear));
+        OnPropertyChanged(nameof(ShowsOtherYear));
         OnPropertyChanged(nameof(Summary));
     }
 }
 
-public sealed record Kpi(string Label, string Value, string Note, bool IsNegative);
+public sealed record Kpi(string Label, string Value, string Note, bool IsNegative, bool IsPositive = false, bool IsOutflow = false)
+{
+    /// <summary>Money out and deficits show red.</summary>
+    public bool IsRed => IsNegative || IsOutflow;
+}
 
 public sealed record MonthPoint(string Label, decimal Income, decimal Expense);
 

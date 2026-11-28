@@ -19,6 +19,10 @@
   <SolidColorBrush x:Key="VaPositive" Color="#00703F" />
   <SolidColorBrush x:Key="VaPositiveSoft" Color="#CDF0DD" />
   <SolidColorBrush x:Key="VaNegativeSoft" Color="#FFD9D4" />
+  <SolidColorBrush x:Key="DataGridCellFocusVisualPrimaryBrush" Color="Transparent" />
+  <SolidColorBrush x:Key="DataGridCellFocusVisualSecondaryBrush" Color="Transparent" />
+  <SolidColorBrush x:Key="DataGridCellCurrentBorderBrush" Color="Transparent" />
+  <SolidColorBrush x:Key="DataGridCellFocusBorderBrush" Color="Transparent" />
   <SolidColorBrush x:Key="VaPositiveFill" Color="#0B9B5A" />
   <SolidColorBrush x:Key="VaNegative" Color="#B8140A" />
   <SolidColorBrush x:Key="VaTile" Color="#F1F1F3" />

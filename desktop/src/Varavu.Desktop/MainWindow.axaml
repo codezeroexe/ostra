@@ -72,7 +72,6 @@
                    FontSize="12" TextTrimming="CharacterEllipsis" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
-        <TextBlock Classes="muted" FontSize="12" Text="{Binding FiscalYearLabel}" />
         <TextBlock Classes="muted" FontSize="12" Text="{Binding Clock}" />
       </StackPanel>
     </Grid>

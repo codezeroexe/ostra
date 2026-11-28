@@ -6,10 +6,10 @@
              x:Class="Varavu.Desktop.Views.DashboardView"
              x:DataType="vm:DashboardViewModel">
   <ScrollViewer>
-    <StackPanel Spacing="12">
+    <StackPanel Spacing="12" Margin="0,0,14,0">
       <Grid ColumnDefinitions="*,Auto">
         <TextBlock Classes="h1" Text="Dashboard" Margin="0" />
-        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding ShownYear}" VerticalAlignment="Bottom" />
+        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding ShownYear}" VerticalAlignment="Bottom" IsVisible="{Binding ShowsOtherYear}" />
       </Grid>
 
       <Border Classes="confirm" IsVisible="{Binding HasNotice}">
@@ -42,8 +42,11 @@
             <Border Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
                     CornerRadius="10" Padding="14,10" Margin="0,0,10,0">
               <StackPanel Spacing="2">
-                <TextBlock Classes="section" Margin="0" Text="{Binding Label}" />
-                <TextBlock Classes="amount kpi" HorizontalAlignment="Left" Text="{Binding Value}" Classes.negative="{Binding IsNegative}" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Viewbox Width="14" Height="14"><Path Data="{Binding Label, Converter={x:Static local:NavIcons.ForKpi}}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                  <TextBlock Classes="section" Margin="0" Text="{Binding Label}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Classes="amount kpi" HorizontalAlignment="Left" Text="{Binding Value}" Classes.negative="{Binding IsRed}" Classes.positive="{Binding IsPositive}" />
                 <TextBlock Classes="muted" FontSize="12" Text="{Binding Note}" />
               </StackPanel>
             </Border>
@@ -56,7 +59,10 @@
         <Border Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
                 CornerRadius="10" Padding="14,10" Margin="0,0,10,0">
           <StackPanel Spacing="6">
-            <TextBlock Classes="section" Margin="0" Text="INCOME AND EXPENSES BY MONTH" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Viewbox Width="14" Height="14"><Path Data="{x:Static local:NavIcons.SectionBars}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Classes="section" Margin="0" Text="INCOME AND EXPENSES BY MONTH" VerticalAlignment="Center" />
+            </StackPanel>
             <lvc:CartesianChart x:Name="MonthlyChart" Height="240" LegendPosition="Bottom"
                                 AutomationProperties.Name="Income and expenses by month" />
           </StackPanel>
@@ -64,7 +70,10 @@
         <Border Grid.Column="1" Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
                 CornerRadius="10" Padding="14,10">
           <StackPanel Spacing="6">
-            <TextBlock Classes="section" Margin="0" Text="WHERE THE MONEY WENT" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Viewbox Width="14" Height="14"><Path Data="{x:Static local:NavIcons.SectionHBars}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Classes="section" Margin="0" Text="WHERE THE MONEY WENT" VerticalAlignment="Center" />
+            </StackPanel>
             <lvc:CartesianChart x:Name="ExpenseChart" Height="240"
                                 AutomationProperties.Name="Largest expenses of the year" />
           </StackPanel>
@@ -73,14 +82,121 @@
 
       <!-- Cash and bank -->
       <StackPanel Spacing="4" IsVisible="{Binding HasData}">
-        <TextBlock Classes="section" Margin="0" Text="CASH AND BANK" />
-        <DataGrid ItemsSource="{Binding CashAndBank}" IsReadOnly="True" CanUserSortColumns="False" MaxHeight="200">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+              <Viewbox Width="14" Height="14"><Path Data="{x:Static local:NavIcons.HeaderMethod}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Classes="section" Margin="0" Text="CASH AND BANK" VerticalAlignment="Center" />
+            </StackPanel>
+        <DataGrid ItemsSource="{Binding CashAndBank}" IsReadOnly="True" CanUserSortColumns="False" MaxHeight="220" Focusable="False">
           <DataGrid.Columns>
-            <DataGridTextColumn x:DataType="vm:BalanceRow" FontFamily="{DynamicResource MonoFont}" Header="Code" Binding="{Binding Code}" Width="80" />
-            <DataGridTextColumn x:DataType="vm:BalanceRow" Header="Account" Binding="{Binding Name}" Width="*" />
-            <DataGridTemplateColumn x:DataType="vm:BalanceRow" Header="Balance" Width="180">
+            <DataGridTemplateColumn x:DataType="vm:BalanceRow" Width="100">
+              <DataGridTemplateColumn.Header>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderVoucher}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                <TextBlock Text="Code" />
+              </StackPanel>
+              </DataGridTemplateColumn.Header>
               <DataTemplate x:DataType="vm:BalanceRow">
-                <TextBlock Classes="amount" Text="{Binding Balance}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                <TextBlock Classes="mono" Text="{Binding Code}" VerticalAlignment="Center" Margin="12,0" />
+              </DataTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:BalanceRow" Width="*">
+              <DataGridTemplateColumn.Header>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                <TextBlock Text="Account" />
+              </StackPanel>
+              </DataGridTemplateColumn.Header>
+              <DataTemplate x:DataType="vm:BalanceRow">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="12,0" />
+              </DataTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:BalanceRow" Width="200">
+              <DataGridTemplateColumn.Header>
+                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderAmount}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                <TextBlock Text="Balance" />
+              </StackPanel>
+              </DataGridTemplateColumn.Header>
+              <DataTemplate x:DataType="vm:BalanceRow">
+                <TextBlock Classes="amount" Text="{Binding Balance}" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="12,0" />
+              </DataTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </StackPanel>
+
+      <!-- Recent vouchers: same row design as the voucher list. -->
+      <StackPanel Spacing="4" IsVisible="{Binding HasData}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+              <Viewbox Width="14" Height="14"><Path Data="{x:Static local:NavIcons.SectionRecent}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Classes="section" Margin="0" Text="RECENT VOUCHERS" VerticalAlignment="Center" />
+            </StackPanel>
+        <DataGrid ItemsSource="{Binding Recent}" IsReadOnly="True" CanUserSortColumns="False" RowHeight="54" Focusable="False">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="112">
+              <DataGridTemplateColumn.Header>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDate}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                <TextBlock Text="Date" />
+              </StackPanel>
+              </DataGridTemplateColumn.Header>
+              <DataTemplate x:DataType="vm:VoucherRow">
+                <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
+                  <TextBlock Classes="mono" Text="{Binding Date}" />
+                  <TextBlock Classes="caption mono" Text="{Binding Time}" />
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="190">
+              <DataGridTemplateColumn.Header>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderVoucher}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                <TextBlock Text="Voucher" />
+              </StackPanel>
+              </DataGridTemplateColumn.Header>
+              <DataTemplate x:DataType="vm:VoucherRow">
+                <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
+                  <TextBlock Text="{Binding Type}" />
+                  <TextBlock Classes="caption mono" Text="{Binding Number}" />
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="*" MinWidth="260">
+              <DataGridTemplateColumn.Header>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                <TextBlock Text="Details" />
+              </StackPanel>
+              </DataGridTemplateColumn.Header>
+              <DataTemplate x:DataType="vm:VoucherRow">
+                <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
+                  <TextBlock Text="{Binding Narration}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="caption" Text="{Binding Particulars}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="156">
+              <DataGridTemplateColumn.Header>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderMethod}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                <TextBlock Text="Method" />
+              </StackPanel>
+              </DataGridTemplateColumn.Header>
+              <DataTemplate x:DataType="vm:VoucherRow">
+                <TextBlock Margin="12,0" VerticalAlignment="Center" Text="{Binding Method}" TextTrimming="CharacterEllipsis" Classes="muted" />
+              </DataTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="140">
+              <DataGridTemplateColumn.Header>
+                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderAmount}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                <TextBlock Text="Amount" />
+              </StackPanel>
+              </DataGridTemplateColumn.Header>
+              <DataTemplate x:DataType="vm:VoucherRow">
+                <Border Classes="amountchip" Margin="12,0" VerticalAlignment="Center" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}">
+                  <TextBlock Classes="amount" Text="{Binding Signed}" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}" />
+                </Border>
               </DataTemplate>
             </DataGridTemplateColumn>
           </DataGrid.Columns>

@@ -29,6 +29,22 @@ public static class NavIcons
     public static readonly Geometry HeaderMethod = Geometry.Parse("M6,5.5 H18 A2,2 0 0 1 20,7.5 V16.5 A2,2 0 0 1 18,18.5 H6 A2,2 0 0 1 4,16.5 V7.5 A2,2 0 0 1 6,5.5 Z M4,10 H20 M7.5,14.5 H10.5");
     public static readonly Geometry HeaderAmount = Geometry.Parse("M7,5.5 H17 M7,10 H17 M7,5.5 H10.5 A4,4 0 0 1 10.5,13.5 H7 L16,19.5");
 
+    public static readonly Geometry SectionBars = Geometry.Parse("M6,19.5 V12 M12,19.5 V5 M18,19.5 V9.5");
+    public static readonly Geometry SectionHBars = Geometry.Parse("M4.5,6.5 H17 M4.5,12 H12.5 M4.5,17.5 H15");
+    public static readonly Geometry SectionRecent = Geometry.Parse("M12,6.5 V12 L15.5,14 M12,20.5 A8.5,8.5 0 1 0 12,3.5 A8.5,8.5 0 0 0 12,20.5 Z");
+
+    private static readonly Dictionary<string, Geometry> KpiIcons = new()
+    {
+        ["Cash and bank"] = HeaderMethod,
+        ["Income"] = Geometry.Parse("M17,7 L7,17 M7,8.5 V17 H15.5"),
+        ["Expenses"] = Geometry.Parse("M7,17 L17,7 M8.5,7 H17 V15.5"),
+        ["Surplus"] = Geometry.Parse("M12,4.5 V19.5 M5,8 H19 M5,8 L3,13 A3,2 0 0 0 7,13 Z M19,8 L17,13 A3,2 0 0 0 21,13 Z"),
+        ["Deficit"] = Geometry.Parse("M12,4.5 V19.5 M5,8 H19 M5,8 L3,13 A3,2 0 0 0 7,13 Z M19,8 L17,13 A3,2 0 0 0 21,13 Z"),
+    };
+
+    public static readonly FuncValueConverter<string?, Geometry?> ForKpi =
+        new(label => label is not null && KpiIcons.TryGetValue(label, out Geometry? g) ? g : null);
+
     public static readonly FuncValueConverter<string?, Geometry?> ForTitle =
         new(title => title is not null && Icons.TryGetValue(title, out Geometry? g) ? g : null);
 }

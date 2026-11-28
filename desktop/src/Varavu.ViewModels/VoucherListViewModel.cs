@@ -217,7 +217,15 @@ public sealed partial class VoucherListViewModel : PageViewModel
         var closedYears = _books.Years.List().Where(y => y.IsClosed).Select(y => y.Id).ToHashSet();
         foreach (Voucher v in found.Where(v => TypeFilter.Value is null || v.Type == TypeFilter.Value).Reverse())
         {
-            Rows.Add(new VoucherRow(
+            Rows.Add(ToRow(v, names, closedYears));
+        }
+
+        Selected = Rows.FirstOrDefault(r => r.Id == keep);
+    }
+
+    internal static VoucherRow ToRow(Voucher v, IReadOnlyDictionary<long, string> names, ISet<long> closedYears)
+    {
+        return new VoucherRow(
                 v.Id,
                 v.Number,
                 DateInput.ToDisplay(v.Date),
@@ -231,10 +239,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
                 closedYears.Contains(v.FiscalYearId),
                 v.Type,
                 v.CreatedUtc == default ? string.Empty : v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture),
-                Methods(v)));
-        }
-
-        Selected = Rows.FirstOrDefault(r => r.Id == keep);
+                Methods(v));
     }
 
     /// <summary>The payment modes used on the voucher's lines ("Cash", "UPI, Cheque"); empty when none is recorded.</summary>
