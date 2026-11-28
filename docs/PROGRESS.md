@@ -29,9 +29,7 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 - [ ] `build-mac.sh`: `.icon` via `actool`, else `.icns`
 
 ## 4. Phone apps
-- [ ] iOS: quick add and offline outbox
-- [ ] iOS: dashboard from `snapshot.json`
-- [ ] iOS: notifications and background refresh, with tests
-- [ ] Android port
+
+Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It depends on the snapshot, outbox and Inbox work in section 2.
 
 ## Decisions made along the way
