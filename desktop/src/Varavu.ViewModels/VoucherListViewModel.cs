@@ -130,9 +130,47 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
     partial void OnTypeFilterChanged(Option<VoucherType?> value) => Refresh();
 
-    partial void OnFromTextChanged(string value) => Refresh();
+    partial void OnFromTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(FromDate));
+        OnPropertyChanged(nameof(HasDateFilter));
+        Refresh();
+    }
 
-    partial void OnToTextChanged(string value) => Refresh();
+    partial void OnToTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(ToDate));
+        OnPropertyChanged(nameof(HasDateFilter));
+        Refresh();
+    }
+
+    /// <summary>The From date for the calendar picker; null when empty or not a date. Setting it fills the text box form.</summary>
+    public DateTime? FromDate
+    {
+        get => AsDate(FromText);
+        set => FromText = FromDateTime(value);
+    }
+
+    public DateTime? ToDate
+    {
+        get => AsDate(ToText);
+        set => ToText = FromDateTime(value);
+    }
+
+    public bool HasDateFilter => FromText.Length > 0 || ToText.Length > 0;
+
+    private DateTime? AsDate(string text) =>
+        DateInput.TryParse(text, _books.Clock.Today, out DateOnly d) ? d.ToDateTime(TimeOnly.MinValue) : null;
+
+    private static string FromDateTime(DateTime? value) =>
+        value is null ? string.Empty : DateInput.ToDisplay(DateOnly.FromDateTime(value.Value));
+
+    [RelayCommand]
+    private void ClearDates()
+    {
+        FromText = string.Empty;
+        ToText = string.Empty;
+    }
 
     public override void Refresh()
     {

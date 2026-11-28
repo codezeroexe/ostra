@@ -165,6 +165,14 @@
       <Setter Property="Background" Value="{DynamicResource VaHover}" />
     </Style>
 
+    <Style Selector="CalendarDatePicker.date">
+      <Setter Property="Height" Value="28" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <!-- Segmented tabs: a grey track, the selected segment is a raised white capsule. -->
     <Style Selector="ListBox.seg">
       <Setter Property="Background" Value="{DynamicResource VaWindow}" />

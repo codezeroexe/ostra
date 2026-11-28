@@ -73,6 +73,12 @@
   <SolidColorBrush x:Key="ButtonSolidForeground" Color="#FFFFFF" />
   <SolidColorBrush x:Key="ButtonDefaultPrimaryForeground" Color="#3B4D7A" />
   <SolidColorBrush x:Key="TextBoxDefaultBackground" Color="#1B1B1D" />
+  <SolidColorBrush x:Key="CalendarDatePickerBorderedDefaultBackground" Color="#1B1B1D" />
+  <SolidColorBrush x:Key="CalendarDatePickerBorderedDefaultBorderBrush" Color="#2A2A2D" />
+  <SolidColorBrush x:Key="CalendarDatePickerBorderedPointeroverBackground" Color="#1B1B1D" />
+  <SolidColorBrush x:Key="CalendarDatePickerBorderedPointeroverBorderBrush" Color="#2A2A2D" />
+  <SolidColorBrush x:Key="CalendarDatePickerBackground" Color="#1B1B1D" />
+  <SolidColorBrush x:Key="CalendarDatePickerBorderBrush" Color="#2A2A2D" />
   <SolidColorBrush x:Key="TextBoxDefaultBorderBrush" Color="#2A2A2D" />
   <SolidColorBrush x:Key="TextBoxPointeroverBackground" Color="#1B1B1D" />
   <SolidColorBrush x:Key="TextBoxPointeroverBorderBrush" Color="#2A2A2D" />
