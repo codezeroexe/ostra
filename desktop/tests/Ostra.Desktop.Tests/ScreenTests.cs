@@ -222,6 +222,7 @@ public class ScreenTests
         vm.UsePhoneServer(new StandInServer());
         SavePhone("-off");
         books.Phones.SetPassword("family-wifi");
+        vm.UsePhoneServer(new StandInServer());
         books.Phones.Pair(books.Phones.NewCode().Code, "family-wifi", "pixel", "Android phone");
         int sent = 0;
         void Send(string date, long paise, string account, string narration) => books.Inbox.Receive("pixel",
