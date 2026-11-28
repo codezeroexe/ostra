@@ -652,6 +652,32 @@ public class DashboardFiguresTests
     }
 }
 
+public class VoucherSignTests
+{
+    [Fact]
+    public void Receipts_show_plus_payments_show_minus_and_others_no_sign()
+    {
+        using Books books = Helpers.NewBooks();
+        books.Fund();
+        long Id(string code) => books.Accounts.FindAccountByCode(code)!.Id;
+        books.Vouchers.Post(VoucherDraft.New(VoucherType.RCT, new DateOnly(2026, 11, 1), "Pension",
+            DraftLine.Dr(Id("1001"), Money.FromRupees(500), PaymentMode.Cash), DraftLine.Cr(Id("4002"), Money.FromRupees(500))));
+        books.Vouchers.Post(VoucherDraft.New(VoucherType.PMT, new DateOnly(2026, 11, 2), "Groceries",
+            DraftLine.Dr(Id("5102"), Money.FromRupees(450)), DraftLine.Cr(Id("1001"), Money.FromRupees(450), PaymentMode.Cash)));
+
+        var vm = new VoucherListViewModel(books, (_, _) => { });
+        vm.Refresh();
+        VoucherRow receipt = vm.Rows.Single(r => r.Narration == "Pension");
+        VoucherRow payment = vm.Rows.Single(r => r.Narration == "Groceries");
+        VoucherRow opening = vm.Rows.First(r => r.IsSystem);
+        Assert.Equal("+₹500.00", receipt.Signed);
+        Assert.True(receipt.IsIn);
+        Assert.Equal("\u2212₹450.00", payment.Signed);
+        Assert.True(payment.IsOut);
+        Assert.Equal(opening.Amount, opening.Signed);
+    }
+}
+
 public class ShellTests
 {
     [Fact]

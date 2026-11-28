@@ -18,7 +18,16 @@ public sealed record VoucherRow(
     string Status,
     bool IsVoid,
     bool IsSystem,
-    bool InClosedYear = false);
+    bool InClosedYear = false,
+    VoucherType Kind = VoucherType.JNL)
+{
+    /// <summary>A receipt is money in (+, green) and a payment is money out (−, red). Journals, contras and openings carry no sign.</summary>
+    public bool IsIn => Kind == VoucherType.RCT && !IsVoid;
+
+    public bool IsOut => Kind == VoucherType.PMT && !IsVoid;
+
+    public string Signed => IsIn ? "+" + Amount : IsOut ? "\u2212" + Amount : Amount;
+}
 
 /// <summary>
 /// Voucher register / Day Book (§6, §8.3): search by narration, number, account name or amount,
@@ -178,7 +187,8 @@ public sealed partial class VoucherListViewModel : PageViewModel
                 v.Status == VoucherStatus.Void ? "Void" : "Posted",
                 v.Status == VoucherStatus.Void,
                 v.Type is VoucherType.OPN or VoucherType.CLS,
-                closedYears.Contains(v.FiscalYearId)));
+                closedYears.Contains(v.FiscalYearId),
+                v.Type));
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
