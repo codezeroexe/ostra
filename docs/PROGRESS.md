@@ -22,7 +22,7 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 - [x] Excel import (template, preview, one-transaction post, re-import skips rows; drag and drop and the file pickers are untested by hand)
 - [x] PIN lock: one user, optional PIN, no roles (owner, 28 Nov: single-user app; replaces "Login and roles") (screenshots sent, waiting for the owner)
 - [x] Audit trail screen (filters, before and after, Excel and PDF export; screenshots sent, waiting for the owner)
-- [ ] Home Wi-Fi phone sync (docs/SPEC.md §4 to §6): server, pairing, Inbox page, snapshot. Replaces Google Drive (owner, 28 Nov); backups stay local
+- [x] Home Wi-Fi phone sync (docs/SPEC.md §4 to §6): server, pairing, mDNS, Inbox page, snapshot. Replaces Google Drive (owner, 28 Nov); backups stay local (screens waiting for the owner; untested: Windows, a real phone, the QR scan, mDNS on a real network)
 
 - [x] Restyle Starting balances, Close the year, Backup and restore and the New entry dialog to match the accepted screens: plain words, no Dr/Cr outside the full entry grid; light and dark screenshots to the owner (owner, 28 Nov; do after Excel import) (done, waiting for the owner to confirm the screenshots)
 
@@ -45,3 +45,4 @@ Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It de
 - Universal build: `lipo` alone cannot merge .NET's per-processor libraries, so both builds sit in `Resources/` behind a `lipo`-merged launcher.
 - PIN lock is a screen lock, not encryption: anyone with `ostra.db` or a backup can open it with another SQLite tool. The PIN travels with backups, so restoring brings back that backup's PIN (or none). There is no reset for a forgotten PIN. No idle auto-lock and no attempt limit.
 - Audit trail: no user column (single user). Rows that recorded only the new values are compared with the previous row for the same item. Mark done and delete of a reminder record no field values. The detail panel is 340px (mock-up 380) so the list still fits at the smallest window.
+- Phone sync: two new NuGet/framework dependencies (QRCoder for the QR code, ASP.NET Core for the HTTPS server). The sync password is at least 6 characters. Opening Connect a phone makes a new code. The PIN lock does not stop receiving. `history[]` and `expense_by_account[]` are not in the snapshot yet. mDNS is a small built-in responder, so no extra package.

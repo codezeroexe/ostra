@@ -56,6 +56,8 @@ Phase 1 (accounting foundation): chart of accounts, opening balances, voucher en
 
 Phase 2: reports (trial balance, ledger extract, ledger enquiry across accounts and years, income and expenditure with last year's figures, assets and liabilities), each exportable to PDF and Excel; bills and reminders (reminders, loan EMIs, recurring payments and receipts, credit-card statements), each of which can be marked paid or turned into a voucher; monthly and yearly budgets with over and near-limit warnings; a Needs attention panel on the dashboard.
 
-Not built yet: Wi-Fi phone sync, and the phone apps (see spec).
+Phone sync: set a sync password under Phone inbox, Connect a phone, then scan the QR code with the phone app while both are on the same home Wi-Fi. Entries wait in the Phone inbox until you post or reject them. The computer receives only while Ostra is open, also when the PIN lock is on. The first time, Windows asks whether to let Ostra through the firewall: allow it on private networks. Restoring an older backup can drop phones paired since then, so pair them again.
+
+Not built yet: the phone apps (see spec).
 
 The PIN lock is optional. It locks the screen only: the books file and its backups are not encrypted, a restore brings back that backup's PIN, and a forgotten PIN cannot be reset in the app.

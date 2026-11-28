@@ -124,6 +124,8 @@ Money columns are INTEGER paise. `created_at` / `updated_at` exist on every tabl
 - `account_code` values come from the snapshot's account list, so the phone shows real accounts in its pickers. If the phone is offline and has no snapshot yet, it may leave codes empty and the PC fills them in at review.
 - The phone keeps its own copy in Room with a `uploaded` flag, and retries until the PC confirms.
 - `schema_version` lets the PC read old files after the format changes.
+- `account_code` is the category for an expense or income, and the account the money moved to for a transfer. `paid_from_code` is the cash or bank account paid from (expense), received into (income) or moved from (transfer).
+- A `note` needs only a date and narration. Every other kind needs a valid `date` and a positive `amount_paise`.
 
 ---
 
@@ -151,7 +153,7 @@ Entries are saved on the phone first, so nothing needs the PC to be on. When the
 | Call | Auth | Body | Answer |
 |---|---|---|---|
 | `POST /v1/pair` | none | `{pair_code, password, device_id, device_name}` | 200 `{token, server_id, name}`. 403 wrong password; the 5th wrong try cancels the code and answers 410. 410 code used, cancelled or expired (show a new QR) |
-| `POST /v1/entries` | `Authorization: Bearer <token>` | one entry (§3) | 200 `{uuid, status: "received" or "duplicate"}`; 422 `{uuid, status: "rejected", reason}`; 400 not JSON; 413 over 64 KB |
+| `POST /v1/entries` | `Authorization: Bearer <token>` | one entry (§3) | 200 `{uuid, status: "received" or "duplicate"}`; 422 `{uuid, status: "rejected", reason}` (unreadable: wrong `schema_version`, unknown kind, bad date or amount; unknown or empty account codes are accepted and fixed at review. A bad `uuid` is refused and not stored); 400 not JSON; 413 over 64 KB |
 | `GET /v1/snapshot` | bearer | none | 200 the snapshot (§6) |
 
 A missing, unknown or revoked token gets 401: the phone must pair again.
