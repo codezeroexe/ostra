@@ -32,6 +32,7 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 ## 3. App icon
 - [x] Vector layers, PNGs, generator script, `ICON-COMPOSER.md`
 - [x] `build-mac.sh`: `.icon` via `actool`, else `.icns` (Xcode 27.2 `actool` accepts `.icon`; tested with a throwaway one, `Ostra.icon` itself is still to be made by hand)
+- [x] Windows icon (`Assets/ostra.ico`, window and .exe); Windows is the real target. Not yet seen on a Windows PC
 
 ## 4. Phone apps
 

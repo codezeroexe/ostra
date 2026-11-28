@@ -4,7 +4,7 @@
         xmlns:local="using:Ostra.Desktop"
         x:Class="Ostra.Desktop.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="Ostra"
+        Title="Ostra" Icon="avares://Ostra/Assets/ostra.ico"
         Width="1280" Height="800" MinWidth="1090" MinHeight="600">
   <!-- Frame (reference §1): window, sidebar and footer share one grey; content floats on a lighter card. -->
   <Window.Styles>

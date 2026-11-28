@@ -348,6 +348,12 @@ public class ScreenTests
 
     /// <summary>The mono font key resolves to the bundled Geist Mono, not a system fallback.</summary>
     [AvaloniaFact]
+    public void Window_has_the_ostra_icon()
+    {
+        Assert.NotNull(new MainWindow().Icon);
+    }
+
+    [AvaloniaFact]
     public void Mono_font_is_the_bundled_geist_mono()
     {
         Assert.True(Avalonia.Application.Current!.TryFindResource("MonoFont", out object? found0));
