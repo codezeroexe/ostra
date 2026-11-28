@@ -5,6 +5,7 @@ import OstraCore
 struct InsightsView: View {
     @Environment(Store.self) private var store
     @State private var picked: String?
+    @State private var angle: Int?
 
     private struct Slice: Identifiable {
         var name: String
@@ -46,13 +47,23 @@ struct InsightsView: View {
             Text("\(name(chosen.period, .abbreviated)): in \(Money.format(chosen.incomePaise, decimals: false)) (blue), out \(Money.format(chosen.expensePaise, decimals: false)) (amber)")
                 .caption()
             Chart(months, id: \.period) { month in
-                let label = name(month.period, .abbreviated)
+                let x = PlottableValue.value("Month", name(month.period, .abbreviated))
                 ForEach([("Income", month.incomePaise), ("Expense", month.expensePaise)], id: \.0) { kind, paise in
-                    BarMark(x: .value("Month", label), y: .value("Rupees", paise / 100))
+                    let y = PlottableValue.value("Rupees", paise / 100)
+                    AreaMark(x: x, y: y, stacking: .unstacked)
                         .foregroundStyle(by: .value("Kind", kind))
-                        .position(by: .value("Kind", kind))
-                        .cornerRadius(4)
-                        .opacity(month.period == chosen.period ? 1 : 0.45)
+                        .interpolationMethod(.monotone)
+                        .opacity(0.25)
+                    LineMark(x: x, y: y)
+                        .foregroundStyle(by: .value("Kind", kind))
+                        .interpolationMethod(.monotone)
+                        .lineStyle(StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                    // The dots mark the month the caption is about.
+                    if month.period == chosen.period {
+                        PointMark(x: x, y: y)
+                            .foregroundStyle(by: .value("Kind", kind))
+                            .symbolSize(140)
+                    }
                 }
             }
             .chartForegroundStyleScale(["Income": Theme.c1, "Expense": Theme.c3])
@@ -60,7 +71,7 @@ struct InsightsView: View {
             .chartXSelection(value: $picked.sticky)
             .chartYAxis(.hidden)
             .chartLegend(.hidden)
-            .frame(height: 150)
+            .frame(height: 190)
         }
         .sensoryFeedback(.selection, trigger: chosen.period)
     }
@@ -72,14 +83,36 @@ struct InsightsView: View {
             .map { Slice(name: $0.name, paise: $0.amountPaise, color: $1) }
         let rest = rows.dropFirst(4).reduce(0) { $0 + $1.amountPaise }
         if rest > 0 { slices.append(Slice(name: "Everything else", paise: rest, color: Theme.c7)) }
+        // The chart reports a tap as a running total around the ring.
+        var running = 0
+        let tapped = angle.flatMap { value in
+            slices.first { running += $0.paise; return value <= running }
+        }
+        let total = max(1, slices.reduce(0) { $0 + $1.paise })
         return Section("Where \(name(s.month.period, .wide)) went") {
             LabeledContent("Spent") { Text(Money.format(s.month.expensePaise, decimals: false)).font(.num(15)) }
             Chart(slices) { slice in
-                SectorMark(angle: .value("Rupees", slice.paise), innerRadius: .ratio(0.62), angularInset: 1.5)
+                SectorMark(angle: .value("Rupees", slice.paise), innerRadius: .ratio(0.66), angularInset: 1.5)
                     .foregroundStyle(slice.color)
-                    .cornerRadius(4)
+                    .cornerRadius(5)
+                    .opacity(tapped == nil || tapped?.id == slice.id ? 1 : 0.35)
             }
-            .frame(height: 170)
+            .chartAngleSelection(value: $angle.sticky)
+            .chartBackground { _ in
+                VStack(spacing: 2) {
+                    Text(Money.format(tapped?.paise ?? s.month.expensePaise, decimals: false))
+                        .font(.num(20, true, rel: .title3))
+                        .contentTransition(.numericText())
+                    Text(tapped.map { "\($0.name) \(Int((Double($0.paise) / Double(total) * 100).rounded()))%" } ?? "Tap a slice")
+                        .caption()
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 140)
+            }
+            .frame(height: 240)
+            .padding(.vertical, 8)
+            .animation(Motion.spring, value: tapped?.id)
+            .sensoryFeedback(.selection, trigger: tapped?.id)
             ForEach(slices) { slice in
                 LabeledContent {
                     Text(Money.format(slice.paise, decimals: false)).font(.num(14))
@@ -153,9 +186,12 @@ struct InsightsView: View {
     }
 }
 
-private extension Binding where Value == String? {
-    /// Keep the last tapped month when the finger lifts.
-    var sticky: Binding<String?> {
-        Binding(get: { wrappedValue }, set: { if let new = $0 { wrappedValue = new } })
+private protocol Pickable { var isEmpty: Bool { get } }
+extension Optional: Pickable { var isEmpty: Bool { self == nil } }
+
+private extension Binding where Value: Pickable {
+    /// Keep the last tapped value when the finger lifts.
+    var sticky: Binding<Value> {
+        Binding(get: { wrappedValue }, set: { if !$0.isEmpty { wrappedValue = $0 } })
     }
 }
