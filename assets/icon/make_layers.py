@@ -1,6 +1,7 @@
 """Writes the layers for Icon Composer: SVGs (strokes converted to filled paths) and 1024 px PNGs.
 
 Run from anywhere: python3 assets/icon/make_layers.py  (needs Pillow)
+Also writes the Windows icon, desktop/src/Ostra.Desktop/Assets/ostra.ico.
 Geometry is NavIcons.Mark, "M18,44 A19,19 0 1 1 46,44 M20,54 L44,54" on a 64 grid, stroke 6 as in assets/logo.
 """
 import math
@@ -75,3 +76,18 @@ foreground("foreground-ring", "#FFFFFF")
 foreground("foreground-ring-dark", "#4F6BFF")
 background("background-light", "#2A47E0")
 background("background-dark", "#0B0B0D")
+
+
+def windows_icon():
+    """The same flat layers on a rounded tile that fills the slot (Windows has no safe-area margin)."""
+    tile = Image.open(OUT / "background-light.png").convert("RGBA")
+    tile.alpha_composite(Image.open(OUT / "foreground-ring.png"))
+    mask = Image.new("L", (4096, 4096), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, 4095, 4095], radius=920, fill=255)
+    tile.putalpha(mask.resize((1024, 1024), Image.LANCZOS))
+    tile.resize((256, 256), Image.LANCZOS).save(
+        OUT.parents[1] / "desktop/src/Ostra.Desktop/Assets/ostra.ico",
+        sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
+
+
+windows_icon()

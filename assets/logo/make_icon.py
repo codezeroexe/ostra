@@ -1,7 +1,4 @@
-"""Draws the Ostra app icon from the app's own mark in NavIcons.Mark.
-
-Usage: make_icon.py ostra-1024.png [ostra.ico]  (the .ico is the Windows icon)
-"""
+"""Draws the Ostra app icon (1024x1024 PNG) from the app's own mark in NavIcons.Mark."""
 import math, sys
 from PIL import Image, ImageDraw
 
@@ -41,9 +38,4 @@ cap(18, 44); cap(46, 44)
 d.line([P(20, 54), P(44, 54)], fill="white", width=round(w))
 cap(20, 54); cap(44, 54)
 
-icon = img.resize((1024, 1024), Image.LANCZOS)
-icon.save(sys.argv[1], optimize=True)
-if len(sys.argv) > 2:
-    # Windows has no safe-area margin: crop to the tile so it fills the taskbar slot.
-    sizes = [(s, s) for s in (16, 24, 32, 48, 64, 128, 256)]
-    icon.crop((100, 100, 924, 924)).resize((256, 256), Image.LANCZOS).save(sys.argv[2], sizes=sizes)
+img.resize((1024, 1024), Image.LANCZOS).save(sys.argv[1], optimize=True)
