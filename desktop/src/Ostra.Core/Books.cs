@@ -21,6 +21,7 @@ public sealed class Books : IDisposable
         Reports = new Reports(db, Accounts, Years);
         Trackers = new Trackers(db, Audit);
         Budgets = new Budgets(db, Accounts, Audit);
+        Import = new ExcelImport(db, Accounts, Vouchers);
         Accounts.SeedDefaults();
     }
 
@@ -49,6 +50,8 @@ public sealed class Books : IDisposable
     public Trackers Trackers { get; }
 
     public Budgets Budgets { get; }
+
+    public ExcelImport Import { get; }
 
     public IClock Clock => Database.Clock;
 

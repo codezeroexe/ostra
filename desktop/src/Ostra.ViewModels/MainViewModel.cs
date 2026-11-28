@@ -22,6 +22,7 @@ public sealed partial class MainViewModel : ObservableObject
         Entry = new VoucherEntryViewModel(books);
         VoucherList = new VoucherListViewModel(books, OpenDraftInEntry);
         YearEnd = new YearEndViewModel(books);
+        Import = new ImportViewModel(books, () => SelectedPage = VoucherList!);
         Reports = new ReportsViewModel(books, number =>
         {
             SelectedPage = VoucherList;
@@ -41,7 +42,7 @@ public sealed partial class MainViewModel : ObservableObject
         };
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ostra backups");
         Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
-        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup };
+        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup, Import };
         NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup };
         _selectedPage = Dashboard;
         _behindPage = Dashboard;
@@ -78,7 +79,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The sidebar's selection. Choosing a page there closes the New voucher dialog.</summary>
     public PageViewModel? NavSelection
     {
-        get => ContentPage;
+        get => ContentPage == Import ? VoucherList : ContentPage;
         set
         {
             if (value is not null)
@@ -127,6 +128,8 @@ public sealed partial class MainViewModel : ObservableObject
     public GroupsViewModel Groups { get; }
 
     public OpeningBalancesViewModel Openings { get; }
+
+    public ImportViewModel Import { get; }
 
     public YearEndViewModel YearEnd { get; }
 
@@ -187,6 +190,9 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(NavSelection));
         value.Refresh();
     }
+
+    [RelayCommand]
+    private void OpenImport() => SelectedPage = Import;
 
     private void OpenDraftInEntry(VoucherDraft draft, long? amendId)
     {

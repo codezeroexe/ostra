@@ -52,8 +52,8 @@ The ledger file lives at `%LOCALAPPDATA%\Ostra\ostra.db` on Windows and `~/Libra
 
 ## Status
 
-Phase 1 (accounting foundation): chart of accounts, opening balances, voucher entry with debit = credit check, numbering, edit / delete / duplicate, ledger balances, year-end close, backup and restore.
+Phase 1 (accounting foundation): chart of accounts, opening balances, voucher entry with debit = credit check, numbering, edit / delete / duplicate, ledger balances, year-end close, backup and restore. Entries can also be imported from an Excel sheet (Entries, Import from Excel).
 
 Phase 2: reports (trial balance, ledger extract, ledger enquiry across accounts and years, income and expenditure with last year's figures, assets and liabilities), each exportable to PDF and Excel; bills and reminders (reminders, loan EMIs, recurring payments and receipts, credit-card statements), each of which can be marked paid or turned into a voucher; monthly and yearly budgets with over and near-limit warnings; a Needs attention panel on the dashboard.
 
-Not built yet: Excel import, a PIN lock, an audit trail screen, Wi-Fi phone sync, and the phone apps (see spec).
+Not built yet: a PIN lock, an audit trail screen, Wi-Fi phone sync, and the phone apps (see spec).

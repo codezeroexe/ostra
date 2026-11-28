@@ -290,5 +290,13 @@ internal static class Schema
         );
         CREATE UNIQUE INDEX ux_budgets ON budgets(fy_label, COALESCE(account_id, 0), COALESCE(group_id, 0), COALESCE(month, 0));
         """,
+
+        // v4: one row per imported Excel row, so importing a sheet again skips what was already posted.
+        """
+        CREATE TABLE import_rows (
+            hash        TEXT PRIMARY KEY,
+            voucher_id  INTEGER NOT NULL REFERENCES vouchers(id)
+        );
+        """,
     };
 }

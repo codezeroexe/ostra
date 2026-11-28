@@ -19,10 +19,12 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 - [x] Universal Mac build; `Watermark` to `PlaceholderText`; app launched on this Mac (arm64; the Intel half is untested)
 
 ## 2. Desktop features
-- [ ] Excel import
+- [x] Excel import (template, preview, one-transaction post, re-import skips rows; drag and drop and the file pickers are untested by hand)
 - [ ] PIN lock: one user, optional PIN, no roles (owner, 28 Nov: single-user app; replaces "Login and roles")
 - [ ] Audit trail screen
 - [ ] Home Wi-Fi phone sync (docs/SPEC.md §4 to §6): server, pairing, Inbox page, snapshot. Replaces Google Drive (owner, 28 Nov); backups stay local
+
+- [ ] Restyle Starting balances, Close the year, Backup and restore and the New entry dialog to match the accepted screens: plain words, no Dr/Cr outside the full entry grid; light and dark screenshots to the owner (owner, 28 Nov; do after Excel import)
 
 - Pending (phone Insights screen, not final until the owner OKs its mock-up): snapshot may add `history[]` (6 months incl. current: `period, income_paise, expense_paise`) and `expense_by_account[]` (current and previous month: `period, code, name, amount_paise`). Same rules as `month`; leave closing vouchers out.
 
@@ -36,6 +38,7 @@ Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It de
 
 ## Decisions made along the way
 
+- Excel import: Type is part of the grouping key as well as date, narration and reference. Imported rows are remembered by hash (table `import_rows`), so fixing a bad row and importing the sheet again posts only that row. A voided imported entry is not posted again by re-importing.
 - Sync API and snapshot format are in docs/SPEC.md §4 to §6, shared with the phone thread. Change it only after telling that thread.
 - A reminder's draft is a payment with the amount filled in and the category left blank.
 - "Copy last year's budgets" never replaces a budget already set in the target year.

@@ -134,6 +134,51 @@ public class ScreenTests
             vm.Planner.SelectedSection = vm.Planner.Sections[0];
         }
 
+        // Excel import with a sheet loaded: ready, merged, bad and already imported rows.
+        DirectoryInfo temp = Directory.CreateTempSubdirectory("ostra-screens-");
+        string sheet = Path.Combine(temp.FullName, "november-expenses.xlsx");
+        books.Import.WriteTemplate(sheet);
+        void Fill(params object[][] rows)
+        {
+            using var book = new ClosedXML.Excel.XLWorkbook(sheet);
+            for (int r = 0; r < rows.Length; r++)
+            {
+                for (int c = 0; c < rows[r].Length; c++)
+                {
+                    book.Worksheet(1).Cell(r + 2, c + 1).Value = ClosedXML.Excel.XLCellValue.FromObject(rows[r][c]);
+                }
+            }
+
+            book.Save();
+        }
+
+        object[] rent = { "01/11/2026", "Money out", "5102", "1101", 12000, "Bank", "R-11", "Rent" };
+        Fill(rent);
+        vm.Import.Load(sheet);
+        vm.Import.PostCommand.Execute(null);
+        Fill(
+            rent,
+            new object[] { "02/11/2026", "Money out", "5102", "1101", 3450, "UPI", "", "Groceries" },
+            new object[] { "07/11/2026", "Money out", "5999", "1001", 500, "Cash", "", "Auto fare" },
+            new object[] { "08/11/2026", "Money out", "5102", "1001", 820, "Cash", "M-4", "Market" },
+            new object[] { "08/11/2026", "Money out", "5201", "1001", 260, "Cash", "M-4", "Market" },
+            new object[] { "31/11/2026", "Money out", "5102", "1101", 150, "UPI", "", "Milk" });
+        vm.Import.Load(sheet);
+        temp.Delete(recursive: true);
+
+        void SaveImport(string suffix)
+        {
+            vm.SelectedPage = vm.VoucherList;
+            Save("entries-import-button" + suffix);
+            vm.OpenImportCommand.Execute(null);
+            Save("import" + suffix);
+        }
+
+        SaveImport(string.Empty);
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+        SaveImport("-dark");
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+
         SaveSections(string.Empty);
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
         SaveSections("-dark");

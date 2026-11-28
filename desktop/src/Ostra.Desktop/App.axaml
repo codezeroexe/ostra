@@ -15,6 +15,7 @@
     <DataTemplate DataType="vm:OpeningBalancesViewModel"><views:OpeningBalancesView /></DataTemplate>
     <DataTemplate DataType="vm:VoucherEntryViewModel"><views:VoucherEntryView /></DataTemplate>
     <DataTemplate DataType="vm:VoucherListViewModel"><views:VoucherListView /></DataTemplate>
+    <DataTemplate DataType="vm:ImportViewModel"><views:ImportView /></DataTemplate>
     <DataTemplate DataType="vm:ReportsViewModel"><views:ReportsView /></DataTemplate>
     <DataTemplate DataType="vm:PlannerViewModel"><views:PlannerView /></DataTemplate>
     <DataTemplate DataType="vm:BudgetsViewModel"><views:BudgetsView /></DataTemplate>

@@ -23,6 +23,7 @@
   <SolidColorBrush x:Key="VaCreditSoft" Color="#FFE5CC" />
   <SolidColorBrush x:Key="VaSystem" Color="#6B3FC9" />
   <SolidColorBrush x:Key="VaSystemSoft" Color="#E9DEFF" />
+  <SolidColorBrush x:Key="VaErrorRow" Color="#FDF0EF" />
   <SolidColorBrush x:Key="VaPositiveSoft" Color="#CDF0DD" />
   <SolidColorBrush x:Key="VaNegativeSoft" Color="#FFD9D4" />
   <SolidColorBrush x:Key="DataGridCellFocusVisualPrimaryBrush" Color="Transparent" />
