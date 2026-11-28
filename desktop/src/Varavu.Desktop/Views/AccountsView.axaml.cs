@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Varavu.ViewModels;
@@ -10,7 +11,7 @@ public partial class AccountsView : UserControl
 
     private void OnToggleActive(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is AccountsViewModel vm && (sender as Control)?.DataContext is AccountRow row)
+        if (DataContext is AccountsViewModel vm && (sender as StyledElement)?.DataContext is AccountRow row)
         {
             vm.Selected = row;
             vm.ToggleActiveCommand.Execute(null);
@@ -19,7 +20,7 @@ public partial class AccountsView : UserControl
 
     private void OnDelete(object? sender, RoutedEventArgs e)
     {
-        if (DataContext is AccountsViewModel vm && (sender as Control)?.DataContext is AccountRow row)
+        if (DataContext is AccountsViewModel vm && (sender as StyledElement)?.DataContext is AccountRow row)
         {
             vm.Selected = row;
             vm.AskDeleteCommand.Execute(null);

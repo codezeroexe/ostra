@@ -10,6 +10,19 @@
     <DataGrid Grid.Row="1" RowHeight="46" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True" HorizontalScrollBarVisibility="Disabled">
       <DataGrid.Columns>
+        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="44" CanUserSort="False">
+          <DataTemplate x:DataType="vm:AccountRow">
+            <Button Classes="ghost rowaction" Margin="8,0,0,0" Padding="6,0" HorizontalAlignment="Left" VerticalAlignment="Center" AutomationProperties.Name="Account actions" ToolTip.Tip="More actions">
+              <Viewbox Width="15" Height="15"><Path Data="{x:Static local:NavIcons.RowMenu}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                  <MenuItem Header="{Binding ActiveActionText}" Click="OnToggleActive" />
+                  <MenuItem Header="Delete" Click="OnDelete" IsVisible="{Binding CanDelete}" Foreground="{DynamicResource VaNegative}" />
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </DataTemplate>
+        </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="76" SortMemberPath="Code">
           <DataGridTemplateColumn.Header>
           <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
@@ -21,7 +34,7 @@
             <TextBlock Classes="mono" Text="{Binding Code}" VerticalAlignment="Center" Margin="12,0" />
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="*" MinWidth="110" SortMemberPath="Name">
+        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="*" MinWidth="130" SortMemberPath="Name">
           <DataGridTemplateColumn.Header>
           <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
@@ -63,18 +76,6 @@
         </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:AccountRow">
             <Border Classes="chip" Classes.positive="{Binding IsPlainActive}" Classes.system="{Binding IsSystem}" Classes.inactive="{Binding IsInactive}" Margin="12,0"><StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Classes="dot" /><TextBlock Text="{Binding State}" /></StackPanel></Border>
-          </DataTemplate>
-        </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="140">
-          <DataTemplate x:DataType="vm:AccountRow">
-            <Grid ColumnDefinitions="*,30" Margin="4,0,8,0" VerticalAlignment="Center">
-              <Button Classes="ghost rowaction" Click="OnToggleActive" ToolTip.Tip="{Binding ActiveActionText}" AutomationProperties.Name="{Binding ActiveActionText}">
-                <StackPanel Orientation="Horizontal" Spacing="5"><Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderPower}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox><TextBlock Text="{Binding ActiveActionText}" /></StackPanel>
-              </Button>
-              <Button Grid.Column="1" Classes="danger rowaction" Click="OnDelete" IsVisible="{Binding CanDelete}" ToolTip.Tip="Delete" AutomationProperties.Name="Delete account">
-                <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderTrash}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-              </Button>
-            </Grid>
           </DataTemplate>
         </DataGridTemplateColumn>
       </DataGrid.Columns>
