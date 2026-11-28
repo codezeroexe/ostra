@@ -7,8 +7,12 @@ using Varavu.Core.Services;
 
 namespace Varavu.ViewModels;
 
-public sealed record AccountRow(long Id, string Code, string Name, string Group, string NormalSide, bool IsActive, bool IsSystem)
+public sealed record AccountRow(long Id, string Code, string Name, string Group, string NormalSide, bool IsActive, bool IsSystem, string Nature = "")
 {
+    public string ActiveActionText => IsActive ? "Deactivate" : "Activate";
+
+    public bool CanDelete => !IsSystem;
+
     public string State => IsSystem ? "System" : IsActive ? "Active" : "Inactive";
 
     /// <summary>An ordinary account in use (shown with a green chip).</summary>
@@ -78,6 +82,12 @@ public sealed partial class AccountsViewModel : PageViewModel
 
     public bool HasCodeWarning => CodeWarning.Length > 0;
 
+    public bool IsEditing => Selected is not null;
+
+    public bool IsNewAccount => Selected is null;
+
+    public string PanelTitle => Selected is null ? "New account" : "Edit account";
+
     public string ToggleActiveText => Selected is { IsActive: false } ? "Activate" : "Deactivate";
 
     partial void OnCodeChanged(string value) => UpdateCodeWarning();
@@ -125,6 +135,7 @@ public sealed partial class AccountsViewModel : PageViewModel
         long? keep = Selected?.Id;
         var groups = _books.Accounts.ListGroups();
         var groupNames = groups.ToDictionary(g => g.Id, g => g.Name);
+        var groupNature = groups.ToDictionary(g => g.Id, g => g.Nature.ToDb());
 
         Groups.Clear();
         foreach (AccountGroup g in groups)
@@ -135,7 +146,7 @@ public sealed partial class AccountsViewModel : PageViewModel
         Rows.Clear();
         foreach (Account a in _books.Accounts.ListAccounts())
         {
-            Rows.Add(new AccountRow(a.Id, a.Code, a.Name, groupNames[a.GroupId], a.NormalSide.ToDb(), a.IsActive, a.IsSystem));
+            Rows.Add(new AccountRow(a.Id, a.Code, a.Name, groupNames[a.GroupId], a.NormalSide.ToDb(), a.IsActive, a.IsSystem, groupNature[a.GroupId]));
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
@@ -146,6 +157,9 @@ public sealed partial class AccountsViewModel : PageViewModel
         ConfirmDeleteText = string.Empty;
         ConfirmDeactivateText = string.Empty;
         OnPropertyChanged(nameof(ToggleActiveText));
+        OnPropertyChanged(nameof(IsEditing));
+        OnPropertyChanged(nameof(IsNewAccount));
+        OnPropertyChanged(nameof(PanelTitle));
         if (value is null)
         {
             return;

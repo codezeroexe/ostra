@@ -146,6 +146,8 @@
     </Style>
     <Style Selector="Border.chip.positive"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /></Style>
     <Style Selector="Border.chip.positive TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Button.rowaction"><Setter Property="Padding" Value="7,0" /><Setter Property="Height" Value="26" /><Setter Property="MinHeight" Value="26" /><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Button.danger.rowaction"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
     <Style Selector="Border.chip.debit"><Setter Property="Background" Value="{DynamicResource VaDebitSoft}" /></Style>
     <Style Selector="Border.chip.debit TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaDebit}" /></Style>
     <Style Selector="Border.chip.credit"><Setter Property="Background" Value="{DynamicResource VaCreditSoft}" /></Style>

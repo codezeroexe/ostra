@@ -29,6 +29,16 @@ public static class NavIcons
     public static readonly Geometry HeaderMethod = Geometry.Parse("M6,5.5 H18 A2,2 0 0 1 20,7.5 V16.5 A2,2 0 0 1 18,18.5 H6 A2,2 0 0 1 4,16.5 V7.5 A2,2 0 0 1 6,5.5 Z M4,10 H20 M7.5,14.5 H10.5");
     public static readonly Geometry HeaderAmount = Geometry.Parse("M7,5.5 H17 M7,10 H17 M7,5.5 H10.5 A4,4 0 0 1 10.5,13.5 H7 L16,19.5");
 
+    public static readonly Geometry NatureAsset = Geometry.Parse("M4.5,8 A2,2 0 0 1 6.5,6 H17.5 A2,2 0 0 1 19.5,8 V16.5 A2,2 0 0 1 17.5,18.5 H6.5 A2,2 0 0 1 4.5,16.5 Z M4.5,9.5 H19.5 M15,13.5 H16.5");
+    public static readonly Geometry NatureLiability = Geometry.Parse("M12,4.5 V15 M7.5,11 L12,15.5 L16.5,11 M5,19.5 H19");
+    public static readonly Geometry NatureEquity = Geometry.Parse("M12,4.5 L19.5,8.5 L12,12.5 L4.5,8.5 Z M4.5,12 L12,16 L19.5,12 M4.5,15.5 L12,19.5 L19.5,15.5");
+    public static readonly Geometry NatureIncome = Geometry.Parse("M12,19.5 V6 M7.5,10.5 L12,6 L16.5,10.5 M5,4.5 H19");
+    public static readonly Geometry NatureExpense = Geometry.Parse("M12,4.5 V18 M7.5,13.5 L12,18 L16.5,13.5 M5,19.5 H19");
+    public static readonly FuncValueConverter<string?, Geometry?> ForNature =
+        new(n => n switch { "asset" => NatureAsset, "liability" => NatureLiability, "equity" => NatureEquity, "income" => NatureIncome, "expense" => NatureExpense, _ => SectionFolder });
+    public static readonly Geometry HeaderTrash = Geometry.Parse("M5,7 H19 M10,4.5 H14 M6.5,7 L7.5,19 H16.5 L17.5,7 M10.5,10.5 V15.5 M13.5,10.5 V15.5");
+    public static readonly Geometry HeaderPower = Geometry.Parse("M12,4 V11 M7.2,7.2 A7.5,7.5 0 1 0 16.8,7.2");
+
     public static readonly Geometry SectionFolder = Geometry.Parse("M4.5,7 A2,2 0 0 1 6.5,5 H9.8 A2,2 0 0 1 11.2,5.6 L12.5,7 H17.5 A2,2 0 0 1 19.5,9 V16.5 A2,2 0 0 1 17.5,18.5 H6.5 A2,2 0 0 1 4.5,16.5 Z");
     public static readonly Geometry HeaderStatus = Geometry.Parse("M12,20.5 A8.5,8.5 0 1 0 12,3.5 A8.5,8.5 0 0 0 12,20.5 Z M8.5,12.2 L11,14.7 L15.7,9.6");
     public static readonly Geometry SectionBars = Geometry.Parse("M6,19.5 V12 M12,19.5 V5 M18,19.5 V9.5");
