@@ -652,6 +652,68 @@ public class DashboardFiguresTests
     }
 }
 
+public class ShellTests
+{
+    [Fact]
+    public void New_voucher_is_a_dialog_over_the_current_page()
+    {
+        using Books books = Helpers.NewBooks();
+        var main = new MainViewModel(books);
+        Assert.DoesNotContain(main.Entry, main.NavPages);
+        main.SelectedPage = main.Accounts;
+
+        main.NewVoucherCommand.Execute(null);
+        Assert.True(main.IsEntryOpen);
+        Assert.Same(main.Accounts, main.ContentPage);
+        Assert.Same(main.Accounts, main.NavSelection);
+
+        main.CloseEntryCommand.Execute(null);
+        Assert.False(main.IsEntryOpen);
+        Assert.Same(main.Accounts, main.SelectedPage);
+    }
+
+    [Fact]
+    public void Choosing_a_page_in_the_sidebar_closes_the_dialog()
+    {
+        using Books books = Helpers.NewBooks();
+        var main = new MainViewModel(books);
+        main.NewVoucherCommand.Execute(null);
+        main.NavSelection = main.Backup;
+        Assert.False(main.IsEntryOpen);
+        Assert.Same(main.Backup, main.ContentPage);
+    }
+
+    [Fact]
+    public void Palette_filters_moves_and_runs()
+    {
+        using Books books = Helpers.NewBooks();
+        var main = new MainViewModel(books);
+        bool toggled = false;
+        main.ToggleTheme = () => toggled = true;
+
+        main.Palette.Open();
+        Assert.True(main.Palette.IsOpen);
+        Assert.Contains(main.Palette.Items, c => c.Title == "New voucher");
+
+        main.Palette.Query = "go backup";
+        Assert.Equal("Go to Backup and restore", Assert.Single(main.Palette.Items).Title);
+        main.Palette.RunSelected();
+        Assert.False(main.Palette.IsOpen);
+        Assert.Same(main.Backup, main.SelectedPage);
+
+        main.Palette.Open();
+        main.Palette.Query = "dark";
+        main.Palette.RunSelected();
+        Assert.True(toggled);
+
+        main.Palette.Open();
+        main.Palette.Move(1);
+        Assert.Equal(main.Palette.Items[1], main.Palette.Selected);
+        main.Palette.Move(-5);
+        Assert.Equal(main.Palette.Items[0], main.Palette.Selected);
+    }
+}
+
 public class Round2ViewModelTests
 {
     [Fact]

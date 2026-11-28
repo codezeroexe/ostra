@@ -86,6 +86,36 @@ public class ScreenTests
             }
         }
 
+        // Command palette (Ctrl+K), then the dark variant of the main screens.
+        void Save(string name)
+        {
+            Dispatcher.UIThread.RunJobs();
+            var frame = window.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+            if (dir is not null)
+            {
+                frame!.Save(Path.Combine(dir, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            }
+        }
+
+        vm.SelectedPage = vm.VoucherList;
+        vm.Palette.Open();
+        Save("palette");
+        vm.Palette.Close();
+
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+        foreach (PageViewModel page in new PageViewModel[] { vm.Dashboard, vm.VoucherList, vm.Groups, vm.Backup })
+        {
+            vm.SelectedPage = page;
+            Save(page.Title.Replace(' ', '-').ToLowerInvariant() + "-dark");
+        }
+
+        vm.SelectedPage = vm.Entry;
+        Save("new-voucher-dark");
+        vm.Palette.Open();
+        Save("palette-dark");
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+
         window.Close();
     }
 

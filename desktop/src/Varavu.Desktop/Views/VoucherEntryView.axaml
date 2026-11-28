@@ -18,20 +18,20 @@
         </StackPanel>
         <StackPanel Spacing="4">
           <TextBlock Text="Type" />
-          <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" Width="170" AutomationProperties.Name="Voucher type" />
+          <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" Width="140" AutomationProperties.Name="Voucher type" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
           <TextBlock Text="{Binding MoneyAccountLabel}" />
-          <c:AccountPicker ItemsSource="{Binding Accounts}" SelectedItem="{Binding MoneyAccount}" Width="260"
+          <c:AccountPicker ItemsSource="{Binding Accounts}" SelectedItem="{Binding MoneyAccount}" Width="230"
                            AutomationProperties.Name="Cash or bank account" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
           <TextBlock Text="Mode" />
-          <ComboBox ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding MoneyMode}" Width="170" AutomationProperties.Name="Payment mode" />
+          <ComboBox ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding MoneyMode}" Width="130" AutomationProperties.Name="Payment mode" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
           <TextBlock Text="Cheque no. / UTR / UPI ref" />
-          <TextBox Text="{Binding MoneyRef}" Width="190" AutomationProperties.Name="Cheque number, UTR or UPI reference" />
+          <TextBox Text="{Binding MoneyRef}" Width="170" AutomationProperties.Name="Cheque number, UTR or UPI reference" />
         </StackPanel>
       </StackPanel>
       <StackPanel Spacing="4" IsVisible="{Binding IsAmending}">
@@ -62,14 +62,14 @@
                                  SelectedItem="{Binding Account}"
                                  AutomationProperties.Name="Account" />
                 <!-- Quick entry: one amount -->
-                <TextBox Width="130" Margin="0,0,8,0" HorizontalContentAlignment="Right" Text="{Binding AmountText}"
+                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" Text="{Binding AmountText}"
                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsQuick}"
                          Classes.invalid="{Binding HasAmountError}" AutomationProperties.Name="Amount" Tag="last" />
                 <!-- Full grid -->
-                <TextBox Width="130" Margin="0,0,8,0" HorizontalContentAlignment="Right" Text="{Binding DebitText}"
+                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" Text="{Binding DebitText}"
                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
                          Classes.invalid="{Binding HasDebitError}" AutomationProperties.Name="Debit amount" />
-                <TextBox Width="130" Margin="0,0,8,0" HorizontalContentAlignment="Right" Text="{Binding CreditText}"
+                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" Text="{Binding CreditText}"
                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
                          Classes.invalid="{Binding HasCreditError}" AutomationProperties.Name="Credit amount" />
                 <ComboBox Width="110" Margin="0,0,8,0" ItemsSource="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).PaymentModes}"

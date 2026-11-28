@@ -8,6 +8,9 @@ namespace Varavu.ViewModels;
 
 public sealed record GroupRow(long Id, string Name, string Display, string Nature, int Accounts);
 
+/// <summary>One bar of the grouped list: a nature (Assets, Liabilities...) and the groups under it.</summary>
+public sealed record GroupSection(string Title, string Nature, IReadOnlyList<GroupRow> Rows);
+
 /// <summary>Account groups (§4.1): add your own categories, such as "Bank accounts" under Cash and bank, or "Taxes" under Expenses.</summary>
 public sealed partial class GroupsViewModel : PageViewModel
 {
@@ -20,6 +23,9 @@ public sealed partial class GroupsViewModel : PageViewModel
     }
 
     public ObservableCollection<GroupRow> Rows { get; } = new();
+
+    /// <summary>The same groups arranged under Assets, Liabilities, Capital, Income and Expenses.</summary>
+    public IReadOnlyList<GroupSection> Sections { get; private set; } = Array.Empty<GroupSection>();
 
     /// <summary>Where a new group can go: under any existing group, or as a new top-level group.</summary>
     public ObservableCollection<Option<long?>> Parents { get; } = new();
@@ -72,6 +78,11 @@ public sealed partial class GroupsViewModel : PageViewModel
         }
 
         Walk(null, 0);
+        Sections = new[]
+        {
+            ("asset", "Assets"), ("liability", "Liabilities"), ("equity", "Capital"), ("income", "Income"), ("expense", "Expenses"),
+        }.Select(n => new GroupSection(n.Item2, n.Item1, Rows.Where(r => r.Nature == n.Item1).ToList())).Where(x => x.Rows.Count > 0).ToList();
+        OnPropertyChanged(nameof(Sections));
         Parent = Parents[0];
         Nature ??= Natures[0];
         Selected = Rows.FirstOrDefault(r => r.Id == keep);

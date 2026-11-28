@@ -7,7 +7,7 @@
     <TextBlock Classes="h1" Text="Chart of accounts" Grid.ColumnSpan="3" />
 
     <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
-              IsReadOnly="True" CanUserSortColumns="True" GridLinesVisibility="Horizontal">
+              IsReadOnly="True" CanUserSortColumns="True" >
       <DataGrid.Columns>
         <DataGridTextColumn x:DataType="vm:AccountRow" Header="Code" Binding="{Binding Code}" Width="70" />
         <DataGridTextColumn x:DataType="vm:AccountRow" Header="Name" Binding="{Binding Name}" Width="*" MinWidth="190" />
@@ -32,7 +32,7 @@
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Add" Command="{Binding AddCommand}" Margin="0,0,6,6" />
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Save changes" Command="{Binding SaveCommand}" Margin="0,0,6,6" />
         <Button Content="{Binding ToggleActiveText}" Command="{Binding ToggleActiveCommand}" Margin="0,0,6,6" />
-        <Button Content="Delete" Command="{Binding AskDeleteCommand}" Margin="0,0,6,6" />
+        <Button Classes="danger" Content="Delete" Command="{Binding AskDeleteCommand}" Margin="0,0,6,6" />
       </WrapPanel>
       <Border Classes="confirm" IsVisible="{Binding IsConfirmingDeactivate}">
         <StackPanel Spacing="8">
