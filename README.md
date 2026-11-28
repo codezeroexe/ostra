@@ -28,7 +28,7 @@ cd desktop
 open publish/mac/Ostra.app     # or drag it into Applications
 ```
 
-`./build-mac.sh osx-x64` builds for an Intel Mac. `./build-mac.sh universal` builds one app for both (about twice the size). The app is signed ad hoc, not notarised: the first time, right-click it, choose Open, then Open again. For an icon, add a 1024×1024 PNG at `assets/logo/ostra-1024.png` before building.
+`./build-mac.sh osx-x64` builds for an Intel Mac. `./build-mac.sh universal` builds one app for both (about twice the size). The app is signed ad hoc, not notarised: the first time, right-click it, choose Open, then Open again. The icon comes from `assets/icon/Ostra.icon` if you have made it (see `assets/icon/ICON-COMPOSER.md`), otherwise from `assets/logo/ostra-1024.png`.
 
 Windows `.exe` (one self-contained file, no installer, works from a Mac too):
 

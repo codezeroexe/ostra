@@ -97,9 +97,23 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
-# App icon, if a 1024x1024 PNG has been added to assets/logo/ostra-1024.png.
+# App icon: the Icon Composer document if there is one (see assets/icon/ICON-COMPOSER.md),
+# otherwise an .icns made from assets/logo/ostra-1024.png.
+ICON_DOC="../assets/icon/Ostra.icon"
 ICON_PNG="../assets/logo/ostra-1024.png"
-if [[ -f "$ICON_PNG" ]] && command -v iconutil >/dev/null; then
+if [[ -d "$ICON_DOC" ]] && xcrun --find actool >/dev/null 2>&1; then
+  # Writes Assets.car (the layered icon) and Ostra.icns (for older macOS).
+  # actool needs absolute paths.
+  if ! LOG=$(xcrun actool "$PWD/$ICON_DOC" --compile "$PWD/$APP/Contents/Resources" --app-icon Ostra \
+    --platform macosx --minimum-deployment-target 11.0 \
+    --output-partial-info-plist "$PWD/$OUT/icon.plist" --errors --warnings 2>&1); then
+    echo "$LOG" >&2
+    exit 1
+  fi
+  rm -f "$OUT/icon.plist"
+  /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string Ostra" "$APP/Contents/Info.plist"
+  echo "Icon: compiled from Ostra.icon."
+elif [[ -f "$ICON_PNG" ]] && command -v iconutil >/dev/null; then
   SET="$OUT/Ostra.iconset"
   rm -rf "$SET" && mkdir -p "$SET"
   for s in 16 32 128 256 512; do

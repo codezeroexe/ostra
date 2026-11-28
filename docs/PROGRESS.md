@@ -30,8 +30,8 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 - [x] Settings page behind a gear icon, light and dark toggle (dark by default), and hints that point at the controls (owner, 28 Nov; hints replace a setup wizard) (screenshots sent, waiting for the owner; untested: Windows)
 
 ## 3. App icon
-- [ ] Vector layers, PNGs, generator script, `ICON-COMPOSER.md`
-- [ ] `build-mac.sh`: `.icon` via `actool`, else `.icns`
+- [x] Vector layers, PNGs, generator script, `ICON-COMPOSER.md`
+- [x] `build-mac.sh`: `.icon` via `actool`, else `.icns` (Xcode 27.2 `actool` accepts `.icon`; tested with a throwaway one, `Ostra.icon` itself is still to be made by hand)
 
 ## 4. Phone apps
 
