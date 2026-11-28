@@ -1,10 +1,12 @@
 """Writes the layers for Icon Composer: SVGs (strokes converted to filled paths) and 1024 px PNGs.
 
 Run from anywhere: python3 assets/icon/make_layers.py  (needs Pillow)
-Also writes the Windows icon, desktop/src/Ostra.Desktop/Assets/ostra.ico.
+Also writes the Windows icon, desktop/src/Ostra.Desktop/Assets/ostra.ico (from Ostra.icon if it exists).
 Geometry is NavIcons.Mark, "M18,44 A19,19 0 1 1 46,44 M20,54 L44,54" on a 64 grid, stroke 6 as in assets/logo.
 """
 import math
+import subprocess
+import tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -79,15 +81,29 @@ background("background-dark", "#0B0B0D")
 
 
 def windows_icon():
-    """The same flat layers on a rounded tile that fills the slot (Windows has no safe-area margin)."""
-    tile = Image.open(OUT / "background-light.png").convert("RGBA")
-    tile.alpha_composite(Image.open(OUT / "foreground-ring.png"))
-    mask = Image.new("L", (4096, 4096), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, 4095, 4095], radius=920, fill=255)
-    tile.putalpha(mask.resize((1024, 1024), Image.LANCZOS))
+    """Windows shows the same logo as the Mac: Icon Composer's own rendering of Ostra.icon once it exists,
+    the flat layers on a rounded tile until then."""
+    document = OUT / "Ostra.icon"
+    if document.exists():
+        developer = subprocess.run(["xcode-select", "-p"], capture_output=True, text=True, check=True).stdout.strip()
+        ictool = Path(developer).parent / "Applications/Icon Composer.app/Contents/Executables/ictool"
+        with tempfile.TemporaryDirectory() as folder:
+            png = Path(folder) / "icon.png"
+            subprocess.run([ictool, document, "--export-image", "--output-file", png, "--platform", "macOS",
+                            "--rendition", "Default", "--width", "1024", "--height", "1024", "--scale", "1"],
+                           check=True, capture_output=True)
+            tile = Image.open(png).convert("RGBA")
+        # Windows has no safe-area margin: crop to the tile, ignoring its soft shadow.
+        tile = tile.crop(tile.getchannel("A").point(lambda a: 255 if a > 200 else 0).getbbox())
+    else:
+        tile = Image.open(OUT / "background-light.png").convert("RGBA")
+        tile.alpha_composite(Image.open(OUT / "foreground-ring.png"))
+        mask = Image.new("L", (4096, 4096), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, 4095, 4095], radius=920, fill=255)
+        tile.putalpha(mask.resize((1024, 1024), Image.LANCZOS))
     tile.resize((256, 256), Image.LANCZOS).save(
         OUT.parents[1] / "desktop/src/Ostra.Desktop/Assets/ostra.ico",
         sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
-
+    print("Windows icon from", "Ostra.icon" if document.exists() else "the flat layers")
 
 windows_icon()

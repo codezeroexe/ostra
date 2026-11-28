@@ -20,7 +20,13 @@ The layers are in this folder. To regenerate them: `python3 assets/icon/make_lay
 5. Still in Dark, select the ring layer and give it the dark variant: either set its fill to `#4F6BFF`, or drag `foreground-ring-dark.svg` in as its image for Dark only.
 6. Check **Mono** and **Tinted** in the same switcher. The ring and the base line should stay clearly visible. Adjust nothing else.
 7. Save as `assets/icon/Ostra.icon` (File, Save).
-8. Rebuild:
+8. Give Windows the same logo, then commit `desktop/src/Ostra.Desktop/Assets/ostra.ico`:
+
+   ```bash
+   python3 assets/icon/make_layers.py
+   ```
+
+9. Rebuild:
 
    ```bash
    cd desktop && ./build-mac.sh
