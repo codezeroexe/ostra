@@ -136,6 +136,18 @@
     <Style Selector="TextBlock.mono, TextBlock.amount">
       <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
     </Style>
+    <!-- Small status chip (Active, Dr, Cr...): neutral by default, green when "positive". -->
+    <Style Selector="Border.chip">
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="Background" Value="{DynamicResource VaTile}" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.chip.positive"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /></Style>
+    <Style Selector="Border.chip.positive TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Border.chip TextBlock"><Setter Property="FontSize" Value="12" /><Setter Property="FontWeight" Value="Medium" /></Style>
+
     <!-- Amount chip: tinted capsule, green for money in, red for money out; other vouchers stay plain. -->
     <Style Selector="Border.amountchip">
       <Setter Property="CornerRadius" Value="11" />

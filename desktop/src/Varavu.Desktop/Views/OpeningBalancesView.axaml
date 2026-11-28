@@ -5,18 +5,21 @@
              x:DataType="vm:OpeningBalancesViewModel"
              x:Name="Root">
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Spacing="8">
+    <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,12">
       <TextBlock Classes="h1" Text="{Binding Heading}" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="Financial year (FY)" VerticalAlignment="Center" />
-        <TextBox Text="{Binding YearLabel}" Width="100" AutomationProperties.Name="Financial year, like 2026-27" />
-        <Button Content="Show" Command="{Binding LoadYearCommand}" />
-        <TextBlock Text="Balances as on" VerticalAlignment="Center" Margin="24,0,0,0" />
-        <TextBox Text="{Binding BooksBeginText}" Width="120" AutomationProperties.Name="Balances as on date, dd/mm/yyyy" />
-        <Button Content="Set date" Command="{Binding SetBooksBeginCommand}" />
-      </StackPanel>
+      <Border Classes="card" Padding="14,10">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Classes="muted" Text="Financial year" VerticalAlignment="Center" />
+          <TextBox Text="{Binding YearLabel}" Width="100" AutomationProperties.Name="Financial year, like 2026-27" />
+          <Button Content="Show" Command="{Binding LoadYearCommand}" />
+          <Border Classes="divider" Width="1" Height="20" BorderThickness="1,0,0,0" Margin="12,0" />
+          <TextBlock Classes="muted" Text="Balances as on" VerticalAlignment="Center" />
+          <TextBox Text="{Binding BooksBeginText}" Width="120" AutomationProperties.Name="Balances as on date, dd/mm/yyyy" />
+          <Button Content="Set date" Command="{Binding SetBooksBeginCommand}" />
+        </StackPanel>
+      </Border>
       <TextBlock Classes="muted" Text="{Binding VoucherInfo}" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding Totals}" />
+      <Border Classes="chip" HorizontalAlignment="Left" Padding="12,5"><TextBlock Text="{Binding Totals}" /></Border>
     </StackPanel>
 
     <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
@@ -40,16 +43,18 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:OpeningGroupViewModel">
             <StackPanel Margin="0,0,0,12">
-              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-                <TextBlock Text="{Binding Title}" FontWeight="Medium" />
-                <TextBlock Grid.Column="1" Classes="amount" Text="{Binding Subtotal}" Margin="0,0,24,0" />
-              </Grid>
+              <Border Classes="groupbar" Margin="0,0,0,4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="rowtitle" Text="{Binding Title}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="amount" Text="{Binding Subtotal}" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
               <ItemsControl ItemsSource="{Binding Rows}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:OpeningRowViewModel">
                     <StackPanel Margin="0,1">
                       <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Width="70" Text="{Binding Code}" VerticalAlignment="Center" />
+                        <TextBlock Classes="mono" Width="70" Margin="12,0,0,0" Text="{Binding Code}" VerticalAlignment="Center" />
                         <TextBlock Width="320" Text="{Binding Name}" VerticalAlignment="Center" />
                         <TextBox Width="170" HorizontalContentAlignment="Right" PlaceholderText="0.00" Text="{Binding AmountText}"
                                  Classes.invalid="{Binding HasAmountError}" AutomationProperties.Name="{Binding AutomationName}" />

@@ -10,6 +10,9 @@ namespace Varavu.ViewModels;
 public sealed record AccountRow(long Id, string Code, string Name, string Group, string NormalSide, bool IsActive, bool IsSystem)
 {
     public string State => IsSystem ? "System" : IsActive ? "Active" : "Inactive";
+
+    /// <summary>An ordinary account in use (shown with a green chip).</summary>
+    public bool IsPlainActive => IsActive && !IsSystem;
 }
 
 /// <summary>Chart of Accounts (§4): list, add, rename/regroup, deactivate, delete unused.</summary>
