@@ -5,12 +5,12 @@ Status: draft. Each section lists the options, then the recommendation. Mark any
 ## 0. Shape of the system
 
 - **PC (Windows)** is the ledger. The desktop app is built with Avalonia, so it also runs on macOS for development and design review; it ships to the PC as a single `Ostra.exe`. It owns the database, posts vouchers, assigns voucher numbers, runs reports and year-end.
-- **Phone (Android)** only captures. It never edits or deletes the ledger. It writes new entries to Drive and reads a snapshot the PC leaves for it.
-- **Google Drive `appDataFolder`** is the mailbox between them. It is a hidden, app-private folder in the user's own Drive. No server of ours.
+- **Phone (iOS, then Android)** only captures. It never edits or deletes the ledger. It sends new entries to the PC and reads a snapshot the PC returns.
+- **Home Wi-Fi** carries the sync. No Google account, no Drive, no server on the internet. See §4.
 
 ```
-Phone ──writes──> appDataFolder/outbox/<uuid>.json ──PC imports──> sync_inbox ──review──> vouchers
-Phone <──reads─── appDataFolder/snapshot.json      <──PC writes───  balances, reminders, accounts
+Phone ──POST /v1/entries──> PC: sync_inbox ──review──> vouchers
+Phone <──GET /v1/snapshot─── PC: balances, reminders, accounts
 ```
 
 ---
@@ -94,12 +94,12 @@ Money columns are INTEGER paise. `created_at` / `updated_at` exist on every tabl
 
 | Option | Notes |
 |---|---|
-| **A. One JSON file per entry (recommended)** | `outbox/<uuid>.json`. Each file is written once and never touched again. Two phones, a retry, or a half-finished upload cannot corrupt anything else. Easy to read, easy to debug. |
-| B. One growing JSON/CSV file | Every write rewrites the whole file. Drive has no locking, so two writers lose data. |
-| C. A SQLite file on Drive | Corrupts if both sides touch it; Drive syncs whole files. |
+| **A. One JSON document per entry (recommended)** | Each entry is written once and never changed. A retry or a half-finished send cannot corrupt anything else. Easy to read, easy to debug. |
+| B. One growing JSON/CSV file | Every write rewrites the whole file. Two writers lose data. |
+| C. A SQLite file on Drive | Corrupts if both sides touch it. |
 | D. Protobuf or other binary | Smaller, but harder to inspect and the volume here is tiny. |
 
-### Recommended entry file
+### Recommended entry (the body of `POST /v1/entries`)
 
 ```json
 {
@@ -122,64 +122,83 @@ Money columns are INTEGER paise. `created_at` / `updated_at` exist on every tabl
 
 - `kind` values for v1: `expense`, `income`, `transfer`, `note` (free text the PC turns into a voucher by hand).
 - `account_code` values come from the snapshot's account list, so the phone shows real accounts in its pickers. If the phone is offline and has no snapshot yet, it may leave codes empty and the PC fills them in at review.
-- The phone keeps its own copy in Room with a `uploaded` flag, and retries uploads until Drive confirms.
+- The phone keeps its own copy in Room with a `uploaded` flag, and retries until the PC confirms.
 - `schema_version` lets the PC read old files after the format changes.
 
 ---
 
-## 4. How the phone writes to Drive
+## 4. Home Wi-Fi sync
 
-| Option | Notes |
-|---|---|
-| **A. Write locally first, upload in the background (recommended)** | Save to Room instantly (works offline), then a WorkManager job uploads pending files when online. The entry is never lost if the network drops. |
-| B. Upload directly on save | Fails offline; the user would see errors at the market. |
+Entries are saved on the phone first, so nothing needs the PC to be on. When the phone has something to send and is on the same network as the PC, it contacts the PC once, sends, fetches the snapshot and stops. There is no polling loop on either side.
 
-Details:
-- Auth: Google Sign-In with only the `drive.appdata` scope. That scope sees nothing else in the Drive.
-- Upload as `outbox/<uuid>.json`. Before uploading, check whether a file with that name already exists (a retry after a lost response), and skip if so.
-- Mark the Room row uploaded only after Drive returns success.
+### PC side
+
+- The app listens only while it is open, on HTTPS port 47615 (any free port if that one is taken).
+- It accepts connections from the local network only: loopback, link-local and private addresses in the same subnet as one of its own interfaces. Everything else is closed before the request is read.
+- It advertises `_ostra._tcp` over Bonjour/mDNS with TXT `id=<server_id>`, so a changed IP address does not break pairing.
+- TLS uses a self-signed certificate made on first use. Its private key is a user-only file in the app data folder, never in the database.
+
+### Pairing (once per phone)
+
+1. The user sets a sync password on the PC, then chooses "Pair a phone". The PC shows a QR code:
+   `{"v":1,"server_id":"<uuid>","name":"<PC name>","hosts":["192.168.1.5"],"port":47615,"cert_sha256":"<hex of the DER certificate's SHA-256>","pair_code":"<random>"}`
+2. The code works once and expires after 5 minutes.
+3. The phone scans it, asks for the sync password and sends `POST /v1/pair`. From the first request the phone accepts only the certificate with that fingerprint.
+4. The PC returns a random token for that device. The phone keeps it in the Keychain/Keystore; the PC keeps only its SHA-256 hash and can revoke it. The password itself is stored only as a PBKDF2 hash.
+
+### API (JSON, `schema_version` 1)
+
+| Call | Auth | Body | Answer |
+|---|---|---|---|
+| `POST /v1/pair` | none | `{pair_code, password, device_id, device_name}` | 200 `{token, server_id, name}`. 403 wrong password (5 wrong tries cancel the code), 410 code used or expired |
+| `POST /v1/entries` | `Authorization: Bearer <token>` | one entry (§3) | 200 `{uuid, status: "received" or "duplicate"}`; 422 `{uuid, status: "rejected", reason}`; 400 not JSON; 413 over 64 KB |
+| `GET /v1/snapshot` | bearer | none | 200 the snapshot (§6) |
+
+A missing, unknown or revoked token gets 401: the phone must pair again.
+
+### Phone side
+
+- Send when an entry is saved, when the app opens, and in a background refresh when the system allows one. Background runs are best effort, so "sync on arriving home" is not guaranteed until the app is opened.
+- Find the PC by Bonjour (`server_id`), falling back to the last known `hosts`. If it is not found, stop and keep the entries waiting.
+- Send entries one by one, then fetch the snapshot. Mark an entry sent only on `received`, `duplicate` or `rejected`.
+- iOS needs `NSLocalNetworkUsageDescription` and `NSBonjourServices`.
 
 ---
 
-## 5. How the PC reads
+## 5. How the PC receives
 
-| Option | Notes |
-|---|---|
-| **A. Poll on open + a "Sync now" button + every 15 minutes while open (recommended)** | Simple and enough for a household. |
-| B. Drive push notifications | Needs a public webhook server. Not worth it. |
+1. Check the token, then validate the entry against `schema_version`.
+2. `INSERT INTO sync_inbox` with its `uuid`. The UNIQUE constraint turns a re-send into `duplicate`, so nothing is imported twice.
+3. A failing entry is stored as rejected with its reason, so nothing vanishes silently.
+4. The user reviews the Inbox and posts each entry as a voucher.
 
-Steps for each sync:
-1. List `outbox/` in appDataFolder.
-2. For each file: download, validate against `schema_version`, then `INSERT INTO sync_inbox` with its `uuid`. The UNIQUE constraint means a file already imported is skipped quietly.
-3. Only after the insert commits, move the file to `processed/` (in Drive, change its parent). If the PC crashes between step 2 and 3, the next sync re-reads the file, the insert is skipped by the uuid, and the move happens then. Nothing is imported twice.
-4. Files that fail validation go to `rejected/` with the reason logged, so nothing vanishes silently.
-5. The Inbox screen shows `pending` items. Dad reviews, edits accounts if needed, and posts. Posting creates the voucher, assigns its number, and sets the inbox row to `posted`.
-6. Optionally delete `processed/` files older than 90 days to keep Drive tidy.
+Backups stay local (the existing Backup and restore).
 
 ---
 
 ## 6. PC → phone snapshot
 
-| Option | Notes |
-|---|---|
-| **A. One `snapshot.json`, replaced each sync (recommended)** | The phone only ever needs the latest view. Small file. |
-| B. Per-account files | More requests, no benefit. |
-
-Contents:
+Built fresh for each `GET /v1/snapshot`.
 
 ```json
 {
   "schema_version": 1,
   "generated_at": "2026-11-25T17:00:00Z",
   "fy": "2026-27",
-  "accounts": [ { "code": "5102", "name": "Groceries", "group": "Household", "nature": "Dr", "kind": "expense" } ],
+  "accounts": [ { "code": "5102", "name": "Groceries", "group": "Household", "nature": "Dr", "kind": "expense", "uses": 12 } ],
   "balances": [ { "code": "1001", "name": "Cash in hand", "balance_paise": 1234500, "side": "Dr" } ],
-  "reminders": [ { "title": "Home loan EMI", "due_date": "2026-12-05", "amount_paise": 2345600 } ],
+  "month": { "period": "2026-11", "income_paise": 8500000, "expense_paise": 3120000 },
+  "budgets": [ { "name": "Groceries", "period": "month", "budget_paise": 1000000, "actual_paise": 920000, "state": "near" } ],
+  "reminders": [ { "id": "EMI:3:2026-12-05", "kind": "EMI", "title": "Home loan", "due_date": "2026-12-05", "amount_paise": 2345600 } ],
   "inbox_status": [ { "uuid": "6f1c...", "status": "posted", "number": "PMT/2026-27/00042" } ]
 }
 ```
 
-`inbox_status` lets the phone show "posted as PMT/2026-27/00042" next to an entry it sent. The PC writes to a temporary name and renames, so the phone never reads a half-written snapshot.
+- `accounts`: active only. `kind` is `cash`, `bank`, `income`, `expense`, `asset`, `liability` or `equity`. In the "Cash and bank" group, a name containing "cash" is `cash`, otherwise `bank`. `uses` counts posted voucher lines.
+- `balances`: cash and bank accounts only; unsigned, with `side`.
+- `month` totals may be negative. `budgets` are those covering today; `state` is `ok`, `near` or `over`.
+- `reminders`: everything due within 60 days, overdue included, unpaid only. `kind` is `Reminder`, `EMI`, `Payment`, `Receipt` or `Card`; `amount_paise` may be null. Loans and recurring items list only their next occurrence.
+- `inbox_status`: that device's entries; `status` is `pending`, `posted` (with `number`) or `rejected` (with `reason`).
 
 ---
 
@@ -215,7 +234,7 @@ Steps:
 ## 9. Open questions for you
 
 1. Two users (you and Dad) or one? This decides whether `users` and PINs are needed in v1.
-2. Should the phone also capture photos of bills? That would add an `attachments/` folder on Drive and a table on the PC.
+2. Should the phone also capture photos of bills? That would add an upload call for attachments and a table on the PC.
 3. Is GST tracking needed, or is this purely household? (Assumed household, no GST.)
 
 ---

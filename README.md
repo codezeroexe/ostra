@@ -7,7 +7,7 @@ A personal double-entry accounting app.
 - `docs/` — the spec. Start with [docs/SPEC.md](docs/SPEC.md).
 - `assets/logo/` — logo files.
 
-Sync runs through Google Sign-In and the Google Drive `appDataFolder`. The phone only adds entries; the PC owns the ledger.
+Sync runs over the home Wi-Fi between a paired phone and the open desktop app, with no cloud account (docs/SPEC.md §4). The phone only adds entries; the PC owns the ledger.
 
 ## Desktop app
 
@@ -56,4 +56,4 @@ Phase 1 (accounting foundation): chart of accounts, opening balances, voucher en
 
 Phase 2: reports (trial balance, ledger extract, ledger enquiry across accounts and years, income and expenditure with last year's figures, assets and liabilities), each exportable to PDF and Excel; bills and reminders (reminders, loan EMIs, recurring payments and receipts, credit-card statements), each of which can be marked paid or turned into a voucher; monthly and yearly budgets with over and near-limit warnings; a Needs attention panel on the dashboard.
 
-Not built yet: Excel import, login and roles, an audit trail screen, Google Drive backup, and the Android app (see spec).
+Not built yet: Excel import, login and roles, an audit trail screen, Wi-Fi phone sync, and the phone apps (see spec).
