@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Varavu.Core;
 using Varavu.Core.Domain;
 using Varavu.Core.Services;
@@ -16,6 +18,33 @@ public sealed partial class DashboardViewModel : PageViewModel
     }
 
     public IReadOnlyList<BalanceRow> CashAndBank { get; private set; } = Array.Empty<BalanceRow>();
+
+    private const int CashCardsShown = 6;
+
+    [ObservableProperty]
+    private bool _cashExpanded;
+
+    /// <summary>The account cards on the dashboard: the first six, or all of them once expanded.</summary>
+    public IReadOnlyList<BalanceRow> ShownCash => CashExpanded ? CashAndBank : CashAndBank.Take(CashCardsShown).ToList();
+
+    public bool HasMoreCash => CashAndBank.Count > CashCardsShown;
+
+    public string CashToggleText => CashExpanded ? "Show fewer" : $"Show all {CashAndBank.Count} accounts";
+
+    public string CashHeading => CashAndBank.Count == 1 ? "CASH AND BANK  ·  1 ACCOUNT" : $"CASH AND BANK  ·  {CashAndBank.Count} ACCOUNTS";
+
+    partial void OnCashExpandedChanged(bool value) => RefreshCash();
+
+    [RelayCommand]
+    private void ToggleCash() => CashExpanded = !CashExpanded;
+
+    private void RefreshCash()
+    {
+        OnPropertyChanged(nameof(ShownCash));
+        OnPropertyChanged(nameof(HasMoreCash));
+        OnPropertyChanged(nameof(CashToggleText));
+        OnPropertyChanged(nameof(CashHeading));
+    }
 
     /// <summary>The figures along the top: cash and bank, income, expense, surplus.</summary>
     public IReadOnlyList<Kpi> Kpis { get; private set; } = Array.Empty<Kpi>();
@@ -76,11 +105,17 @@ public sealed partial class DashboardViewModel : PageViewModel
         }
         else
         {
-            long? cashGroup = _books.Accounts.FindAccountByCode("1001")?.GroupId;
+            // Every cash or bank account, including those in sub-groups (wallets, a second bank, a post office account...).
+            // Accounts with money first, largest first; empty ones last.
+            var groupNames = _books.Accounts.ListGroups().ToDictionary(g => g.Id, g => g.Name);
             List<AccountBalance> cash = _books.Ledger.Balances(shown.Id)
-                .Where(b => b.Account.GroupId == cashGroup)
+                .Where(b => _books.Accounts.IsCashOrBank(b.Account))
+                .OrderBy(b => b.Net.IsZero ? 1 : 0)
+                .ThenByDescending(b => b.Net.Rupees)
                 .ToList();
-            CashAndBank = cash.Select(BalanceRow.From).ToList();
+            // The group is only worth showing on a card when the accounts are spread over more than one group.
+            bool several = cash.Select(b => b.Account.GroupId).Distinct().Count() > 1;
+            CashAndBank = cash.Select(b => BalanceRow.From(b, several ? groupNames.GetValueOrDefault(b.Account.GroupId, string.Empty) : string.Empty)).ToList();
 
             IReadOnlyList<MonthlyResult> monthly = _books.Ledger.Monthly(shown.Year);
             Money income = monthly.Aggregate(Money.Zero, (sum, m) => sum + m.Income);
@@ -133,6 +168,7 @@ public sealed partial class DashboardViewModel : PageViewModel
         OnPropertyChanged(nameof(Notice));
         OnPropertyChanged(nameof(HasNotice));
         OnPropertyChanged(nameof(CashAndBank));
+        RefreshCash();
         OnPropertyChanged(nameof(Recent));
         OnPropertyChanged(nameof(Kpis));
         OnPropertyChanged(nameof(Months));
@@ -163,8 +199,11 @@ public sealed record CategoryPoint(string Name, decimal Amount)
     public string AmountText { get; init; } = string.Empty;
 }
 
-public sealed record BalanceRow(string Code, string Name, string Balance)
+public sealed record BalanceRow(string Code, string Name, string Balance, string Group = "")
 {
-    public static BalanceRow From(AccountBalance b) =>
-        new(b.Account.Code, b.Account.Name, b.Closing.ToDisplayString() + " " + b.ClosingSide);
+    /// <summary>"1101 · Cash and bank": the code, and the group when it is worth saying.</summary>
+    public string Caption => Group.Length == 0 ? Code : $"{Code}  ·  {Group}";
+
+    public static BalanceRow From(AccountBalance b, string group = "") =>
+        new(b.Account.Code, b.Account.Name, b.Closing.ToDisplayString() + " " + b.ClosingSide, group);
 }

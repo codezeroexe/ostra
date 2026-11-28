@@ -604,6 +604,34 @@ public class OpeningBalancesPageTests
 
 public class DashboardTests
 {
+    [Fact]
+    public void Many_cash_and_bank_accounts_including_subgroup_ones_are_listed_and_folded_after_six()
+    {
+        using Books books = Helpers.NewBooks();
+        books.Fund();
+        long cashBankGroup = books.Accounts.FindAccountByCode("1001")!.GroupId;
+        AccountGroup wallets = books.Accounts.CreateGroup("Wallets", GroupNature.Asset, cashBankGroup);
+        long income = books.Accounts.FindAccountByCode("4002")!.Id;
+        for (int i = 1; i <= 6; i++)
+        {
+            long group = i % 2 == 0 ? wallets.Id : cashBankGroup;
+            Account acc = books.Accounts.CreateAccount("11" + (10 + i), "Account " + i, group);
+            books.Vouchers.Post(VoucherDraft.New(VoucherType.RCT, new DateOnly(2026, 11, 3), "Top up " + i,
+                DraftLine.Dr(acc.Id, Money.FromRupees(100 * i), PaymentMode.Bank), DraftLine.Cr(income, Money.FromRupees(100 * i))));
+        }
+
+        var vm = new DashboardViewModel(books);
+        vm.Refresh();
+        Assert.Equal(8, vm.CashAndBank.Count);
+        Assert.Contains(vm.CashAndBank, r => r.Name == "Account 2" && r.Group == "Wallets");
+        Assert.Equal(6, vm.ShownCash.Count);
+        Assert.True(vm.HasMoreCash);
+        Assert.Equal("Show all 8 accounts", vm.CashToggleText);
+        vm.ToggleCashCommand.Execute(null);
+        Assert.Equal(8, vm.ShownCash.Count);
+        Assert.Equal("Show fewer", vm.CashToggleText);
+    }
+
     // F4 stopgap
     [Fact]
     public void After_1_April_the_dashboard_still_shows_last_years_closing_balances()
@@ -618,6 +646,8 @@ public class DashboardTests
         Assert.Contains("Nothing posted in 2027-28 yet", vm.Summary, StringComparison.Ordinal);
         Assert.Contains("closing position of 2026-27", vm.Summary, StringComparison.Ordinal);
         Assert.Contains(vm.CashAndBank, r => r.Name == "Cash in hand" && r.Balance == "₹1,00,000.00 Dr");
+        Assert.Equal("CASH AND BANK  ·  2 ACCOUNTS", vm.CashHeading);
+        Assert.False(vm.HasMoreCash);
     }
 }
 
