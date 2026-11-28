@@ -15,31 +15,46 @@
       <TextBox Text="{Binding ToText}" PlaceholderText="To dd/mm/yyyy" Width="130" AutomationProperties.Name="To date" />
       <CheckBox Content="Show void" IsChecked="{Binding IncludeVoid}" />
     </StackPanel>
-    <DataGrid Grid.Row="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+    <DataGrid Grid.Row="2" RowHeight="54" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True" >
       <DataGrid.Columns>
-        <DataGridTextColumn x:DataType="vm:VoucherRow" FontFamily="{DynamicResource MonoFont}" Header="Number" Binding="{Binding Number}" Width="172" />
-        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Date" Width="112">
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Date" Width="112" SortMemberPath="Date">
           <DataTemplate x:DataType="vm:VoucherRow">
-            <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+            <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
               <TextBlock Classes="mono" Text="{Binding Date}" />
               <TextBlock Classes="caption mono" Text="{Binding Time}" />
             </StackPanel>
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Type" Binding="{Binding Type}" Width="86" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Particulars" Binding="{Binding Particulars}" Width="*" MinWidth="180" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Narration" Binding="{Binding Narration}" Width="1.4*" MinWidth="220" />
-        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Amount" Width="124">
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Voucher" Width="190" SortMemberPath="Number">
           <DataTemplate x:DataType="vm:VoucherRow">
-            <TextBlock Classes="amount" Text="{Binding Signed}" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
+              <TextBlock Text="{Binding Type}" />
+              <TextBlock Classes="caption mono" Text="{Binding Number}" />
+            </StackPanel>
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Status" Binding="{Binding Status}" Width="76" />
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Details" Width="*" MinWidth="260" SortMemberPath="Narration">
+          <DataTemplate x:DataType="vm:VoucherRow">
+            <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
+              <TextBlock Text="{Binding Narration}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="caption" Text="{Binding Particulars}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DataTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Amount" Width="140">
+          <DataTemplate x:DataType="vm:VoucherRow">
+            <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2" HorizontalAlignment="Right">
+              <TextBlock Classes="amount" Text="{Binding Signed}" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}" HorizontalAlignment="Right" />
+              <TextBlock Classes="caption negative" Text="Void" HorizontalAlignment="Right" IsVisible="{Binding IsVoid}" />
+            </StackPanel>
+          </DataTemplate>
+        </DataGridTemplateColumn>
       </DataGrid.Columns>
     </DataGrid>
-    <StackPanel Grid.Row="3" Spacing="8" Margin="0,12,0,0">
-      <TextBlock Text="{Binding SelectedDetail}" FontFamily="{DynamicResource MonoFont}" />
+    <StackPanel Grid.Row="3" Spacing="12" Margin="0,12,0,0">
+      <Border Classes="divider" Height="1" BorderThickness="0,1,0,0" />
+      <TextBlock Text="{Binding SelectedDetail}" FontFamily="{DynamicResource MonoFont}" FontSize="12" LineHeight="20" />
       <TextBlock Text="{Binding ChangeBlockedReason}" Classes="muted" IsVisible="{Binding HasChangeBlockedReason}" TextWrapping="Wrap" />
       <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
       <StackPanel Orientation="Horizontal" Spacing="8">

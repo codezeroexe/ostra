@@ -59,8 +59,9 @@
     </Style>
     <!-- Data tables: 40px rows, no grid lines or zebra, hover fill, muted header (reference §4, §5). -->
     <Style Selector="DataGrid">
-      <Setter Property="RowHeight" Value="40" />
-      <Setter Property="GridLinesVisibility" Value="None" />
+      <Setter Property="RowHeight" Value="48" />
+      <Setter Property="GridLinesVisibility" Value="Horizontal" />
+      <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource VaDivider}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="Background" Value="Transparent" />
     </Style>
