@@ -142,7 +142,6 @@ struct OnboardingView: View {
             Task {
                 _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
                 store.finishOnboarding()
-                await store.sync()
             }
         }
     }

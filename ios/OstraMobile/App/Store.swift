@@ -148,6 +148,7 @@ final class Store {
     func finishOnboarding() {
         UserDefaults.standard.set(true, forKey: "onboarded")
         withAnimation(Motion.spring) { onboarded = true }
+        Task { await sync() }
     }
 
     func restartOnboarding() {
@@ -156,15 +157,18 @@ final class Store {
 
     /// One shot: send what is waiting, fetch the snapshot, stop.
     func sync() async {
-        guard !demo, let pairing = Pairing.load() else { return }
+        guard !demo, Pairing.load() != nil else { return }
         // An entry saved while a sync is running gets its own pass afterwards.
         if syncing { syncAgain = true; return }
         syncing = true
         defer { syncing = false }
         repeat {
             syncAgain = false
+            // Read each pass: the phone may have been paired again meanwhile.
+            guard let pairing = Pairing.load() else { return }
             do {
                 let client = try await SyncClient.connect(pairing)
+                defer { client.close() }
                 for item in try context.fetch(FetchDescriptor<OutboxItem>(predicate: #Predicate { $0.state == "waiting" },
                                                                           sortBy: [SortDescriptor(\.createdAt)])) {
                     do {
@@ -176,7 +180,7 @@ final class Store {
                         continue  // one entry the computer cannot take must not hold back the rest
                     }
                 }
-                try apply(try await client.snapshot())
+                try await apply(try await client.snapshot())
                 needsPairing = false
             } catch SyncError.unpaired {
                 needsPairing = true
@@ -187,7 +191,7 @@ final class Store {
         } while syncAgain
     }
 
-    private func apply(_ data: Data) throws {
+    private func apply(_ data: Data) async throws {
         let new = try Snapshot.decode(data)
         try FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
         try data.write(to: Self.file, options: .atomic)
@@ -203,7 +207,8 @@ final class Store {
             syncedAt = .now
         }
         UserDefaults.standard.set(Date.now, forKey: "syncedAt")
-        Task { await schedule(new.reminders) }
+        // Awaited, so a background run does not end before the notifications are in place.
+        await schedule(new.reminders)
     }
 
     /// Replace this phone's due notifications with what the snapshot says now.

@@ -68,6 +68,7 @@ struct SyncClient {
             "pair_code": code.pair_code, "password": password, "device_id": deviceId, "device_name": deviceName,
         ])
         let session = pinned(code.cert_sha256)
+        defer { session.finishTasksAndInvalidate() }
         for host in await candidates(serverId: code.server_id, hosts: code.hosts, port: code.port) {
             let client = SyncClient(base: host, token: nil, session: session)
             guard let (data, status) = try? await client.call("v1/pair", body: body) else { continue }
@@ -86,22 +87,22 @@ struct SyncClient {
         throw SyncError.notFound
     }
 
-    /// The first address that answers; fetching nothing but proving it is the paired computer.
+    /// The first address that answers at all. Any answer over the pinned connection counts, so a fault
+    /// in the snapshot never stops entries from being sent.
     static func connect(_ pairing: Pairing) async throws -> SyncClient {
         let session = pinned(pairing.certSHA256)
         for base in await candidates(serverId: pairing.serverId, hosts: pairing.hosts, port: pairing.port) {
             let client = SyncClient(base: base, token: pairing.token, session: session)
-            do {
-                _ = try await client.snapshot()
-                return client
-            } catch SyncError.unpaired {
-                throw SyncError.unpaired
-            } catch {
-                continue
-            }
+            guard let (_, status) = try? await client.call("v1/snapshot", body: nil) else { continue }
+            if status == 401 { session.finishTasksAndInvalidate(); throw SyncError.unpaired }
+            return client
         }
+        session.finishTasksAndInvalidate()
         throw SyncError.notFound
     }
+
+    /// A session keeps its delegate until it is invalidated.
+    func close() { session.finishTasksAndInvalidate() }
 
     /// Returns why the computer rejected the entry, or nil when it has it.
     func send(_ entry: Data) async throws -> String? {

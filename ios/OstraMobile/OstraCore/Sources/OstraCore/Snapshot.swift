@@ -63,9 +63,12 @@ public struct Snapshot: Codable, Equatable, Sendable {
     }
 
     /// What is left, spread over the days remaining in the month, today included.
-    public func perDayPaise(now: Date, calendar: Calendar = .current) -> Int {
-        guard let days = calendar.range(of: .day, in: .month, for: now)?.count else { return 0 }
-        return max(0, leftPaise) / (days - calendar.component(.day, from: now) + 1)
+    /// Nil once the month has rolled over since the last sync.
+    public func perDayPaise(now: Date, calendar: Calendar = .current) -> Int? {
+        let g = Day.gregorian(calendar)
+        guard Day.string(now, calendar: g).hasPrefix(month.period),
+              let days = g.range(of: .day, in: .month, for: now)?.count else { return nil }
+        return max(0, leftPaise) / (days - g.component(.day, from: now) + 1)
     }
 
     /// Cash or bank total; a credit balance counts against it.

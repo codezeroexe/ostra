@@ -102,6 +102,8 @@ struct AddExpenseView: View {
             TextField("Note (optional)", text: $note)
                 .focused($typingNote)
                 .submitLabel(.done)
+                // The computer refuses entries over 64 KB.
+                .onChange(of: note) { _, new in if new.count > 200 { note = String(new.prefix(200)) } }
                 .card(padding: 12)
 
             Spacer(minLength: 0)

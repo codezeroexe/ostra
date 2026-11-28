@@ -60,6 +60,7 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(s.history)
         XCTAssertEqual(s.leftPaise, 3_269_000)
         XCTAssertEqual(s.perDayPaise(now: date("2026-11-28T06:00:00Z"), calendar: ist), 1_089_666)
+        XCTAssertNil(s.perDayPaise(now: date("2026-12-02T06:00:00Z"), calendar: ist))
         XCTAssertEqual(s.total(kind: "cash"), 1_234_500)
         XCTAssertEqual(s.total(kind: "bank"), -100)
         XCTAssertEqual(s.expenseAccounts.map(\.code), ["5103", "5102"])
@@ -79,6 +80,7 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(planned[1].fire.day, 2)
         XCTAssertEqual(planned[1].fire.month, 12)
         XCTAssertEqual(planned[1].fire.hour, 9)
+        XCTAssertEqual(planned[1].fire.calendar?.identifier, .gregorian)
         XCTAssertEqual(ReminderPlan.stale(pending: ["ostra.due.Payment:9:2026-11-30.due", planned[0].id, "other"], planned: planned),
                        ["ostra.due.Payment:9:2026-11-30.due"])
     }

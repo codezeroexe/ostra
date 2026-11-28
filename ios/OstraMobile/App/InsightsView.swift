@@ -16,7 +16,8 @@ struct InsightsView: View {
             .rise(0)
 
             if let s = store.snapshot {
-                let months = Array((s.history ?? [s.month]).suffix(6))
+                // The computer may send an empty history.
+                let months = s.history.flatMap { $0.isEmpty ? nil : Array($0.suffix(6)) } ?? [s.month]
                 bars(months, picked: months.first { $0.period == picked } ?? months.last!).rise(1)
                 if let spend = s.expenseByAccount {
                     whereItWent(s, spend).rise(2)

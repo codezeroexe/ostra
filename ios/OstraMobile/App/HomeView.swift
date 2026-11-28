@@ -26,10 +26,10 @@ struct HomeView: View {
                     .rise(1)
             }
 
-            if !sent.isEmpty {
+            if !shown.isEmpty {
                 Text("Sent from this phone").font(.system(size: 15, weight: .semibold)).rise(4)
                 VStack(spacing: 0) {
-                    ForEach(Array(sent.prefix(10).enumerated()), id: \.element.uuid) { index, item in
+                    ForEach(Array(shown.enumerated()), id: \.element.uuid) { index, item in
                         if index > 0 { Divider().overlay(Theme.line) }
                         row(item)
                     }
@@ -40,6 +40,12 @@ struct HomeView: View {
                 .rise(4)
             }
         }
+    }
+
+    /// Everything waiting or rejected, however old, plus the ten latest the computer has taken.
+    private var shown: [OutboxItem] {
+        let recent = Set(sent.filter { $0.state == "sent" }.prefix(10).map(\.uuid))
+        return sent.filter { $0.state != "sent" || recent.contains($0.uuid) }
     }
 
     private func hero(_ s: Snapshot) -> some View {
@@ -65,7 +71,8 @@ struct HomeView: View {
                 figure("Bank", Money.format(s.total(kind: "bank")))
                 Spacer(minLength: 6)
                 // Whole rupees, rounded down: never suggest more than is left.
-                figure("Per day left", Money.format(s.perDayPaise(now: store.now) / 100 * 100, decimals: false))
+                figure("Per day left", s.perDayPaise(now: store.now)
+                    .map { Money.format($0 / 100 * 100, decimals: false) } ?? "-")
             }
         }
         .card(padding: 18)

@@ -26,12 +26,15 @@ public enum ReminderPlan {
                 guard let day = cal.date(byAdding: .day, value: offset, to: due),
                       let fire = cal.date(bySettingHour: 9, minute: 0, second: 0, of: day),
                       fire > now else { continue }
+                var components = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+                // Without this the trigger reads the numbers in the phone's own calendar.
+                components.calendar = cal
                 let amount = item.amountPaise.map { Money.format($0) + ", " } ?? ""
                 planned.append(PlannedNotification(
                     id: "\(prefix)\(item.id).\(suffix)",
                     title: "\(item.title) due \(when)",
                     body: amount + due.formatted(.dateTime.day().month(.abbreviated)),
-                    fire: cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)))
+                    fire: components))
                 added = true
             }
             if added { items += 1 }
