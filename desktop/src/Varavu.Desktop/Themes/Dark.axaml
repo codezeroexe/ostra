@@ -11,7 +11,7 @@
   <SolidColorBrush x:Key="VaMuted" Color="#8C8C92" />
   <SolidColorBrush x:Key="VaPlaceholder" Color="#8A8A90" />
   <SolidColorBrush x:Key="VaAccent" Color="#4663F0" />
-  <SolidColorBrush x:Key="VaBrand" Color="#7C95FF" />
+  <SolidColorBrush x:Key="VaBrand" Color="#4F6BFF" />
   <SolidColorBrush x:Key="VaAccentHover" Color="#5873F5" />
   <SolidColorBrush x:Key="VaAccentPressed" Color="#3A55D8" />
   <SolidColorBrush x:Key="VaOnAccent" Color="#FFFFFF" />
@@ -121,7 +121,7 @@
   <SolidColorBrush x:Key="CheckBoxCheckedPointeroverBackground" Color="#5873F5" />
   <SolidColorBrush x:Key="CheckBoxCheckedPointeroverBorderBrush" Color="#5873F5" />
   <SolidColorBrush x:Key="VaWarningText" Color="#E6B450" />
-  <SolidColorBrush x:Key="VaWarningBadge" Color="#FFB020" />
+  <SolidColorBrush x:Key="VaWarningBadge" Color="#FFC21A" />
   <SolidColorBrush x:Key="VaWarningFill" Color="#2A2112" />
   <SolidColorBrush x:Key="VaWarningLine" Color="#6B5320" />
 </ResourceDictionary>
