@@ -22,6 +22,7 @@ public sealed class Books : IDisposable
         Trackers = new Trackers(db, Audit);
         Budgets = new Budgets(db, Accounts, Audit);
         Import = new ExcelImport(db, Accounts, Vouchers);
+        Pin = new PinLock(db, Settings, Audit);
         Accounts.SeedDefaults();
     }
 
@@ -52,6 +53,8 @@ public sealed class Books : IDisposable
     public Budgets Budgets { get; }
 
     public ExcelImport Import { get; }
+
+    public PinLock Pin { get; }
 
     public IClock Clock => Database.Clock;
 

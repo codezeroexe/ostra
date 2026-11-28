@@ -109,6 +109,31 @@ public class ScreenTests
         Save("accounts-confirm");
         vm.Accounts.Selected = null;
 
+        // PIN lock page without and with a PIN, then the lock screen after a wrong PIN, in both themes.
+        void SavePin(string suffix)
+        {
+            vm.SelectedPage = vm.PinPage;
+            Save("pin-off" + suffix);
+            vm.PinPage.NewPin = vm.PinPage.RepeatPin = "4821";
+            vm.PinPage.SaveCommand.Execute(null);
+            Save("pin-on" + suffix);
+            vm.LockCommand.Execute(null);
+            vm.UnlockPin = "1111";
+            vm.UnlockCommand.Execute(null);
+            Assert.True(vm.IsLocked);
+            // Let the lock screen's fade-in finish before the capture.
+            Dispatcher.UIThread.RunJobs();
+            Thread.Sleep(300);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+            Save("lock" + suffix);
+            vm.UnlockPin = "4821";
+            vm.UnlockCommand.Execute(null);
+            Assert.False(vm.IsLocked);
+            books.Pin.Remove("4821");
+            vm.PinPage.Refresh();
+            vm.HasPin = false;
+        }
+
         // Command palette (Ctrl+K), then the dark variant of the main screens.
         void Save(string name)
         {
@@ -184,6 +209,10 @@ public class ScreenTests
         SaveSections("-dark");
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
 
+        SavePin(string.Empty);
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+        SavePin("-dark");
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
         vm.SelectedPage = vm.VoucherList;
         vm.Palette.Open();
         Save("palette");

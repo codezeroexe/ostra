@@ -20,7 +20,7 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 
 ## 2. Desktop features
 - [x] Excel import (template, preview, one-transaction post, re-import skips rows; drag and drop and the file pickers are untested by hand)
-- [ ] PIN lock: one user, optional PIN, no roles (owner, 28 Nov: single-user app; replaces "Login and roles")
+- [x] PIN lock: one user, optional PIN, no roles (owner, 28 Nov: single-user app; replaces "Login and roles") (screenshots sent, waiting for the owner)
 - [ ] Audit trail screen
 - [ ] Home Wi-Fi phone sync (docs/SPEC.md §4 to §6): server, pairing, Inbox page, snapshot. Replaces Google Drive (owner, 28 Nov); backups stay local
 
@@ -43,3 +43,4 @@ Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It de
 - A reminder's draft is a payment with the amount filled in and the category left blank.
 - "Copy last year's budgets" never replaces a budget already set in the target year.
 - Universal build: `lipo` alone cannot merge .NET's per-processor libraries, so both builds sit in `Resources/` behind a `lipo`-merged launcher.
+- PIN lock is a screen lock, not encryption: anyone with `ostra.db` or a backup can open it with another SQLite tool. The PIN travels with backups, so restoring brings back that backup's PIN (or none). There is no reset for a forgotten PIN. No idle auto-lock and no attempt limit.

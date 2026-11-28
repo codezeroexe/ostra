@@ -16,6 +16,9 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _books = books;
         Dashboard = new DashboardViewModel(books);
+        PinPage = new PinViewModel(books, () => HasPin = books.Pin.IsSet);
+        _hasPin = books.Pin.IsSet;
+        _isLocked = _hasPin;
         Accounts = new AccountsViewModel(books);
         Groups = new GroupsViewModel(books);
         Openings = new OpeningBalancesViewModel(books);
@@ -42,8 +45,8 @@ public sealed partial class MainViewModel : ObservableObject
         };
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ostra backups");
         Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
-        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup, Import };
-        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup };
+        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, PinPage, Backup, Import };
+        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, PinPage, Backup };
         _selectedPage = Dashboard;
         _behindPage = Dashboard;
         Palette = new CommandPaletteViewModel(BuildCommands);
@@ -143,6 +146,48 @@ public sealed partial class MainViewModel : ObservableObject
     private Action? _pendingOnPost;
 
     public BackupViewModel Backup { get; }
+
+    public PinViewModel PinPage { get; }
+
+    /// <summary>A PIN exists, so the sidebar offers Lock.</summary>
+    [ObservableProperty]
+    private bool _hasPin;
+
+    /// <summary>While true only the PIN screen is shown. Starts true when a PIN is set.</summary>
+    [ObservableProperty]
+    private bool _isLocked;
+
+    [ObservableProperty]
+    private string _unlockPin = string.Empty;
+
+    [ObservableProperty]
+    private bool _isPinWrong;
+
+    [RelayCommand]
+    private void Lock()
+    {
+        if (HasPin && !Backup.NeedsRestart)
+        {
+            Palette.Close();
+            PinPage.Refresh();
+            UnlockPin = string.Empty;
+            IsPinWrong = false;
+            IsLocked = true;
+        }
+    }
+
+    [RelayCommand]
+    private void Unlock()
+    {
+        bool ok = _books.Pin.Verify(UnlockPin);
+        UnlockPin = string.Empty;
+        IsPinWrong = !ok;
+        if (ok)
+        {
+            IsLocked = false;
+            ContentPage.Refresh();
+        }
+    }
 
     public VoucherEntryViewModel Entry { get; }
 

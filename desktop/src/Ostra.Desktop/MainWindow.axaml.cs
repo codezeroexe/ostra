@@ -20,6 +20,7 @@ public partial class MainWindow : Window
         {
             (DataContext as MainViewModel)?.SelectedPage.Refresh();
             _clock.Start();
+            FocusPin();
         };
         DataContextChanged += (_, _) => Wire();
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
@@ -36,6 +37,13 @@ public partial class MainWindow : Window
         }
 
         vm.ToggleTheme = ToggleTheme;
+        vm.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.IsLocked))
+            {
+                FocusPin();
+            }
+        };
         vm.Palette.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(CommandPaletteViewModel.IsOpen) && vm.Palette.IsOpen)
@@ -43,6 +51,14 @@ public partial class MainWindow : Window
                 Dispatcher.UIThread.Post(() => this.FindControl<TextBox>("PaletteBox")?.Focus(), DispatcherPriority.Background);
             }
         };
+    }
+
+    private void FocusPin()
+    {
+        if (Vm?.IsLocked == true)
+        {
+            Dispatcher.UIThread.Post(() => this.FindControl<TextBox>("PinBox")?.Focus(), DispatcherPriority.Background);
+        }
     }
 
     private void ToggleTheme()
@@ -56,7 +72,7 @@ public partial class MainWindow : Window
     /// <summary>Ctrl+K palette, Ctrl+N new voucher, Esc closes the palette or the voucher dialog. Palette: arrows and Enter.</summary>
     private void OnShortcut(object? sender, KeyEventArgs e)
     {
-        if (Vm is not MainViewModel vm || e.Handled)
+        if (Vm is not MainViewModel vm || e.Handled || vm.IsLocked)
         {
             return;
         }

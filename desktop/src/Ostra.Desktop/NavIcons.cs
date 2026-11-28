@@ -19,6 +19,7 @@ public static class NavIcons
         ["Categories"] = Geometry.Parse("M4.5,7 A2,2 0 0 1 6.5,5 H9.8 A2,2 0 0 1 11.2,5.6 L12.5,7 H17.5 A2,2 0 0 1 19.5,9 V16.5 A2,2 0 0 1 17.5,18.5 H6.5 A2,2 0 0 1 4.5,16.5 Z"),
         ["Starting balances"] = Geometry.Parse("M6,20.5 V4 M6,4.5 H17.5 A0.8,0.8 0 0 1 18.2,5.7 L16.2,8.5 L18.2,11.3 A0.8,0.8 0 0 1 17.5,12.5 H6"),
         ["Close the year"] = Geometry.Parse("M6.5,5 H17.5 A2,2 0 0 1 19.5,7 V17.5 A2,2 0 0 1 17.5,19.5 H6.5 A2,2 0 0 1 4.5,17.5 V7 A2,2 0 0 1 6.5,5 Z M4.5,10 H19.5 M8.5,3 V6.5 M15.5,3 V6.5 M9.5,14.5 L11.2,16.2 L14.7,12.7"),
+        ["PIN lock"] = Geometry.Parse("M7,10.5 H17 A2,2 0 0 1 19,12.5 V18 A2,2 0 0 1 17,20 H7 A2,2 0 0 1 5,18 V12.5 A2,2 0 0 1 7,10.5 Z M8,10.5 V8 A4,4 0 0 1 16,8 V10.5"),
         ["Backup and restore"] = Geometry.Parse("M12,4 V14.5 M7.8,10.5 L12,14.7 L16.2,10.5 M5,15.5 V17.5 A2,2 0 0 0 7,19.5 H17 A2,2 0 0 0 19,17.5 V15.5"),
     };
 
@@ -75,6 +76,7 @@ public static class NavIcons
     public static Geometry PageCategories => Icons["Categories"];
     public static Geometry PageStarting => Icons["Starting balances"];
     public static Geometry PageClose => Icons["Close the year"];
+    public static Geometry PagePin => Icons["PIN lock"];
     public static Geometry PageBackup => Icons["Backup and restore"];
 
     public static readonly FuncValueConverter<string?, Geometry?> ForTitle =

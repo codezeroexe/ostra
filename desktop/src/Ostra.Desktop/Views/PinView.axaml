@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ostra.ViewModels"
+             xmlns:local="using:Ostra.Desktop"
+             x:Class="Ostra.Desktop.Views.PinView"
+             x:DataType="vm:PinViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="16">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+          <Path Data="{x:Static local:NavIcons.PagePin}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6"
+                StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+        </Viewbox>
+        <TextBlock Classes="h1" Text="PIN lock" />
+      </StackPanel>
+
+      <Border Classes="card" Width="360" HorizontalAlignment="Left">
+        <StackPanel Spacing="12" Margin="0,14">
+          <TextBlock Classes="caption" TextWrapping="Wrap" LineHeight="18"
+                     Text="Optional. With a PIN, Ostra asks for it when it starts and when you press Lock. Without one it opens straight away." />
+          <StackPanel Spacing="4" IsVisible="{Binding HasPin}">
+            <TextBlock Classes="fieldlabel" Text="Current PIN" />
+            <TextBox Text="{Binding CurrentPin}" PasswordChar="•" MaxLength="8" AutomationProperties.Name="Current PIN" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="fieldlabel" Text="New PIN (4 to 8 digits)" />
+            <TextBox Text="{Binding NewPin}" PasswordChar="•" MaxLength="8" AutomationProperties.Name="New PIN, 4 to 8 digits" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="fieldlabel" Text="Repeat new PIN" />
+            <TextBox Text="{Binding RepeatPin}" PasswordChar="•" MaxLength="8" AutomationProperties.Name="Repeat new PIN" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save PIN" Command="{Binding SaveCommand}" />
+            <Button Classes="danger" Content="Remove PIN" Command="{Binding RemoveCommand}" IsVisible="{Binding HasPin}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
