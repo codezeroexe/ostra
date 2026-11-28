@@ -33,3 +33,16 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It depends on the snapshot, outbox and Inbox work in section 2.
 
 ## Decisions made along the way
+
+### snapshot.json contract (agreed with the phone thread, build it in item 11 and copy into SPEC §6)
+
+schema_version stays 1; everything below is additive to SPEC §6. The outbox stays exactly SPEC §3.
+
+- `accounts[]`: active accounts only. `kind` is one of `cash`, `bank`, `income`, `expense`, `asset`, `liability`, `equity`. In the "Cash and bank" group (and sub-groups), a name containing "cash" is `cash`, otherwise `bank`. `uses` = posted voucher lines, for most-used-first.
+- `balances[]`: cash and bank accounts; `balance_paise` unsigned with `side` `Dr`/`Cr`.
+- `reminders[]`: every `Trackers.Due(today + 60)` item, overdue included, unpaid only. `id` = `<Kind>:<SourceId>:<due_date>`, `kind` = `Reminder`, `EMI`, `Payment`, `Receipt` or `Card`, `title`, `due_date`, `amount_paise` (may be null). Loans and recurring items list only their next occurrence.
+- `month`: `{ "period": "2026-11", "income_paise", "expense_paise" }` (either may be negative).
+- `budgets[]`: `{ "name", "period": "month"|"year", "budget_paise", "actual_paise", "state": "ok"|"near"|"over" }` covering today.
+- `inbox_status[]`: `{ "uuid", "status": "pending"|"posted"|"rejected", "number"?, "reason"? }`.
+- If Drive holds several `snapshot.json` files, the reader takes the newest `modifiedTime`.
+- Desktop and phone OAuth clients must be in the same Google Cloud project, or `appDataFolder` is not shared.
