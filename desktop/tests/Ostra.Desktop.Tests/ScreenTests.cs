@@ -121,6 +121,24 @@ public class ScreenTests
             }
         }
 
+        // Every section of Bills and reminders, in both themes.
+        void SaveSections(string suffix)
+        {
+            vm.SelectedPage = vm.Planner;
+            foreach (var section in vm.Planner.Sections.Skip(1))
+            {
+                vm.Planner.SelectedSection = section;
+                Save("bills-" + section.Value.ToString().ToLowerInvariant() + suffix);
+            }
+
+            vm.Planner.SelectedSection = vm.Planner.Sections[0];
+        }
+
+        SaveSections(string.Empty);
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+        SaveSections("-dark");
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+
         vm.SelectedPage = vm.VoucherList;
         vm.Palette.Open();
         Save("palette");

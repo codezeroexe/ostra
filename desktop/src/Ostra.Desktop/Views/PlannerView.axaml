@@ -39,14 +39,14 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:PlannerRow">
                   <Border BorderBrush="{DynamicResource VaDivider}" BorderThickness="0,0,0,1" Padding="8,8">
-                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
+                    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
                       <StackPanel Spacing="2" VerticalAlignment="Center">
                         <TextBlock Classes="rowtitle" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="caption muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
                       <TextBlock Grid.Column="1" Text="{Binding When}" Classes.error="{Binding IsOverdue}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Amount}" MinWidth="90" TextAlignment="Right" VerticalAlignment="Center" />
-                      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                      <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
                         <Button Content="{Binding MarkLabel}" IsVisible="{Binding CanMark}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).MarkCommand}" CommandParameter="{Binding}" ToolTip.Tip="Mark it without making an entry in the books" />
                         <Button Content="Make entry" IsVisible="{Binding CanEntry}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).MakeEntryCommand}" CommandParameter="{Binding}" ToolTip.Tip="Open a voucher to review and post; posting marks it paid" />
                         <Button Classes="ghost" Content="Undo payment" IsVisible="{Binding CanUndo}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).UndoCommand}" CommandParameter="{Binding}" ToolTip.Tip="Take back the last instalment recorded" />
