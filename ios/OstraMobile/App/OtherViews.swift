@@ -3,10 +3,9 @@ import SwiftUI
 /// Placeholders: these two screens have no approved mock-up yet.
 struct DueView: View {
     var body: some View {
-        Page {
-            Text("Due").font(.system(size: 24, weight: .semibold))
-            Text("This screen is not designed yet.").caption().card()
-        }
+        ContentUnavailableView("Due", systemImage: "calendar", description: Text("This screen is not designed yet."))
+            .background(Theme.page)
+            .navigationTitle("Due")
     }
 }
 
@@ -15,10 +14,12 @@ struct SettingsView: View {
 
     var body: some View {
         Page {
-            Text("Settings").font(.system(size: 24, weight: .semibold))
-            Text("This screen is not designed yet.").caption().card()
-            Button("Pair with the computer again") { store.restartOnboarding() }
-                .buttonStyle(PrimaryStyle())
+            Section {
+                Button("Pair with the computer again") { store.restartOnboarding() }
+            } footer: {
+                Text("The rest of this screen is not designed yet.")
+            }
         }
+        .navigationTitle("Settings")
     }
 }

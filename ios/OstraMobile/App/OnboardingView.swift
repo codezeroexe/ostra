@@ -17,14 +17,13 @@ struct OnboardingView: View {
             Brand()
             HStack(spacing: 12) {
                 Button("Back") { go(step - 1) }
-                    .font(.caption).foregroundStyle(Theme.muted)
-                    .frame(minHeight: 44)
+                    .font(.callout)
                     .opacity(step > 0 ? 1 : 0)
                     .disabled(step == 0)
-                Track(fraction: Double(step + 1) / 4, color: Theme.tint, height: 5)
-                    .id(step)
+                ProgressView(value: Double(step + 1), total: 4)
                 Text("\(step + 1) of 4").caption()
             }
+            .frame(minHeight: 44)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) { content }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -34,13 +33,17 @@ struct OnboardingView: View {
             .transition(.opacity)
             if let problem { Text(problem).font(.callout).foregroundStyle(Theme.neg) }
             Button(action: next) {
-                if busy { ProgressView().tint(.white) } else { Text(["Get started", "Scan code", "Pair", "Allow reminders"][step]) }
+                Group {
+                    if busy { ProgressView() } else { Text(["Get started", "Scan code", "Pair", "Allow reminders"][step]) }
+                }
+                .frame(maxWidth: .infinity)
             }
-            .buttonStyle(PrimaryStyle())
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
             .disabled(busy || (step == 2 && password.isEmpty))
             if step > 0 {
                 Button(step == 3 ? "Not now" : "Skip for now") { step == 3 ? store.finishOnboarding() : go(3) }
-                    .font(.callout).foregroundStyle(Theme.muted)
+                    .font(.callout)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
         }
@@ -66,24 +69,23 @@ struct OnboardingView: View {
             Text("Add spends in seconds and see where the money goes.")
                 .font(.system(size: 15)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity).rise(2)
-            VStack(spacing: 0) {
-                Text("No account, no cloud").frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                Divider().overlay(Theme.line)
-                Text("Syncs only on your home Wi-Fi").frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+            VStack(alignment: .leading, spacing: 14) {
+                Label("No account, no cloud", systemImage: "lock")
+                Label("Syncs only on your home Wi-Fi", systemImage: "wifi")
             }
-            .padding(.horizontal, 14)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
             .rise(3)
         case 1:
             title("Scan the code on your computer", "In Ostra on the computer, open Settings, then Pair a phone.")
             ScanFrame().frame(maxWidth: .infinity).padding(.vertical, 30).rise(2)
             if !DataScannerViewController.isSupported {
-                TextField("Paste the code (no camera here)", text: $pasted).card(padding: 12)
+                TextField("Paste the code (no camera here)", text: $pasted).textFieldStyle(.roundedBorder)
             }
         case 2:
             title("Enter your Ostra password", "The one set on the computer. Asked once.")
-            SecureField("Password", text: $password).font(.num(15)).card().rise(2)
+            SecureField("Password", text: $password).textFieldStyle(.roundedBorder).controlSize(.large).rise(2)
         default:
             title("Never miss a due date", "3 days before, and at 9:00 on the day.")
             sample("Home loan EMI in 3 days", "₹23,456.00, 5 Dec").rise(3)
@@ -102,7 +104,9 @@ struct OnboardingView: View {
             Text(head)
             Text(sub).font(.num(12)).foregroundStyle(Theme.muted)
         }
-        .card()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
     }
 
     private func go(_ to: Int) {

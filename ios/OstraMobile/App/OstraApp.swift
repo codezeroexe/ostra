@@ -22,7 +22,6 @@ struct OstraApp: App {
             RootView()
                 .environment(store)
                 .tint(Theme.tint)
-                .foregroundStyle(Theme.fg)
                 #if DEBUG
                 .task { await store.debugPair() }
                 #endif

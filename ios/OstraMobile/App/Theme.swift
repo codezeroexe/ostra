@@ -16,12 +16,9 @@ extension Color {
 enum Theme {
     static let page = Color(light: 0xEFEFF1, dark: 0x0B0B0D)
     static let card = Color(light: 0xFFFFFF, dark: 0x131315)
-    static let tile = Color(light: 0xF1F1F3, dark: 0x202023)
-    static let line = Color(light: 0xE6E6E9, dark: 0x2A2A2D)
     static let fg = Color(light: 0x131315, dark: 0xF2F2F4)
     static let muted = Color(light: 0x68686A, dark: 0x8C8C92)
     static let tint = Color(light: 0x2A47E0, dark: 0x4663F0)
-    static let soft = Color(light: 0xE4E9FF, dark: 0x1A2347)
     static let pos = Color(light: 0x00703F, dark: 0x3FB97F)
     static let neg = Color(light: 0xB8140A, dark: 0xF0605D)
     static let warn = Color(light: 0xA14A00, dark: 0xF0A25E)
@@ -34,7 +31,6 @@ enum Theme {
 
 enum Motion {
     static let spring = Animation.spring(response: 0.42, dampingFraction: 0.78)
-    static let bouncy = Animation.spring(response: 0.5, dampingFraction: 0.74)
 }
 
 extension Font {
@@ -75,17 +71,9 @@ struct Brand: View {
 }
 
 extension View {
-    /// Hairline card.
-    func card(padding: CGFloat = 14) -> some View {
-        self.padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line))
-    }
-
     func caption() -> some View { font(.caption).foregroundStyle(Theme.muted) }
 
-    /// Cards rise into place one after another.
+    /// Onboarding lines rise into place one after another.
     func rise(_ index: Int) -> some View { modifier(Rise(index: index)) }
 }
 
@@ -99,47 +87,6 @@ private struct Rise: ViewModifier {
             .opacity(shown ? 1 : 0)
             .offset(y: shown || reduce ? 0 : 16)
             .onAppear { withAnimation(Motion.spring.delay(Double(index) * 0.06)) { shown = true } }
-    }
-}
-
-/// A bar that grows from zero when it appears.
-struct Track: View {
-    var fraction: Double
-    var color: Color
-    var height: CGFloat = 8
-    @State private var shown = false
-
-    var body: some View {
-        GeometryReader { geo in
-            Capsule().fill(color).frame(width: shown ? geo.size.width * fraction : 0)
-        }
-        .frame(height: height)
-        .background(Theme.tile, in: Capsule())
-        .onAppear { withAnimation(Motion.bouncy.delay(0.1)) { shown = true } }
-        .accessibilityElement()
-        .accessibilityValue("\(Int(fraction * 100)) percent")
-    }
-}
-
-struct PressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.94 : 1)
-            .animation(Motion.bouncy, value: configuration.isPressed)
-    }
-}
-
-struct PrimaryStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var enabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Theme.tint.opacity(enabled ? 1 : 0.4), in: Capsule())
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(Motion.bouncy, value: configuration.isPressed)
     }
 }
 

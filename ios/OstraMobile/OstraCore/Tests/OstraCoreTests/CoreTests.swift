@@ -29,6 +29,12 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(a.paise, 45000)
     }
 
+    func testTypedAmount() {
+        XCTAssertEqual(AmountInput(typed: "0450,505").paise, 45050)
+        XCTAssertEqual(AmountInput(typed: "12a.3.4").text, "12.34")
+        XCTAssertEqual(AmountInput(typed: "123456789").text, "1234567")
+    }
+
     func testEntryJSONMatchesSpec() throws {
         // 22:38 UTC is already the next day in India.
         let entry = Entry.expense(amountPaise: 45000, accountCode: "5102", paidFromCode: "1001", mode: .upi,

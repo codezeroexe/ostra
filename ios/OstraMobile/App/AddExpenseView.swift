@@ -4,173 +4,94 @@ import OstraCore
 struct AddExpenseView: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @State private var amount = AmountInput()
-    @State private var account: String?
-    @State private var paidFrom: String?
+    @State private var text = ""
+    @State private var account = ""
+    @State private var paidFrom = ""
     @State private var mode: Entry.Mode?
     @State private var note = ""
-    @State private var saved = false
-    @State private var presses = 0
-    @FocusState private var typingNote: Bool
-    @Namespace private var segment
+    @State private var saved = 0
+    @FocusState private var field: Field?
+
+    private enum Field { case amount, note }
 
     private var accounts: [Snapshot.Account] { store.snapshot?.expenseAccounts ?? [] }
     private var sources: [Snapshot.Account] { store.snapshot?.paidFromAccounts ?? [] }
     private var chosenAccount: Snapshot.Account? { accounts.first { $0.code == account } ?? accounts.first }
     private var chosenSource: Snapshot.Account? { sources.first { $0.code == paidFrom } ?? sources.first }
     private var chosenMode: Entry.Mode { mode ?? (chosenSource?.kind == "bank" ? .upi : .cash) }
-
-    /// The three most used, plus whatever was picked from "All".
-    private var chips: [Snapshot.Account] {
-        var shown = Array(accounts.prefix(3))
-        if let chosenAccount, !shown.contains(chosenAccount) { shown.insert(chosenAccount, at: 0) }
-        return shown
-    }
+    private var paise: Int { AmountInput(typed: text).paise }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Add expense").font(.system(size: 24, weight: .semibold))
-                Spacer()
-                Text("Today, \(store.now.formatted(.dateTime.day().month(.abbreviated)))").caption()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 14, weight: .semibold))
-                        .frame(width: 44, height: 44).background(Theme.tile, in: Circle())
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("₹0", text: $text)
+                        .keyboardType(.decimalPad)
+                        .focused($field, equals: .amount)
+                        .multilineTextAlignment(.center)
+                        .font(.num(48, true, rel: .largeTitle))
+                        .onChange(of: text) { _, new in
+                            let clean = AmountInput(typed: new).text
+                            if clean != new { text = clean }
+                        }
+                        .accessibilityLabel("Amount in rupees")
                 }
-                .buttonStyle(PressStyle())
-                .accessibilityLabel("Close")
-            }
+                .listRowBackground(Color.clear)
 
-            Text(amount.display)
-                .font(.num(48, true, rel: .largeTitle)).tracking(-1.5)
-                .foregroundStyle(amount.paise == 0 ? Theme.muted : Theme.fg)
-                .contentTransition(.numericText())
-                .lineLimit(1).minimumScaleFactor(0.5)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-
-            if accounts.isEmpty {
-                Text("No accounts yet. The computer fills them in when you review the entry.").caption()
-            } else {
-                Text("Account").caption()
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        ForEach(chips) { item in chip(item.name, on: item == chosenAccount) { account = item.code } }
-                        if accounts.count > 3 {
-                            Menu {
-                                ForEach(accounts) { item in Button(item.name) { account = item.code } }
-                            } label: { chipLabel("All", on: false) }
+                Section {
+                    if accounts.isEmpty {
+                        Text("No accounts yet. The computer fills them in when you review the entry.").caption()
+                    } else {
+                        // Most used first, so the usual one is already picked.
+                        Picker("Account", selection: Binding(get: { chosenAccount?.code ?? "" }, set: { account = $0 })) {
+                            ForEach(accounts) { Text($0.name).tag($0.code) }
+                        }
+                        Picker("Paid from", selection: Binding(get: { chosenSource?.code ?? "" },
+                                                               set: { paidFrom = $0; mode = nil })) {
+                            ForEach(sources) { Text($0.name).tag($0.code) }
                         }
                     }
-                    .padding(.vertical, 2)
-                }
-                .scrollIndicators(.hidden)
-
-                Text("Paid from").caption()
-                ScrollView(.horizontal) {
-                    HStack(spacing: 8) {
-                        ForEach(sources) { item in
-                            chip(item.name, on: item == chosenSource) { paidFrom = item.code; mode = nil }
+                    Picker("Payment mode", selection: Binding(get: { chosenMode }, set: { mode = $0 })) {
+                        ForEach(Entry.Mode.allCases, id: \.self) {
+                            Text($0 == .upi ? "UPI" : $0.rawValue.capitalized).tag($0)
                         }
                     }
-                    .padding(.vertical, 2)
+                    .pickerStyle(.segmented)
+                    TextField("Note (optional)", text: $note)
+                        .focused($field, equals: .note)
+                        .submitLabel(.done)
+                        // The computer refuses entries over 64 KB.
+                        .onChange(of: note) { _, new in if new.count > 200 { note = String(new.prefix(200)) } }
                 }
-                .scrollIndicators(.hidden)
+                .listRowBackground(Theme.card)
             }
-
-            HStack(spacing: 0) {
-                ForEach(Entry.Mode.allCases, id: \.self) { item in
-                    Button {
-                        withAnimation(Motion.spring) { mode = item }
-                    } label: {
-                        Text(item == .upi ? "UPI" : item.rawValue.capitalized)
-                            .fontWeight(chosenMode == item ? .semibold : .regular)
-                            .frame(maxWidth: .infinity, minHeight: 38)
-                            .background {
-                                if chosenMode == item {
-                                    Capsule().fill(Theme.card).matchedGeometryEffect(id: "mode", in: segment)
-                                }
-                            }
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(PressStyle())
-                }
+            .scrollContentBackground(.hidden)
+            .background(Theme.page)
+            .navigationTitle("Add expense")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
             }
-            .padding(3)
-            .background(Theme.tile, in: Capsule())
-
-            TextField("Note (optional)", text: $note)
-                .focused($typingNote)
-                .submitLabel(.done)
-                // The computer refuses entries over 64 KB.
-                .onChange(of: note) { _, new in if new.count > 200 { note = String(new.prefix(200)) } }
-                .card(padding: 12)
-
-            Spacer(minLength: 0)
-            if !typingNote { keypad }
-
-            Button(saved ? "Saved. Sends at home" : "Save expense", action: save)
-                .buttonStyle(PrimaryStyle())
-                .disabled(amount.paise == 0)
+            .safeAreaInset(edge: .bottom) {
+                Button(action: save) { Text("Save expense").frame(maxWidth: .infinity) }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(paise == 0)
+                    .padding(.horizontal)
+                    .padding(.vertical, 8)
+            }
+            .onAppear { field = .amount }
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 8)
-        .padding(.bottom, 8)
-        .background(Theme.page.ignoresSafeArea())
-        .animation(Motion.spring, value: typingNote)
-        .sensoryFeedback(.impact(weight: .light), trigger: presses)
-        .sensoryFeedback(.success, trigger: saved) { _, new in new }
-    }
-
-    private var keypad: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 3), spacing: 4) {
-            ForEach(["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"], id: \.self) { key in
-                Button {
-                    presses += 1
-                    saved = false
-                    withAnimation(Motion.spring) { amount.press(key) }
-                } label: {
-                    Text(key).font(.num(26)).frame(maxWidth: .infinity, minHeight: 56).contentShape(Capsule())
-                }
-                .buttonStyle(KeyStyle())
-                .accessibilityLabel(key == "⌫" ? "Delete" : key)
-            }
-        }
-    }
-
-    private func chip(_ text: String, on: Bool, action: @escaping () -> Void) -> some View {
-        Button { withAnimation(Motion.spring) { action() } } label: { chipLabel(text, on: on) }
-            .buttonStyle(PressStyle())
-            .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    private func chipLabel(_ text: String, on: Bool) -> some View {
-        Text(text)
-            .foregroundStyle(on ? .white : Theme.fg)
-            .padding(.horizontal, 14)
-            .frame(minHeight: 40)
-            .background(on ? Theme.tint : Theme.card, in: Capsule())
-            .overlay(Capsule().strokeBorder(on ? Theme.tint : Theme.line))
+        .sensoryFeedback(.success, trigger: saved)
+        .presentationDragIndicator(.visible)
     }
 
     private func save() {
-        store.addExpense(amountPaise: amount.paise, account: chosenAccount, paidFrom: chosenSource,
+        store.addExpense(amountPaise: paise, account: chosenAccount, paidFrom: chosenSource,
                          mode: chosenMode, note: note.trimmingCharacters(in: .whitespacesAndNewlines))
-        withAnimation(Motion.bouncy) { saved = true; amount = AmountInput() }
+        saved += 1
+        text = ""
         note = ""
-        typingNote = false
-        Task {
-            try? await Task.sleep(for: .seconds(1.2))
-            withAnimation { saved = false }
-        }
-    }
-}
-
-private struct KeyStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(configuration.isPressed ? Theme.tile : .clear, in: Capsule())
-            .scaleEffect(configuration.isPressed ? 0.94 : 1)
-            .animation(Motion.bouncy, value: configuration.isPressed)
+        field = .amount
     }
 }

@@ -1,114 +1,95 @@
+import Charts
 import SwiftUI
 import OstraCore
 
 struct InsightsView: View {
     @Environment(Store.self) private var store
     @State private var picked: String?
-    @State private var grown = false
+
+    private struct Slice: Identifiable {
+        var name: String
+        var paise: Int
+        var color: Color
+        var id: String { name }
+    }
 
     var body: some View {
         Page {
-            HStack {
-                Text("Insights").font(.system(size: 24, weight: .semibold))
-                Spacer()
-                LogoMark(size: 42)
-            }
-            .rise(0)
-
             if let s = store.snapshot {
                 // The computer may send an empty history.
                 let months = s.history.flatMap { $0.isEmpty ? nil : Array($0.suffix(6)) } ?? [s.month]
-                bars(months, picked: months.first { $0.period == picked } ?? months.last!).rise(1)
+                bars(months)
                 if let spend = s.expenseByAccount {
-                    whereItWent(s, spend).rise(2)
-                    compared(s, spend).rise(3)
+                    whereItWent(s, spend)
+                    compared(s, spend)
                 }
-                savings(s, months).rise(4)
+                savings(s, months)
             } else {
-                Text("Insights appear after the first sync with your computer.").caption().card().rise(1)
+                Section { Text("Insights appear after the first sync with your computer.").caption() }
+            }
+        }
+        .navigationTitle("Insights")
+        .toolbar {
+            if #available(iOS 26.0, *) {
+                ToolbarItem(placement: .topBarTrailing) { LogoMark(size: 34) }
+                    .sharedBackgroundVisibility(.hidden)
+            } else {
+                ToolbarItem(placement: .topBarLeading) { LogoMark(size: 28) }
             }
         }
     }
 
-    private func bars(_ months: [Snapshot.Month], picked: Snapshot.Month) -> some View {
-        let top = max(1, months.map { max($0.incomePaise, $0.expensePaise) }.max() ?? 1)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("Income and expense").font(.system(size: 15, weight: .semibold))
-            Text("\(name(picked.period, .abbreviated)): in \(Money.format(picked.incomePaise, decimals: false)) (blue), out \(Money.format(picked.expensePaise, decimals: false)) (amber)")
+    private func bars(_ months: [Snapshot.Month]) -> some View {
+        let labels = months.map { name($0.period, .abbreviated) }
+        let chosen = months.first { name($0.period, .abbreviated) == picked } ?? months[months.count - 1]
+        return Section("Income and expense") {
+            Text("\(name(chosen.period, .abbreviated)): in \(Money.format(chosen.incomePaise, decimals: false)) (blue), out \(Money.format(chosen.expensePaise, decimals: false)) (amber)")
                 .caption()
-            HStack(alignment: .bottom, spacing: 10) {
-                ForEach(months, id: \.period) { month in
-                    Button {
-                        withAnimation(Motion.spring) { self.picked = month.period }
-                    } label: {
-                        VStack(spacing: 4) {
-                            HStack(alignment: .bottom, spacing: 3) {
-                                bar(month.incomePaise, top, Theme.c1)
-                                bar(month.expensePaise, top, Theme.c3)
-                            }
-                            .frame(height: 108, alignment: .bottom)
-                            .opacity(month.period == picked.period ? 1 : 0.45)
-                            Text(name(month.period, .abbreviated)).caption()
-                        }
-                        .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressStyle())
-                    .accessibilityLabel("\(name(month.period, .wide)), income \(Money.format(month.incomePaise)), expense \(Money.format(month.expensePaise))")
+            Chart(months, id: \.period) { month in
+                let label = name(month.period, .abbreviated)
+                ForEach([("Income", month.incomePaise), ("Expense", month.expensePaise)], id: \.0) { kind, paise in
+                    BarMark(x: .value("Month", label), y: .value("Rupees", paise / 100))
+                        .foregroundStyle(by: .value("Kind", kind))
+                        .position(by: .value("Kind", kind))
+                        .cornerRadius(4)
+                        .opacity(month.period == chosen.period ? 1 : 0.45)
                 }
             }
-            .padding(.top, 8)
+            .chartForegroundStyleScale(["Income": Theme.c1, "Expense": Theme.c3])
+            .chartXScale(domain: labels)
+            .chartXSelection(value: $picked.sticky)
+            .chartYAxis(.hidden)
+            .chartLegend(.hidden)
+            .frame(height: 150)
         }
-        .card()
-        .sensoryFeedback(.selection, trigger: picked.period)
-        .onAppear { withAnimation(Motion.bouncy.delay(0.1)) { grown = true } }
-    }
-
-    private func bar(_ value: Int, _ top: Int, _ color: Color) -> some View {
-        UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4)
-            .fill(color)
-            .frame(width: 11, height: grown ? 108 * CGFloat(max(0, value)) / CGFloat(top) : 0)
+        .sensoryFeedback(.selection, trigger: chosen.period)
     }
 
     private func whereItWent(_ s: Snapshot, _ spend: [Snapshot.AccountSpend]) -> some View {
         let rows = spend.filter { $0.period == s.month.period && $0.amountPaise > 0 }
             .sorted { $0.amountPaise > $1.amountPaise }
-        var parts = rows.prefix(4).map { ($0.name, $0.amountPaise) }
+        var slices = zip(rows.prefix(4), [Theme.c1, Theme.c2, Theme.c3, Theme.c4])
+            .map { Slice(name: $0.name, paise: $0.amountPaise, color: $1) }
         let rest = rows.dropFirst(4).reduce(0) { $0 + $1.amountPaise }
-        if rest > 0 { parts.append(("Everything else", rest)) }
-        let total = max(1, parts.reduce(0) { $0 + $1.1 })
-        let colors = parts.indices.map { index in
-            parts[index].0 == "Everything else" ? Theme.c7 : [Theme.c1, Theme.c2, Theme.c3, Theme.c4][index]
-        }
-        return VStack(spacing: 0) {
-            HStack {
-                Text("Where \(name(s.month.period, .wide)) went").font(.system(size: 15, weight: .semibold))
-                Spacer()
-                Text(Money.format(s.month.expensePaise, decimals: false)).font(.num(15))
+        if rest > 0 { slices.append(Slice(name: "Everything else", paise: rest, color: Theme.c7)) }
+        return Section("Where \(name(s.month.period, .wide)) went") {
+            LabeledContent("Spent") { Text(Money.format(s.month.expensePaise, decimals: false)).font(.num(15)) }
+            Chart(slices) { slice in
+                SectorMark(angle: .value("Rupees", slice.paise), innerRadius: .ratio(0.62), angularInset: 1.5)
+                    .foregroundStyle(slice.color)
+                    .cornerRadius(4)
             }
-            GeometryReader { geo in
-                HStack(spacing: 2) {
-                    ForEach(parts.indices, id: \.self) { index in
-                        colors[index].frame(width: max(0, (geo.size.width - CGFloat(parts.count - 1) * 2)
-                            * CGFloat(parts[index].1) / CGFloat(total)))
+            .frame(height: 170)
+            ForEach(slices) { slice in
+                LabeledContent {
+                    Text(Money.format(slice.paise, decimals: false)).font(.num(14))
+                } label: {
+                    Label { Text(slice.name) } icon: {
+                        Image(systemName: "circle.fill").font(.system(size: 9)).foregroundStyle(slice.color)
                     }
                 }
-                .frame(width: grown ? geo.size.width : 0, alignment: .leading)
-                .clipShape(Capsule())
-            }
-            .frame(height: 14)
-            .padding(.vertical, 12)
-            ForEach(parts.indices, id: \.self) { index in
-                HStack(spacing: 8) {
-                    RoundedRectangle(cornerRadius: 3).fill(colors[index]).frame(width: 9, height: 9)
-                    Text(parts[index].0)
-                    Spacer()
-                    Text(Money.format(parts[index].1, decimals: false)).font(.num(14))
-                }
-                .frame(minHeight: 32)
             }
         }
-        .card()
     }
 
     @ViewBuilder
@@ -124,28 +105,31 @@ struct InsightsView: View {
                 .map { ($0.name, $0.amountPaise - (old[$0.code] ?? 0)) }
                 .filter { $0.1 > 0 }
                 .max { $0.1 < $1.1 }
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Compared with \(name(before.period, .wide))").font(.system(size: 15, weight: .semibold))
-                Text(Money.format(abs(difference), decimals: false) + (difference <= 0 ? " less" : " more"))
-                    .font(.num(28, true, rel: .title)).tracking(-1)
-                    .foregroundStyle(difference <= 0 ? Theme.pos : Theme.neg)
-                Text("Spending is \(difference <= 0 ? "down" : "up") \(percent)%."
-                     + (rise.map { " \($0.0) is up \(Money.format($0.1, decimals: false))." } ?? ""))
-                    .caption()
+            Section("Compared with \(name(before.period, .wide))") {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(Money.format(abs(difference), decimals: false) + (difference <= 0 ? " less" : " more"))
+                        .font(.num(28, true, rel: .title)).tracking(-1)
+                        .foregroundStyle(difference <= 0 ? Theme.pos : Theme.neg)
+                    Text("Spending is \(difference <= 0 ? "down" : "up") \(percent)%."
+                         + (rise.map { " \($0.0) is up \(Money.format($0.1, decimals: false))." } ?? ""))
+                        .caption()
+                }
             }
-            .card()
         }
     }
 
     private func savings(_ s: Snapshot, _ months: [Snapshot.Month]) -> some View {
-        let average = months.compactMap(rate).reduce(0, +) / max(1, months.compactMap(rate).count)
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("Savings rate").font(.system(size: 15, weight: .semibold))
-            Text(rate(s.month).map { "\($0)%" } ?? "No income yet")
-                .font(.num(28, true, rel: .title)).tracking(-1)
-            if months.count > 1 { Text("\(months.count == 6 ? "Six" : "\(months.count)")-month average is \(average)%.").caption() }
+        let rates = months.compactMap(rate)
+        let average = rates.reduce(0, +) / max(1, rates.count)
+        return Section("Savings rate") {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(rate(s.month).map { "\($0)%" } ?? "No income yet")
+                    .font(.num(28, true, rel: .title)).tracking(-1)
+                if months.count > 1 {
+                    Text("\(months.count == 6 ? "Six" : "\(months.count)")-month average is \(average)%.").caption()
+                }
+            }
         }
-        .card()
     }
 
     private func rate(_ month: Snapshot.Month) -> Int? {
@@ -155,5 +139,12 @@ struct InsightsView: View {
 
     private func name(_ period: String, _ style: Date.FormatStyle.Symbol.Month) -> String {
         Day.date(period + "-01")?.formatted(.dateTime.month(style)) ?? period
+    }
+}
+
+private extension Binding where Value == String? {
+    /// Keep the last tapped month when the finger lifts.
+    var sticky: Binding<String?> {
+        Binding(get: { wrappedValue }, set: { if let new = $0 { wrappedValue = new } })
     }
 }

@@ -29,6 +29,13 @@ public struct AmountInput: Equatable {
     public private(set) var text = ""
     public init() {}
 
+    /// From a text field: replays what was typed through the same rules, "," counting as the point.
+    public init(typed: String) {
+        for key in typed.replacingOccurrences(of: ",", with: ".") where "0123456789.".contains(key) {
+            press(String(key))
+        }
+    }
+
     public mutating func press(_ key: String) {
         if key == "⌫" {
             if !text.isEmpty { text.removeLast() }
