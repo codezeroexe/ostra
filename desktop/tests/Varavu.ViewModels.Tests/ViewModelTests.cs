@@ -367,8 +367,8 @@ public class RegisterTests
 
         VoucherRow blank = list.Rows.Single(r => r.Date == "05/11/2026");
         Assert.Equal(string.Empty, blank.Narration);
-        Assert.Equal("Dr Groceries · Cr Cash in hand", blank.Particulars);
-        Assert.Equal("Payment", blank.Type);
+        Assert.Equal("Cash in hand → Groceries", blank.Particulars);
+        Assert.Equal("Money out", blank.Type);
 
         list.Search = "450";
         Assert.Equal("05/11/2026", list.Rows.Single().Date);
@@ -582,11 +582,11 @@ public class OpeningBalancesPageTests
         using Books books = Helpers.NewBooks();
         var vm = new OpeningBalancesViewModel(books);
         vm.Refresh();
-        Assert.Equal("Opening balances as on 01/04/2026", vm.Heading);
+        Assert.Equal("Starting balances as on 01/04/2026", vm.Heading);
 
         vm.BooksBeginText = "26/11/2026";
         vm.SetBooksBeginCommand.Execute(null);
-        Assert.Equal("Opening balances as on 26/11/2026", vm.Heading);
+        Assert.Equal("Starting balances as on 26/11/2026", vm.Heading);
         Assert.Contains(vm.Groups, g => g.Title.StartsWith("Expenses: Household", StringComparison.Ordinal) && g.Title.Contains("since 01/04/2026", StringComparison.Ordinal));
 
         Row(vm, "1101").AmountText = "1,00,000";
@@ -776,7 +776,7 @@ public class ShellTests
 
         main.Palette.Open();
         Assert.True(main.Palette.IsOpen);
-        Assert.Contains(main.Palette.Items, c => c.Title == "New voucher");
+        Assert.Contains(main.Palette.Items, c => c.Title == "New entry");
 
         main.Palette.Query = "go backup";
         Assert.Equal("Go to Backup and restore", Assert.Single(main.Palette.Items).Title);
@@ -823,8 +823,8 @@ public class Round2ViewModelTests
         vm.Refresh();
         OpeningRowViewModel cash = vm.Groups.SelectMany(g => g.Rows).Single(r => r.Code == "1001");
         cash.AmountText = "12,500";
-        Assert.Contains("Debits ₹12,500.00", vm.Totals, StringComparison.Ordinal);
-        Assert.Contains("₹12,500.00 Cr", vm.Totals, StringComparison.Ordinal);
+        Assert.Contains("You have ₹12,500.00", vm.Totals, StringComparison.Ordinal);
+        Assert.Contains("Net worth ₹12,500.00", vm.Totals, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -917,7 +917,7 @@ public class Round2ViewModelTests
 
         var list = new VoucherListViewModel(books, (_, _) => { });
         list.Refresh();
-        list.Selected = list.Rows.First(r => r.Type == "Payment");
+        list.Selected = list.Rows.First(r => r.Type == "Money out");
         Assert.False(list.EditCommand.CanExecute(null));
         Assert.False(list.AskVoidCommand.CanExecute(null));
         Assert.Contains("closed", list.ChangeBlockedReason, StringComparison.Ordinal);
@@ -937,7 +937,7 @@ public class Round2ViewModelTests
         vm.Refresh();
         vm.ReopenReason = "Fix March";
         vm.AskReopenCommand.Execute(null);
-        Assert.Contains("already has 1 voucher", vm.ConfirmText, StringComparison.Ordinal);
+        Assert.Contains("already has 1 entry", vm.ConfirmText, StringComparison.Ordinal);
         vm.ConfirmActionCommand.Execute(null);
 
         var dash = new DashboardViewModel(books);

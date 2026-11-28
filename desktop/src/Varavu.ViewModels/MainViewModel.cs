@@ -91,7 +91,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private IEnumerable<PaletteCommand> BuildCommands()
     {
-        yield return new PaletteCommand("New voucher", "Ctrl+N", NewVoucher);
+        yield return new PaletteCommand("New entry", "Ctrl+N", NewVoucher);
         foreach (PageViewModel page in NavPages)
         {
             yield return new PaletteCommand("Go to " + page.Title, string.Empty, () => SelectedPage = page);

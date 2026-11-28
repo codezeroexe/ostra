@@ -41,7 +41,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
     private readonly Action<VoucherDraft, long?> _openInEntry;
 
     public VoucherListViewModel(Books books, Action<VoucherDraft, long?> openInEntry)
-        : base("Vouchers")
+        : base("Entries")
     {
         _books = books;
         _openInEntry = openInEntry;
@@ -53,11 +53,11 @@ public sealed partial class VoucherListViewModel : PageViewModel
     public IReadOnlyList<Option<VoucherType?>> TypeFilters { get; } = new[]
     {
         new Option<VoucherType?>(null, "All types"),
-        new Option<VoucherType?>(VoucherType.PMT, "Payment"),
-        new Option<VoucherType?>(VoucherType.RCT, "Receipt"),
-        new Option<VoucherType?>(VoucherType.JNL, "Journal"),
-        new Option<VoucherType?>(VoucherType.CTR, "Contra"),
-        new Option<VoucherType?>(VoucherType.OPN, "Opening"),
+        new Option<VoucherType?>(VoucherType.PMT, "Money out"),
+        new Option<VoucherType?>(VoucherType.RCT, "Money in"),
+        new Option<VoucherType?>(VoucherType.JNL, "Adjustment"),
+        new Option<VoucherType?>(VoucherType.CTR, "Transfer"),
+        new Option<VoucherType?>(VoucherType.OPN, "Starting balance"),
     };
 
     [ObservableProperty]
@@ -229,7 +229,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
                 v.Id,
                 v.Number,
                 DateInput.ToDisplay(v.Date),
-                Options.EntryTypes.FirstOrDefault(t => t.Value == v.Type)?.Label ?? (v.Type == VoucherType.OPN ? "Opening" : v.Type.ToString()),
+                Options.EntryTypes.FirstOrDefault(t => t.Value == v.Type)?.Label ?? (v.Type == VoucherType.OPN ? "Starting balance" : v.Type.ToString()),
                 Particulars(v, names),
                 v.Narration,
                 v.TotalDebit.ToDisplayString(),
@@ -259,12 +259,13 @@ public sealed partial class VoucherListViewModel : PageViewModel
             }
 
             string shown = string.Join(", ", list.Take(2));
-            return list.Count > 2 ? $"{label} {shown} +{list.Count - 2} more" : $"{label} {shown}";
+            return list.Count > 2 ? $"{shown} +{list.Count - 2} more" : shown;
         }
 
-        string dr = Side("Dr", v.Lines.Where(l => !l.Debit.IsZero).Select(l => names[l.AccountId]));
-        string cr = Side("Cr", v.Lines.Where(l => !l.Credit.IsZero).Select(l => names[l.AccountId]));
-        return string.Join(" · ", new[] { dr, cr }.Where(x => x.Length > 0));
+        // Money moves from the credited accounts to the debited ones: "Cash in hand → Groceries".
+        string to = Side(string.Empty, v.Lines.Where(l => !l.Debit.IsZero).Select(l => names[l.AccountId]));
+        string from = Side(string.Empty, v.Lines.Where(l => !l.Credit.IsZero).Select(l => names[l.AccountId]));
+        return string.Join(" → ", new[] { from, to }.Where(x => x.Length > 0));
     }
 
     private bool HasSelection() => Selected is not null;
@@ -274,9 +275,9 @@ public sealed partial class VoucherListViewModel : PageViewModel
     /// <summary>Why Edit and Void are unavailable for the selected voucher, shown beside them (N13).</summary>
     public string ChangeBlockedReason => Selected switch
     {
-        { IsVoid: true } => "This voucher is void.",
-        { IsSystem: true } => "Opening and closing vouchers are made by the app. Use Year-end close or Opening balances to change them.",
-        { InClosedYear: true } => "Its financial year is closed. Reopen the year on the Year-end close page to change it.",
+        { IsVoid: true } => "This entry is void.",
+        { IsSystem: true } => "Opening and closing entries are made by the app. Use Close the year or Starting balances to change them.",
+        { InClosedYear: true } => "Its financial year is closed. Reopen the year on the Close the year page to change it.",
         _ => string.Empty,
     };
 
@@ -331,7 +332,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
         if (string.IsNullOrWhiteSpace(VoidReason))
         {
-            Fail("Enter a reason for voiding this voucher.");
+            Fail("Enter a reason for voiding this entry.");
             return;
         }
 

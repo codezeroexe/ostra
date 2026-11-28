@@ -4,7 +4,7 @@
              x:Class="Varavu.Desktop.Views.GroupsView"
              x:DataType="vm:GroupsViewModel">
   <Grid ColumnDefinitions="*,24,320" RowDefinitions="Auto,*">
-    <TextBlock Classes="h1" Text="Account groups" Grid.ColumnSpan="3" />
+    <TextBlock Classes="h1" Text="Categories" Grid.ColumnSpan="3" />
     <!-- Grouped card list (reference §8): one bar per nature, a tinted tile and a row per group. -->
     <ScrollViewer Grid.Row="1">
       <Border Classes="card" Padding="6">
@@ -40,16 +40,16 @@
     </ScrollViewer>
     <Border Grid.Row="1" Grid.Column="2" Classes="card" Padding="16" VerticalAlignment="Top">
     <StackPanel Spacing="8">
-      <TextBlock Classes="section" Margin="0,0,0,2" Text="GROUP" />
+      <TextBlock Classes="section" Margin="0,0,0,2" Text="CATEGORY" />
       <TextBlock Text="Name" />
       <TextBox Text="{Binding Name}" AutomationProperties.Name="Group name" />
-      <TextBlock Text="Inside group" />
+      <TextBlock Text="Inside category" />
       <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" HorizontalAlignment="Stretch" AutomationProperties.Name="Parent group" />
       <TextBlock Text="Nature" />
       <ComboBox ItemsSource="{Binding Natures}" SelectedItem="{Binding Nature}" HorizontalAlignment="Stretch"
                 IsEnabled="{Binding !NatureIsFixed}" AutomationProperties.Name="Group nature" />
       <WrapPanel>
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add group" Command="{Binding AddCommand}" Margin="0,0,6,6" />
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add category" Command="{Binding AddCommand}" Margin="0,0,6,6" />
         <Button Content="Rename" Command="{Binding RenameCommand}" Margin="0,0,6,6" />
       </WrapPanel>
       <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />

@@ -13,12 +13,12 @@
       <StackPanel Orientation="Horizontal" Spacing="12">
         <StackPanel Spacing="4">
           <TextBlock Text="Date (dd/mm/yyyy)" />
-          <TextBox x:Name="DateBox" Text="{Binding DateText}" Width="130" AutomationProperties.Name="Voucher date" />
+          <TextBox x:Name="DateBox" Text="{Binding DateText}" Width="130" AutomationProperties.Name="Entry date" />
           <TextBlock Classes="error" Text="{Binding DateError}" IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" MaxWidth="260" TextWrapping="Wrap" />
         </StackPanel>
         <StackPanel Spacing="4">
           <TextBlock Text="Type" />
-          <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" Width="140" AutomationProperties.Name="Voucher type" />
+          <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" Width="140" AutomationProperties.Name="Entry type" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
           <TextBlock Text="{Binding MoneyAccountLabel}" />
@@ -26,11 +26,11 @@
                            AutomationProperties.Name="Cash or bank account" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
-          <TextBlock Text="Mode" />
+          <TextBlock Text="Method" />
           <ComboBox ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding MoneyMode}" Width="130" AutomationProperties.Name="Payment mode" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
-          <TextBlock Text="Cheque no. / UTR / UPI ref" />
+          <TextBlock Text="Reference" />
           <TextBox Text="{Binding MoneyRef}" Width="170" AutomationProperties.Name="Cheque number, UTR or UPI reference" />
         </StackPanel>
       </StackPanel>
@@ -46,8 +46,8 @@
         <TextBlock Width="138" Text="Amount (₹)" FontWeight="Medium" IsVisible="{Binding IsQuick}" />
         <TextBlock Width="138" Text="Debit (₹)" FontWeight="Medium" IsVisible="{Binding IsFull}" />
         <TextBlock Width="138" Text="Credit (₹)" FontWeight="Medium" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="118" Text="Mode" FontWeight="Medium" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="170" Text="Cheque no. / UTR / UPI ref" FontWeight="Medium" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="118" Text="Method" FontWeight="Medium" IsVisible="{Binding IsFull}" />
+        <TextBlock Width="170" Text="Reference" FontWeight="Medium" IsVisible="{Binding IsFull}" />
       </StackPanel>
     </StackPanel>
 
@@ -113,8 +113,8 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Text="Narration" />
-      <TextBox x:Name="NarrationBox" Text="{Binding Narration}" Width="560" HorizontalAlignment="Left" AutomationProperties.Name="Narration" />
+      <TextBlock Text="Note" />
+      <TextBox x:Name="NarrationBox" Text="{Binding Narration}" Width="560" HorizontalAlignment="Left" AutomationProperties.Name="Note" />
       <StackPanel Orientation="Horizontal" Spacing="8">
         <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  x:Name="PostButton" Content="Post  (Ctrl+Enter)" Command="{Binding AskPostCommand}" />
         <Button Content="Add line" Command="{Binding AddLineCommand}" />

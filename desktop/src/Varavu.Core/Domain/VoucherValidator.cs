@@ -16,7 +16,7 @@ public static class VoucherValidator
 
         if (draft.Lines.Count < 2)
         {
-            errors.Add(new ValidationError("Lines", "A voucher needs at least two lines."));
+            errors.Add(new ValidationError("Lines", "An entry needs at least two lines."));
         }
 
         for (int i = 0; i < draft.Lines.Count; i++)
@@ -59,7 +59,7 @@ public static class VoucherValidator
         }
         else if (dr.IsZero && draft.Lines.Count >= 2)
         {
-            errors.Add(new ValidationError("Total", "The voucher total is zero."));
+            errors.Add(new ValidationError("Total", "The entry total is zero."));
         }
 
         return errors;

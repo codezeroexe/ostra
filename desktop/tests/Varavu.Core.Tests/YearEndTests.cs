@@ -140,7 +140,7 @@ public class YearEndTests
     {
         using Books b = Year();
         b.Openings.Set(b.Id("1001"), Fy.Next, Rs(1), Side.Dr);
-        Assert.Contains("already has opening", b.YearEnd.Preview(Fy).BlockedReason, StringComparison.Ordinal);
+        Assert.Contains("already has starting", b.YearEnd.Preview(Fy).BlockedReason, StringComparison.Ordinal);
 
         using Books c = Year();
         c.Vouchers.Post(VoucherDraft.New(VoucherType.PMT, new DateOnly(2027, 4, 10), "April",

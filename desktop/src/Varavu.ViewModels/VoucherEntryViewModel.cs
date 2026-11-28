@@ -25,7 +25,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
     private VoucherType _shownType = VoucherType.PMT;
 
     public VoucherEntryViewModel(Books books)
-        : base("New voucher")
+        : base("New entry")
     {
         _books = books;
         _type = Options.EntryTypes[0];
@@ -126,7 +126,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
 
     public string Heading => AmendingId is long id
         ? $"Edit {_books.Vouchers.Get(id).Number}"
-        : $"New {Type.Label.ToLowerInvariant()} voucher";
+        : $"New {Type.Label.ToLowerInvariant()} entry";
 
     /// <summary>The date typed, or what is wrong with it. Null when fine.</summary>
     public string? DateError => !TryReadDate(out DateOnly d)
@@ -253,7 +253,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
             UseFullGrid = true;
             _rebuilding = false;
             toQuick = false;
-            Ok("This voucher has lines on both sides, so the full Dr/Cr grid is shown.");
+            Ok("This entry has lines on both sides, so the full Dr/Cr grid is shown.");
         }
 
         _rebuilding = true;
@@ -448,7 +448,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
 
         if (IsAmending && string.IsNullOrWhiteSpace(AmendReason))
         {
-            Fail("Say why the voucher is being changed. The reason is kept with the original.");
+            Fail("Say why the entry is being changed. The reason is kept with the original.");
             return;
         }
 
@@ -525,7 +525,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
 
         if (Errors.Count > 0)
         {
-            Fail("The voucher cannot be posted yet.");
+            Fail("The entry cannot be posted yet.");
             return false;
         }
 

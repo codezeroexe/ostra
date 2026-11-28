@@ -5,7 +5,7 @@
              x:Class="Varavu.Desktop.Views.AccountsView"
              x:DataType="vm:AccountsViewModel">
   <Grid ColumnDefinitions="*,16,300" RowDefinitions="Auto,*">
-    <TextBlock Classes="h1" Text="Chart of accounts" Grid.ColumnSpan="3" />
+    <TextBlock Classes="h1" Text="Accounts" Grid.ColumnSpan="3" />
 
     <DataGrid Grid.Row="1" RowHeight="46" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True" >
@@ -25,7 +25,7 @@
           <DataGridTemplateColumn.Header>
           <StackPanel Orientation="Horizontal" Spacing="6">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-            <TextBlock Text="Name" />
+            <TextBlock Classes="fieldlabel" Text="Name" />
           </StackPanel>
         </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:AccountRow">
@@ -36,7 +36,7 @@
           <DataGridTemplateColumn.Header>
           <StackPanel Orientation="Horizontal" Spacing="6">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.SectionFolder}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-            <TextBlock Text="Group" />
+            <TextBlock Classes="fieldlabel" Text="Category" />
           </StackPanel>
         </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:AccountRow">
@@ -47,14 +47,14 @@
           <DataGridTemplateColumn.Header>
           <StackPanel Orientation="Horizontal" Spacing="6">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderAmount}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-            <TextBlock Text="Normal balance" />
+            <TextBlock Text="Balance side" />
           </StackPanel>
         </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:AccountRow">
-            <Border Classes="chip" Margin="12,0"><TextBlock Text="{Binding NormalSide}" /></Border>
+            <Border Classes="chip" Classes.debit="{Binding IsDebit}" Classes.credit="{Binding IsCredit}" Margin="12,0"><StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Classes="dot" /><TextBlock Text="{Binding SideText}" /></StackPanel></Border>
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="100" SortMemberPath="State">
+        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="120" SortMemberPath="State">
           <DataGridTemplateColumn.Header>
           <StackPanel Orientation="Horizontal" Spacing="6">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderStatus}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
@@ -62,23 +62,27 @@
           </StackPanel>
         </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:AccountRow">
-            <Border Classes="chip" Classes.positive="{Binding IsPlainActive}" Margin="12,0"><TextBlock Text="{Binding State}" /></Border>
+            <Border Classes="chip" Classes.positive="{Binding IsPlainActive}" Classes.system="{Binding IsSystem}" Classes.inactive="{Binding IsInactive}" Margin="12,0"><StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Classes="dot" /><TextBlock Text="{Binding State}" /></StackPanel></Border>
           </DataTemplate>
         </DataGridTemplateColumn>
       </DataGrid.Columns>
     </DataGrid>
 
-    <Border Grid.Row="1" Grid.Column="2" Classes="card" Padding="16" VerticalAlignment="Top">
-    <StackPanel Spacing="8">
-      <TextBlock Classes="section" Margin="0,0,0,2" Text="ACCOUNT" />
-      <TextBlock Text="Code" />
+    <Border Grid.Row="1" Grid.Column="2" Classes="card" Padding="0" VerticalAlignment="Top">
+    <StackPanel>
+    <Border Classes="panelhead"><StackPanel Orientation="Horizontal" Spacing="8">
+      <Viewbox Width="15" Height="15"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+      <TextBlock FontWeight="SemiBold" Text="Account details" VerticalAlignment="Center" />
+    </StackPanel></Border>
+    <StackPanel Spacing="8" Margin="16,12,16,16">
+      <TextBlock Classes="fieldlabel" Text="Code" />
       <TextBox Text="{Binding Code}" AutomationProperties.Name="Account code" />
       <TextBlock Classes="warning" Text="{Binding CodeWarning}" IsVisible="{Binding HasCodeWarning}" TextWrapping="Wrap" />
-      <TextBlock Text="Name" />
+      <TextBlock Classes="fieldlabel" Text="Name" />
       <TextBox Text="{Binding Name}" AutomationProperties.Name="Account name" />
-      <TextBlock Text="Group" />
+      <TextBlock Classes="fieldlabel" Text="Category" />
       <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding Group}" HorizontalAlignment="Stretch" />
-      <TextBlock Text="Normal balance (usually follows the group)" />
+      <TextBlock Classes="fieldlabel" Text="Balance side (usually follows the category)" />
       <ComboBox ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" HorizontalAlignment="Stretch" />
       <WrapPanel>
         <Button Content="New" Command="{Binding NewCommand}" Margin="0,0,6,6" />
@@ -106,6 +110,7 @@
           </StackPanel>
         </StackPanel>
       </Border>
+    </StackPanel>
     </StackPanel>
     </Border>
   </Grid>

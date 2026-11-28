@@ -146,6 +146,22 @@
     </Style>
     <Style Selector="Border.chip.positive"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /></Style>
     <Style Selector="Border.chip.positive TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Border.chip.debit"><Setter Property="Background" Value="{DynamicResource VaDebitSoft}" /></Style>
+    <Style Selector="Border.chip.debit TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaDebit}" /></Style>
+    <Style Selector="Border.chip.credit"><Setter Property="Background" Value="{DynamicResource VaCreditSoft}" /></Style>
+    <Style Selector="Border.chip.credit TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaCredit}" /></Style>
+    <Style Selector="Border.chip.system"><Setter Property="Background" Value="{DynamicResource VaSystemSoft}" /></Style>
+    <Style Selector="Border.chip.system TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaSystem}" /></Style>
+    <Style Selector="Border.chip.inactive"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="{DynamicResource VaLine}" /><Setter Property="BorderThickness" Value="1" /></Style>
+    <Style Selector="Border.chip.inactive TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Ellipse.dot"><Setter Property="Width" Value="6" /><Setter Property="Height" Value="6" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="Border.chip.positive Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Border.chip.debit Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource VaDebit}" /></Style>
+    <Style Selector="Border.chip.credit Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource VaCredit}" /></Style>
+    <Style Selector="Border.chip.system Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource VaSystem}" /></Style>
+    <Style Selector="Border.chip.inactive Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Border.panelhead"><Setter Property="BorderBrush" Value="{DynamicResource VaDivider}" /><Setter Property="BorderThickness" Value="0,0,0,1" /><Setter Property="Padding" Value="16,12" /></Style>
+    <Style Selector="TextBlock.fieldlabel"><Setter Property="FontSize" Value="12" /><Setter Property="FontWeight" Value="Medium" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /><Setter Property="Margin" Value="0,6,0,-2" /></Style>
     <Style Selector="Border.chip TextBlock"><Setter Property="FontSize" Value="12" /><Setter Property="FontWeight" Value="Medium" /></Style>
 
     <!-- Amount chip: tinted capsule, green for money in, red for money out; other vouchers stay plain. -->

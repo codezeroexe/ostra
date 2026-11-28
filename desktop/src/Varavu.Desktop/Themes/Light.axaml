@@ -17,6 +17,12 @@
   <SolidColorBrush x:Key="VaOnAccent" Color="#FFFFFF" />
   <SolidColorBrush x:Key="VaAccentSoft" Color="#E3E6EE" />
   <SolidColorBrush x:Key="VaPositive" Color="#00703F" />
+  <SolidColorBrush x:Key="VaDebit" Color="#1D4FD8" />
+  <SolidColorBrush x:Key="VaDebitSoft" Color="#DCE6FF" />
+  <SolidColorBrush x:Key="VaCredit" Color="#A14A00" />
+  <SolidColorBrush x:Key="VaCreditSoft" Color="#FFE5CC" />
+  <SolidColorBrush x:Key="VaSystem" Color="#6B3FC9" />
+  <SolidColorBrush x:Key="VaSystemSoft" Color="#E9DEFF" />
   <SolidColorBrush x:Key="VaPositiveSoft" Color="#CDF0DD" />
   <SolidColorBrush x:Key="VaNegativeSoft" Color="#FFD9D4" />
   <SolidColorBrush x:Key="DataGridCellFocusVisualPrimaryBrush" Color="Transparent" />

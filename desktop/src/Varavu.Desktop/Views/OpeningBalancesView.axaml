@@ -24,7 +24,7 @@
 
     <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,12,0,0">
       <StackPanel Orientation="Horizontal" Spacing="12">
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Post opening balances" Command="{Binding AskPostCommand}" />
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Post starting balances" Command="{Binding AskPostCommand}" />
         <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" VerticalAlignment="Center" TextWrapping="Wrap" />
       </StackPanel>
       <Border Classes="confirm" IsVisible="{Binding IsConfirming}" HorizontalAlignment="Left">

@@ -62,7 +62,7 @@ public sealed class Vouchers
             Voucher original = Get(id, tx);
             if (original.Type is VoucherType.OPN or VoucherType.CLS)
             {
-                throw new MasterDataException("Opening and closing vouchers are changed through their own screens.");
+                throw new MasterDataException("Opening and closing entries are changed through their own screens.");
             }
 
             Voucher replacement = Post(corrected, tx, allowSystemTypes: false);
@@ -226,7 +226,7 @@ public sealed class Vouchers
         reason = reason?.Trim() ?? string.Empty;
         if (reason.Length == 0)
         {
-            throw new MasterDataException("Give a reason for voiding the voucher.");
+            throw new MasterDataException("Give a reason for voiding the entry.");
         }
 
         Voucher before = Get(id, tx);
@@ -256,7 +256,7 @@ public sealed class Vouchers
     internal Voucher Get(long id, SqliteTransaction? tx)
     {
         Voucher head = _db.Query(SelectVoucher + "WHERE v.id = $id", r => ReadHead(r), tx, ("$id", id)).SingleOrDefault()
-            ?? throw new MasterDataException($"Voucher {id} does not exist.");
+            ?? throw new MasterDataException($"Entry {id} does not exist.");
         return head with { Lines = LoadLines(id, tx) };
     }
 
@@ -278,11 +278,11 @@ public sealed class Vouchers
 
         if (_settings.BooksBeginIn(tx) is DateOnly begin && draft.Date < begin)
         {
-            errors.Insert(0, new ValidationError("Date", $"The books begin on {DateInput.ToDisplay(begin)}. Nothing can be dated before that; put earlier amounts in the opening balances."));
+            errors.Insert(0, new ValidationError("Date", $"The books begin on {DateInput.ToDisplay(begin)}. Nothing can be dated before that; put earlier amounts in the starting balances."));
         }
         if (!allowSystemTypes && draft.Type is VoucherType.OPN or VoucherType.CLS)
         {
-            errors.Insert(0, new ValidationError("Type", "Opening and closing vouchers are created by the app, not entered by hand."));
+            errors.Insert(0, new ValidationError("Type", "Opening and closing entries are created by the app, not entered by hand."));
         }
 
         FiscalYear fy = FiscalYear.For(draft.Date);

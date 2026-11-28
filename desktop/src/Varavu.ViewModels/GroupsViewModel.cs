@@ -17,7 +17,7 @@ public sealed partial class GroupsViewModel : PageViewModel
     private readonly Books _books;
 
     public GroupsViewModel(Books books)
-        : base("Account groups")
+        : base("Categories")
     {
         _books = books;
     }

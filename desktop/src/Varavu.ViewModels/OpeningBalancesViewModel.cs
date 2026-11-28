@@ -18,7 +18,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
     private readonly Books _books;
 
     public OpeningBalancesViewModel(Books books)
-        : base("Opening balances")
+        : base("Starting balances")
     {
         _books = books;
         _yearLabel = FiscalYear.For(books.Clock.Today).Label;
@@ -43,7 +43,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
     private string _voucherInfo = string.Empty;
 
     [ObservableProperty]
-    private string _heading = "Opening balances";
+    private string _heading = "Starting balances";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConfirming))]
@@ -64,7 +64,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
 
         OpeningSummary summary = _books.Openings.Summary(fy);
         BooksBeginText = DateInput.ToDisplay(summary.OpeningDate);
-        Heading = $"Opening balances as on {DateInput.ToDisplay(summary.OpeningDate)}";
+        Heading = $"Starting balances as on {DateInput.ToDisplay(summary.OpeningDate)}";
         var byAccount = summary.Balances.ToDictionary(b => b.AccountId);
         var groupsById = _books.Accounts.ListGroups().ToDictionary(g => g.Id);
         bool incomeExpense = _books.Openings.AllowsIncomeAndExpense(fy);
@@ -174,14 +174,14 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         ShowSummary(s);
         if (!s.HasUnpostedChanges)
         {
-            Ok("Nothing has changed since the opening balances were posted.");
+            Ok("Nothing has changed since the starting balances were posted.");
             return;
         }
 
         Money diff = s.DifferenceToCapital;
         string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Dr" : "Cr")}";
         string replaces = s.Voucher is null ? string.Empty : $" This replaces {s.Voucher.Number}, which is marked void.";
-        ConfirmText = $"Post opening balances as on {DateInput.ToDisplay(s.OpeningDate)}: debits {s.TotalDebit.ToDisplayString()}, credits {s.TotalCredit.ToDisplayString()}, " +
+        ConfirmText = $"Post starting balances as on {DateInput.ToDisplay(s.OpeningDate)}: debits {s.TotalDebit.ToDisplayString()}, credits {s.TotalCredit.ToDisplayString()}, " +
             $"balancing figure to Capital (net worth) {capital}.{replaces}";
     }
 
@@ -199,7 +199,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         if (Try(() => s = _books.Openings.Post(fy)))
         {
             ShowSummary(s!);
-            Ok(s!.Voucher is null ? "No opening balances to post." : $"Posted {s.Voucher.Number} dated {DateInput.ToDisplay(s.Voucher.Date)}.");
+            Ok(s!.Voucher is null ? "No starting balances to post." : $"Posted {s.Voucher.Number} dated {DateInput.ToDisplay(s.Voucher.Date)}.");
         }
     }
 
@@ -237,7 +237,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
 
         Money diff = dr - cr;
         string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Dr" : "Cr")}";
-        Totals = $"Debits {dr.ToDisplayString()}   Credits {cr.ToDisplayString()}   Balancing figure to Capital (net worth) {capital}";
+        Totals = $"You have {dr.ToDisplayString()}   You owe {cr.ToDisplayString()}   Net worth {(diff.IsNegative ? "-" : string.Empty)}{diff.Abs().ToDisplayString()}";
 
         bool carried = TryYear(out FiscalYear year) && _books.Openings.Summary(year).CarriedForward;
         CanPost = !carried && (Groups.SelectMany(g => g.Rows).Any(r => r.IsDirty)
@@ -248,7 +248,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
     {
         VoucherInfo = (s.Voucher, s.HasUnpostedChanges) switch
         {
-            (Voucher v, _) when s.CarriedForward => $"Carried forward from the year-end close of {s.Year.Previous.Label} as {v.Number}. Reopen {s.Year.Previous.Label} to change it.",
+            (Voucher v, _) when s.CarriedForward => $"Carried forward from the close the year of {s.Year.Previous.Label} as {v.Number}. Reopen {s.Year.Previous.Label} to change it.",
             (null, false) => "Nothing entered yet.",
             (null, true) => "Draft saved. Not posted yet.",
             (Voucher v, true) => $"Last posted as {v.Number}. Changes since then are not posted yet.",

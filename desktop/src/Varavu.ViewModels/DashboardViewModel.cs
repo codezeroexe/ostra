@@ -157,14 +157,14 @@ public sealed partial class DashboardViewModel : PageViewModel
             ShowsOtherYear = shown.Year != current;
             int count = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id)).Count;
             Summary = shown.Year == current
-                ? $"{count} voucher(s) posted."
-                : $"Nothing posted in {current.Label} yet. Showing the closing position of {shown.Label} ({count} voucher(s)); close {shown.Label} on the Year-end close page to carry its balances into {current.Label}.";
+                ? $"{count} {(count == 1 ? "entry" : "entries")} posted."
+                : $"Nothing posted in {current.Label} yet. Showing the closing position of {shown.Label} ({count} {(count == 1 ? "entry" : "entries")}); close {shown.Label} on the Close the year page to carry its balances into {current.Label}.";
         }
 
         IReadOnlyList<FiscalYear> reopened = _books.YearEnd.ReopenedYears();
         Notice = reopened.Count == 0
             ? string.Empty
-            : $"{string.Join(", ", reopened.Select(y => y.Label))} {(reopened.Count == 1 ? "is" : "are")} reopened. Opening balances of the following year are missing until you close it again on the Year-end close page.";
+            : $"{string.Join(", ", reopened.Select(y => y.Label))} {(reopened.Count == 1 ? "is" : "are")} reopened. Starting balances of the following year are missing until you close it again on the Close the year page.";
         OnPropertyChanged(nameof(Notice));
         OnPropertyChanged(nameof(HasNotice));
         OnPropertyChanged(nameof(CashAndBank));
@@ -204,6 +204,12 @@ public sealed record BalanceRow(string Code, string Name, string Balance, string
     /// <summary>"1101 · Cash and bank": the code, and the group when it is worth saying.</summary>
     public string Caption => Group.Length == 0 ? Code : $"{Code}  ·  {Group}";
 
+    /// <summary>The balance without the Dr/Cr suffix: a normal balance is just the amount, a reversed one says so.</summary>
+    public string Display { get; init; } = string.Empty;
+
     public static BalanceRow From(AccountBalance b, string group = "") =>
-        new(b.Account.Code, b.Account.Name, b.Closing.ToDisplayString() + " " + b.ClosingSide, group);
+        new(b.Account.Code, b.Account.Name, b.Closing.ToDisplayString() + " " + b.ClosingSide, group)
+        {
+            Display = b.Closing.IsZero ? b.Closing.ToDisplayString() : b.ClosingSide == b.Account.NormalSide ? b.Closing.ToDisplayString() : b.Closing.ToDisplayString() + " reversed",
+        };
 }

@@ -12,7 +12,15 @@ public sealed record AccountRow(long Id, string Code, string Name, string Group,
     public string State => IsSystem ? "System" : IsActive ? "Active" : "Inactive";
 
     /// <summary>An ordinary account in use (shown with a green chip).</summary>
+    public string SideText => NormalSide == "Dr" ? "Debit" : NormalSide == "Cr" ? "Credit" : NormalSide;
+
     public bool IsPlainActive => IsActive && !IsSystem;
+
+    public bool IsInactive => !IsActive && !IsSystem;
+
+    public bool IsDebit => NormalSide == "Dr";
+
+    public bool IsCredit => NormalSide == "Cr";
 }
 
 /// <summary>Chart of Accounts (§4): list, add, rename/regroup, deactivate, delete unused.</summary>
@@ -200,7 +208,7 @@ public sealed partial class AccountsViewModel : PageViewModel
         if (Try(() => _books.Accounts.UpdateAccount(id, Code, Name, Group.Value, Side.Value)))
         {
             Refresh();
-            Ok("Saved. Past vouchers now show the new name.");
+            Ok("Saved. Past entries now show the new name.");
         }
     }
 
