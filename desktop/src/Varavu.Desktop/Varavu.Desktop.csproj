@@ -18,6 +18,9 @@
     <PackageReference Include="Semi.Avalonia.DataGrid" Version="12.1.0.1" />
   </ItemGroup>
   <ItemGroup>
+    <AvaloniaResource Include="Assets\Fonts\GeistMono\*.ttf" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Varavu.ViewModels\Varavu.ViewModels.csproj" />
   </ItemGroup>
   <ItemGroup>

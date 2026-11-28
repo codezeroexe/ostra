@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -166,5 +167,18 @@ public class ScreenTests
     public void Chart_axis_labels_use_the_indian_short_form(double value, string expected)
     {
         Assert.Equal(expected, Varavu.Desktop.Views.DashboardView.Short(value));
+    }
+
+    /// <summary>The mono font key resolves to the bundled Geist Mono, not a system fallback.</summary>
+    [AvaloniaFact]
+    public void Mono_font_is_the_bundled_geist_mono()
+    {
+        Assert.True(Avalonia.Application.Current!.TryFindResource("MonoFont", out object? found0));
+        var family = (Avalonia.Media.FontFamily)found0!;
+        bool found = Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface(family), out var glyphs);
+        Assert.True(found);
+        Assert.Equal("Geist Mono", glyphs!.FamilyName);
+        Assert.True(Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface(family, weight: Avalonia.Media.FontWeight.SemiBold), out var semi));
+        Assert.StartsWith("Geist Mono", semi!.FamilyName, StringComparison.Ordinal);
     }
 }

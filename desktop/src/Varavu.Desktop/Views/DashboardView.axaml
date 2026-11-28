@@ -76,7 +76,7 @@
         <TextBlock Classes="section" Margin="0" Text="CASH AND BANK" />
         <DataGrid ItemsSource="{Binding CashAndBank}" IsReadOnly="True" CanUserSortColumns="False" MaxHeight="200">
           <DataGrid.Columns>
-            <DataGridTextColumn x:DataType="vm:BalanceRow" Header="Code" Binding="{Binding Code}" Width="80" />
+            <DataGridTextColumn x:DataType="vm:BalanceRow" FontFamily="{DynamicResource MonoFont}" Header="Code" Binding="{Binding Code}" Width="80" />
             <DataGridTextColumn x:DataType="vm:BalanceRow" Header="Account" Binding="{Binding Name}" Width="*" />
             <DataGridTemplateColumn x:DataType="vm:BalanceRow" Header="Balance" Width="180">
               <DataTemplate x:DataType="vm:BalanceRow">

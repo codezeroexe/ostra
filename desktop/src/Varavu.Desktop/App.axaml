@@ -28,7 +28,8 @@
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
 
-      <FontFamily x:Key="MonoFont">Geist Mono, Consolas, Menlo, monospace</FontFamily>
+      <!-- Geist Mono is bundled (OFL, Assets/Fonts/GeistMono): used for numbers and codes only. -->
+      <FontFamily x:Key="MonoFont">avares://Varavu/Assets/Fonts/GeistMono#Geist Mono</FontFamily>
       <CornerRadius x:Key="ButtonCornerRadius">14</CornerRadius>
       <CornerRadius x:Key="TextBoxDefaultCornerRadius">8</CornerRadius>
       <CornerRadius x:Key="ListBoxItemCornerRadius">7</CornerRadius>
