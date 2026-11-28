@@ -430,7 +430,7 @@ public class AccountsAndGroupsTests
         vm.Selected = vm.Rows.Single(r => r.Code == "1001");
         vm.ToggleActiveCommand.Execute(null);
         Assert.True(vm.IsConfirmingDeactivate);
-        Assert.Contains("₹1,00,000.00 Debit", vm.ConfirmDeactivateText, StringComparison.Ordinal);
+        Assert.Contains("₹1,00,000.00", vm.ConfirmDeactivateText, StringComparison.Ordinal);
         vm.CancelDeactivateCommand.Execute(null);
         Assert.True(books.Accounts.GetAccount(books.Id("1001")).IsActive);
         vm.ToggleActiveCommand.Execute(null);

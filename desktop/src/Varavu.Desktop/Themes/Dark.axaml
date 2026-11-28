@@ -10,12 +10,12 @@
   <SolidColorBrush x:Key="VaText" Color="#F2F2F4" />
   <SolidColorBrush x:Key="VaMuted" Color="#8C8C92" />
   <SolidColorBrush x:Key="VaPlaceholder" Color="#8A8A90" />
-  <SolidColorBrush x:Key="VaAccent" Color="#3B4D7A" />
-  <SolidColorBrush x:Key="VaBrand" Color="#828A9B" />
-  <SolidColorBrush x:Key="VaAccentHover" Color="#4A5E92" />
-  <SolidColorBrush x:Key="VaAccentPressed" Color="#2F3F66" />
+  <SolidColorBrush x:Key="VaAccent" Color="#4663F0" />
+  <SolidColorBrush x:Key="VaBrand" Color="#7C95FF" />
+  <SolidColorBrush x:Key="VaAccentHover" Color="#5873F5" />
+  <SolidColorBrush x:Key="VaAccentPressed" Color="#3A55D8" />
   <SolidColorBrush x:Key="VaOnAccent" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="VaAccentSoft" Color="#1E2536" />
+  <SolidColorBrush x:Key="VaAccentSoft" Color="#1A2347" />
   <SolidColorBrush x:Key="VaPositive" Color="#3FB97F" />
   <SolidColorBrush x:Key="VaDebit" Color="#8FB0FF" />
   <SolidColorBrush x:Key="VaDebitSoft" Color="#1B2745" />
@@ -51,10 +51,10 @@
   <SolidColorBrush x:Key="VaSelection" Color="#202023" />
   <SolidColorBrush x:Key="VaSelectionInk" Color="#F2F2F4" />
   <SolidColorBrush x:Key="VaHeaderText" Color="#F2F2F4" />
-  <SolidColorBrush x:Key="SemiColorPrimary" Color="#3B4D7A" />
-  <SolidColorBrush x:Key="SemiColorPrimaryPointerover" Color="#4A5E92" />
-  <SolidColorBrush x:Key="SemiColorPrimaryActive" Color="#2F3F66" />
-  <SolidColorBrush x:Key="SemiColorPrimaryLight" Color="#1E2536" />
+  <SolidColorBrush x:Key="SemiColorPrimary" Color="#4663F0" />
+  <SolidColorBrush x:Key="SemiColorPrimaryPointerover" Color="#5873F5" />
+  <SolidColorBrush x:Key="SemiColorPrimaryActive" Color="#3A55D8" />
+  <SolidColorBrush x:Key="SemiColorPrimaryLight" Color="#1A2347" />
   <SolidColorBrush x:Key="SemiColorPrimaryLightPointerover" Color="#202023" />
   <SolidColorBrush x:Key="SemiColorPrimaryLightActive" Color="#202023" />
   <SolidColorBrush x:Key="SemiColorBackground0" Color="#0B0B0D" />
@@ -85,14 +85,14 @@
   <SolidColorBrush x:Key="ButtonSolidTertiaryPressedBackground" Color="#202023" />
   <SolidColorBrush x:Key="ButtonSolidTertiaryPressedBorderBrush" Color="#2A2A2D" />
   <SolidColorBrush x:Key="ButtonDefaultTertiaryForeground" Color="#F2F2F4" />
-  <SolidColorBrush x:Key="ButtonSolidPrimaryBackground" Color="#3B4D7A" />
-  <SolidColorBrush x:Key="ButtonSolidPrimaryBorderBrush" Color="#3B4D7A" />
-  <SolidColorBrush x:Key="ButtonSolidPrimaryPointeroverBackground" Color="#4A5E92" />
-  <SolidColorBrush x:Key="ButtonSolidPrimaryPointeroverBorderBrush" Color="#4A5E92" />
-  <SolidColorBrush x:Key="ButtonSolidPrimaryPressedBackground" Color="#2F3F66" />
-  <SolidColorBrush x:Key="ButtonSolidPrimaryPressedBorderBrush" Color="#2F3F66" />
+  <SolidColorBrush x:Key="ButtonSolidPrimaryBackground" Color="#4663F0" />
+  <SolidColorBrush x:Key="ButtonSolidPrimaryBorderBrush" Color="#4663F0" />
+  <SolidColorBrush x:Key="ButtonSolidPrimaryPointeroverBackground" Color="#5873F5" />
+  <SolidColorBrush x:Key="ButtonSolidPrimaryPointeroverBorderBrush" Color="#5873F5" />
+  <SolidColorBrush x:Key="ButtonSolidPrimaryPressedBackground" Color="#3A55D8" />
+  <SolidColorBrush x:Key="ButtonSolidPrimaryPressedBorderBrush" Color="#3A55D8" />
   <SolidColorBrush x:Key="ButtonSolidForeground" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="ButtonDefaultPrimaryForeground" Color="#3B4D7A" />
+  <SolidColorBrush x:Key="ButtonDefaultPrimaryForeground" Color="#4663F0" />
   <SolidColorBrush x:Key="TextBoxDefaultBackground" Color="#1B1B1D" />
   <SolidColorBrush x:Key="CalendarDatePickerBorderedDefaultBackground" Color="#1B1B1D" />
   <SolidColorBrush x:Key="CalendarDatePickerBorderedDefaultBorderBrush" Color="#2A2A2D" />
@@ -103,23 +103,23 @@
   <SolidColorBrush x:Key="TextBoxDefaultBorderBrush" Color="#2A2A2D" />
   <SolidColorBrush x:Key="TextBoxPointeroverBackground" Color="#1B1B1D" />
   <SolidColorBrush x:Key="TextBoxPointeroverBorderBrush" Color="#2A2A2D" />
-  <SolidColorBrush x:Key="TextBoxFocusBorderBrush" Color="#3B4D7A" />
-  <SolidColorBrush x:Key="TextBoxSelectionBackground" Color="#1E2536" />
+  <SolidColorBrush x:Key="TextBoxFocusBorderBrush" Color="#4663F0" />
+  <SolidColorBrush x:Key="TextBoxSelectionBackground" Color="#1A2347" />
   <SolidColorBrush x:Key="TextBoxPlaceholderForeground" Color="#8A8A90" />
   <SolidColorBrush x:Key="ComboBoxSelectorBackground" Color="#1B1B1D" />
   <SolidColorBrush x:Key="ComboBoxSelectorBorderBrush" Color="#2A2A2D" />
   <SolidColorBrush x:Key="ComboBoxSelectorPointeroverBackground" Color="#1B1B1D" />
   <SolidColorBrush x:Key="ComboBoxSelectorPointeroverBorderBrush" Color="#2A2A2D" />
   <SolidColorBrush x:Key="ComboBoxSelectorFocusBackground" Color="#1B1B1D" />
-  <SolidColorBrush x:Key="ComboBoxSelectorFocusBorderBrush" Color="#3B4D7A" />
+  <SolidColorBrush x:Key="ComboBoxSelectorFocusBorderBrush" Color="#4663F0" />
   <SolidColorBrush x:Key="ComboBoxItemSelectedBackground" Color="#202023" />
   <SolidColorBrush x:Key="ComboBoxItemPointeroverBackground" Color="#202023" />
   <SolidColorBrush x:Key="ComboBoxPopupBackground" Color="#1C1C1F" />
   <SolidColorBrush x:Key="ComboBoxPopupBorderBrush" Color="#2A2A2D" />
-  <SolidColorBrush x:Key="CheckBoxCheckedDefaultBackground" Color="#3B4D7A" />
-  <SolidColorBrush x:Key="CheckBoxCheckedDefaultBorderBrush" Color="#3B4D7A" />
-  <SolidColorBrush x:Key="CheckBoxCheckedPointeroverBackground" Color="#4A5E92" />
-  <SolidColorBrush x:Key="CheckBoxCheckedPointeroverBorderBrush" Color="#4A5E92" />
+  <SolidColorBrush x:Key="CheckBoxCheckedDefaultBackground" Color="#4663F0" />
+  <SolidColorBrush x:Key="CheckBoxCheckedDefaultBorderBrush" Color="#4663F0" />
+  <SolidColorBrush x:Key="CheckBoxCheckedPointeroverBackground" Color="#5873F5" />
+  <SolidColorBrush x:Key="CheckBoxCheckedPointeroverBorderBrush" Color="#5873F5" />
   <SolidColorBrush x:Key="VaWarningText" Color="#E6B450" />
   <SolidColorBrush x:Key="VaWarningFill" Color="#2A2112" />
   <SolidColorBrush x:Key="VaWarningLine" Color="#6B5320" />

@@ -39,6 +39,7 @@ public static class NavIcons
     public static readonly Geometry RowMenu = Geometry.Parse("M6,12 H6.01 M12,12 H12.01 M18,12 H18.01");
     public static readonly Geometry RowPlus = Geometry.Parse("M12,5 V19 M5,12 H19");
     public static readonly Geometry RowCheck = Geometry.Parse("M5,12.5 L10,17.5 L19,7");
+    public static readonly Geometry Warning = Geometry.Parse("M12,4.5 L20.5,19 H3.5 Z M12,10 V14 M12,16.6 H12.01");
     public static readonly Geometry HeaderTrash = Geometry.Parse("M5,7 H19 M10,4.5 H14 M6.5,7 L7.5,19 H16.5 L17.5,7 M10.5,10.5 V15.5 M13.5,10.5 V15.5");
     public static readonly Geometry HeaderPower = Geometry.Parse("M12,4 V11 M7.2,7.2 A7.5,7.5 0 1 0 16.8,7.2");
 

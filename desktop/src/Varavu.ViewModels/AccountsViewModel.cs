@@ -82,6 +82,10 @@ public sealed partial class AccountsViewModel : PageViewModel
 
     public bool HasCodeWarning => CodeWarning.Length > 0;
 
+    public string DeactivateTitle => $"Deactivate {Selected?.Name}?";
+
+    public string DeleteTitle => $"Delete {Selected?.Name}?";
+
     public bool IsEditing => Selected is not null;
 
     public bool IsNewAccount => Selected is null;
@@ -158,6 +162,8 @@ public sealed partial class AccountsViewModel : PageViewModel
         ConfirmDeleteText = string.Empty;
         ConfirmDeactivateText = string.Empty;
         OnPropertyChanged(nameof(ToggleActiveText));
+        OnPropertyChanged(nameof(DeactivateTitle));
+        OnPropertyChanged(nameof(DeleteTitle));
         OnPropertyChanged(nameof(IsEditing));
         OnPropertyChanged(nameof(IsNewAccount));
         OnPropertyChanged(nameof(PanelTitle));
@@ -238,7 +244,7 @@ public sealed partial class AccountsViewModel : PageViewModel
         if (Selected.IsActive && CurrentBalance(Selected.Id) is { IsZero: false } balance)
         {
             ConfirmDeactivateText =
-                $"{Selected.Name} still has a balance of {balance.Abs().ToDisplayString()} {(balance.IsNegative ? "Credit" : "Debit")}. " +
+                $"{Selected.Name} still has a balance of {balance.Abs().ToDisplayString()}{(balance.IsNegative == (Selected.NormalSide == "Dr") ? " (reversed)" : string.Empty)}. " +
                 "Deactivating hides it from pickers but the balance stays in reports. Deactivate anyway?";
             return;
         }
