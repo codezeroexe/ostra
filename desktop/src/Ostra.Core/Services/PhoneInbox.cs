@@ -277,10 +277,23 @@ public sealed class PhoneInbox
     private static JsonElement Payload(JsonElement root) =>
         root.TryGetProperty("payload", out JsonElement p) && p.ValueKind == JsonValueKind.Object ? p : default;
 
-    private static string Text(JsonElement element, string name) =>
-        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.String
-            ? v.GetString()!.Trim()
-            : string.Empty;
+    private static string Text(JsonElement element, string name)
+    {
+        if (element.ValueKind != JsonValueKind.Object || !element.TryGetProperty(name, out JsonElement v) || v.ValueKind != JsonValueKind.String)
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            return v.GetString()!.Trim();
+        }
+        catch (InvalidOperationException)
+        {
+            // Half an emoji (a lone surrogate) cannot be read; one bad field must not block the whole inbox.
+            return string.Empty;
+        }
+    }
 
     private static DateOnly? DateOf(JsonElement payload) =>
         DateOnly.TryParseExact(Text(payload, "date"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly d) ? d : null;

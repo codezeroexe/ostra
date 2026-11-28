@@ -146,6 +146,16 @@ public class PhoneSyncTests
     }
 
     [Fact]
+    public void A_broken_character_does_not_block_the_inbox()
+    {
+        string token = Paired();
+        Call("POST", "/v1/entries", token, Entry(Guid.NewGuid()).Replace("Vegetables", "x\\ud83d", StringComparison.Ordinal));
+
+        Assert.Equal(string.Empty, Assert.Single(_books.Inbox.Pending()).Narration);
+        Assert.Equal(200, Call("GET", "/v1/snapshot", token).Status);
+    }
+
+    [Fact]
     public void The_audit_trail_names_phone_changes()
     {
         string token = Paired();
