@@ -19,6 +19,8 @@ public sealed class Books : IDisposable
         Warnings = new VoucherWarnings(Accounts, Years, Ledger);
         YearEnd = new YearEnd(db, Accounts, Years, Vouchers, Ledger, Audit);
         Reports = new Reports(db, Accounts, Years);
+        Trackers = new Trackers(db, Audit);
+        Budgets = new Budgets(db, Accounts, Audit);
         Accounts.SeedDefaults();
     }
 
@@ -43,6 +45,10 @@ public sealed class Books : IDisposable
     public YearEnd YearEnd { get; }
 
     public Reports Reports { get; }
+
+    public Trackers Trackers { get; }
+
+    public Budgets Budgets { get; }
 
     public IClock Clock => Database.Clock;
 

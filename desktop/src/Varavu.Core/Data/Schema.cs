@@ -183,5 +183,112 @@ internal static class Schema
             value  TEXT NOT NULL
         );
         """,
+
+        // v3: personal trackers (requirements §10) and reminders (§11). Kept apart from the ledger: nothing here posts.
+        """
+        CREATE TABLE reminders (
+            id          INTEGER PRIMARY KEY,
+            title       TEXT NOT NULL,
+            due_date    TEXT NOT NULL,
+            amount      INTEGER CHECK (amount IS NULL OR amount >= 0),
+            category    TEXT NOT NULL DEFAULT '',
+            notes       TEXT NOT NULL DEFAULT '',
+            is_done     INTEGER NOT NULL DEFAULT 0 CHECK (is_done IN (0,1)),
+            done_at     TEXT,
+            created_at  TEXT NOT NULL,
+            updated_at  TEXT NOT NULL
+        );
+        CREATE INDEX ix_reminders_due ON reminders(is_done, due_date);
+
+        CREATE TABLE loans (
+            id              INTEGER PRIMARY KEY,
+            name            TEXT NOT NULL,
+            lender          TEXT NOT NULL DEFAULT '',
+            principal       INTEGER NOT NULL CHECK (principal >= 0),
+            emi             INTEGER NOT NULL CHECK (emi > 0),
+            annual_rate_bp  INTEGER CHECK (annual_rate_bp IS NULL OR annual_rate_bp >= 0),
+            frequency       TEXT NOT NULL CHECK (frequency IN ('monthly','quarterly','halfyearly','yearly')),
+            start_date      TEXT NOT NULL,
+            end_date        TEXT NOT NULL,
+            next_due        TEXT,
+            account_id      INTEGER REFERENCES accounts(id),
+            notes           TEXT NOT NULL DEFAULT '',
+            created_at      TEXT NOT NULL,
+            updated_at      TEXT NOT NULL
+        );
+
+        CREATE TABLE loan_payments (
+            id          INTEGER PRIMARY KEY,
+            loan_id     INTEGER NOT NULL REFERENCES loans(id) ON DELETE CASCADE,
+            due_date    TEXT NOT NULL,
+            paid_date   TEXT NOT NULL,
+            amount      INTEGER NOT NULL CHECK (amount > 0),
+            created_at  TEXT NOT NULL,
+            UNIQUE (loan_id, due_date)
+        );
+
+        CREATE TABLE recurring_items (
+            id          INTEGER PRIMARY KEY,
+            name        TEXT NOT NULL,
+            direction   TEXT NOT NULL CHECK (direction IN ('payment','receipt')),
+            amount      INTEGER NOT NULL CHECK (amount > 0),
+            frequency   TEXT NOT NULL CHECK (frequency IN ('weekly','monthly','quarterly','halfyearly','yearly')),
+            start_date  TEXT NOT NULL,
+            end_date    TEXT,
+            next_due    TEXT,
+            account_id  INTEGER REFERENCES accounts(id),
+            notes       TEXT NOT NULL DEFAULT '',
+            created_at  TEXT NOT NULL,
+            updated_at  TEXT NOT NULL
+        );
+
+        CREATE TABLE recurring_payments (
+            id          INTEGER PRIMARY KEY,
+            item_id     INTEGER NOT NULL REFERENCES recurring_items(id) ON DELETE CASCADE,
+            due_date    TEXT NOT NULL,
+            paid_date   TEXT NOT NULL,
+            amount      INTEGER NOT NULL CHECK (amount > 0),
+            created_at  TEXT NOT NULL,
+            UNIQUE (item_id, due_date)
+        );
+
+        CREATE TABLE credit_cards (
+            id              INTEGER PRIMARY KEY,
+            name            TEXT NOT NULL UNIQUE,
+            statement_day   INTEGER NOT NULL CHECK (statement_day BETWEEN 1 AND 31),
+            due_day         INTEGER NOT NULL CHECK (due_day BETWEEN 1 AND 31),
+            credit_limit    INTEGER CHECK (credit_limit IS NULL OR credit_limit >= 0),
+            account_id      INTEGER REFERENCES accounts(id),
+            notes           TEXT NOT NULL DEFAULT '',
+            created_at      TEXT NOT NULL,
+            updated_at      TEXT NOT NULL
+        );
+
+        CREATE TABLE card_statements (
+            id              INTEGER PRIMARY KEY,
+            card_id         INTEGER NOT NULL REFERENCES credit_cards(id) ON DELETE CASCADE,
+            statement_date  TEXT NOT NULL,
+            due_date        TEXT NOT NULL,
+            total_due       INTEGER NOT NULL CHECK (total_due >= 0),
+            min_due         INTEGER NOT NULL CHECK (min_due >= 0),
+            paid            INTEGER NOT NULL DEFAULT 0 CHECK (paid >= 0),
+            created_at      TEXT NOT NULL,
+            updated_at      TEXT NOT NULL,
+            UNIQUE (card_id, statement_date)
+        );
+
+        CREATE TABLE budgets (
+            id          INTEGER PRIMARY KEY,
+            fy_label    TEXT NOT NULL,
+            account_id  INTEGER REFERENCES accounts(id),
+            group_id    INTEGER REFERENCES account_groups(id),
+            month       INTEGER CHECK (month IS NULL OR month BETWEEN 1 AND 12),
+            amount      INTEGER NOT NULL CHECK (amount >= 0),
+            created_at  TEXT NOT NULL,
+            updated_at  TEXT NOT NULL,
+            CHECK ((account_id IS NULL) <> (group_id IS NULL))
+        );
+        CREATE UNIQUE INDEX ux_budgets ON budgets(fy_label, COALESCE(account_id, 0), COALESCE(group_id, 0), COALESCE(month, 0));
+        """,
     };
 }
