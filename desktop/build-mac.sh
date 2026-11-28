@@ -4,6 +4,7 @@
 #   ./build-mac.sh              # for this Mac (Apple Silicon or Intel)
 #   ./build-mac.sh osx-x64      # for an Intel Mac, from any Mac
 #   ./build-mac.sh osx-arm64    # for an Apple Silicon Mac, from any Mac
+#   ./build-mac.sh universal    # for both, on a Mac with Xcode's command line tools (about twice the size)
 #
 # The result is publish/mac/Ostra.app. Drag it into Applications, or open it from Finder.
 # It is signed ad hoc (no Apple developer account). If macOS still says it cannot be opened,
@@ -27,12 +28,52 @@ BIN="$OUT/bin-$RID"
 APP="$OUT/Ostra.app"
 
 echo "Building Ostra $VERSION for $RID..."
-rm -rf "$BIN" "$APP"
-dotnet publish src/Ostra.Desktop -c Release -r "$RID" --self-contained true \
-  -p:UseAppHost=true -p:Version="$VERSION" -o "$BIN"
+rm -rf "$OUT/bin-"* "$APP"
+
+publish() { # runtime id, output folder
+  dotnet publish src/Ostra.Desktop -c Release -r "$1" --self-contained true \
+    -p:UseAppHost=true -p:Version="$VERSION" -o "$2"
+}
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp -R "$BIN"/. "$APP/Contents/MacOS/"
+if [[ "$RID" == universal ]]; then
+  # .NET's own libraries differ per processor, so lipo cannot merge two builds into one folder. Both are
+  # kept side by side, and a small launcher, merged with lipo, starts the one for this Mac.
+  publish osx-arm64 "$APP/Contents/Resources/arm64"
+  publish osx-x64 "$APP/Contents/Resources/x86_64"
+  mkdir -p "$BIN"
+  cat > "$BIN/launcher.c" <<'C'
+#include <libgen.h>
+#include <mach-o/dyld.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <unistd.h>
+
+#ifdef __arm64__
+#define ARCH "arm64"
+#else
+#define ARCH "x86_64"
+#endif
+
+int main(int argc, char **argv) {
+    char self[4096], target[4300];
+    uint32_t size = sizeof self;
+    if (_NSGetExecutablePath(self, &size) != 0) return 1;
+    snprintf(target, sizeof target, "%s/../Resources/" ARCH "/Ostra", dirname(self));
+    argv[0] = target;
+    execv(target, argv);
+    perror("Ostra");
+    return 1;
+}
+C
+  for a in arm64 x86_64; do
+    clang -arch "$a" -mmacosx-version-min=11.0 -O2 -o "$BIN/launcher-$a" "$BIN/launcher.c"
+  done
+  lipo -create "$BIN/launcher-arm64" "$BIN/launcher-x86_64" -output "$APP/Contents/MacOS/Ostra"
+else
+  publish "$RID" "$BIN"
+  cp -R "$BIN"/. "$APP/Contents/MacOS/"
+fi
 chmod +x "$APP/Contents/MacOS/Ostra"
 
 cat > "$APP/Contents/Info.plist" <<PLIST

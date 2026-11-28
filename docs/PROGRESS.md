@@ -16,7 +16,7 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 - [x] Undo a paid loan instalment from the screen
 - [x] "Copy last year's budgets"
 - [x] Remove stale year-end comment in `DashboardViewModel.Refresh`
-- [ ] Universal Mac build (`lipo`); `Watermark` to `PlaceholderText`; run the app on this Mac
+- [x] Universal Mac build; `Watermark` to `PlaceholderText`; app launched on this Mac (arm64; the Intel half is untested)
 
 ## 2. Desktop features
 - [ ] Excel import
@@ -37,3 +37,4 @@ Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It de
 - Sync API and snapshot format are in docs/SPEC.md §4 to §6, shared with the phone thread. Change it only after telling that thread.
 - A reminder's draft is a payment with the amount filled in and the category left blank.
 - "Copy last year's budgets" never replaces a budget already set in the target year.
+- Universal build: `lipo` alone cannot merge .NET's per-processor libraries, so both builds sit in `Resources/` behind a `lipo`-merged launcher.
