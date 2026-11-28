@@ -134,7 +134,25 @@ public sealed class Books : IDisposable
 
     /// <summary>Compares two full paths the way the operating system does.</summary>
     public static bool SamePath(string a, string b) =>
-        string.Equals(a, b, OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        string.Equals(RealPath(a), RealPath(b), OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    // SQLite reports the resolved path (on a Mac, /var is a link to /private/var), so links are followed before comparing.
+    private static string RealPath(string path)
+    {
+        string full = Path.GetFullPath(path);
+        string real = Path.GetPathRoot(full) ?? string.Empty;
+        foreach (string part in full[real.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        {
+            real = Path.Combine(real, part);
+            var info = new FileInfo(real);
+            if (info.LinkTarget is not null && info.ResolveLinkTarget(returnFinalTarget: true) is { } target)
+            {
+                real = RealPath(target.FullName);
+            }
+        }
+
+        return real;
+    }
 
     /// <summary>Checks that a file is an intact Ostra backup this version can open. Returns null if fine, else the reason.</summary>
     public static string? CheckBackup(string path)
