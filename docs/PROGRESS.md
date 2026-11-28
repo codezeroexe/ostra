@@ -24,6 +24,8 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 - [ ] Audit trail screen
 - [ ] Home Wi-Fi phone sync (docs/SPEC.md §4 to §6): server, pairing, Inbox page, snapshot. Replaces Google Drive (owner, 28 Nov); backups stay local
 
+- Pending (phone Insights screen, not final until the owner OKs its mock-up): snapshot may add `history[]` (6 months incl. current: `period, income_paise, expense_paise`) and `expense_by_account[]` (current and previous month: `period, code, name, amount_paise`). Same rules as `month`; leave closing vouchers out.
+
 ## 3. App icon
 - [ ] Vector layers, PNGs, generator script, `ICON-COMPOSER.md`
 - [ ] `build-mac.sh`: `.icon` via `actool`, else `.icns`
