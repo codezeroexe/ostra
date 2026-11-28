@@ -28,12 +28,12 @@ APP="$OUT/Ostra.app"
 
 echo "Building Ostra $VERSION for $RID..."
 rm -rf "$BIN" "$APP"
-dotnet publish src/Varavu.Desktop -c Release -r "$RID" --self-contained true \
+dotnet publish src/Ostra.Desktop -c Release -r "$RID" --self-contained true \
   -p:UseAppHost=true -p:Version="$VERSION" -o "$BIN"
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp -R "$BIN"/. "$APP/Contents/MacOS/"
-chmod +x "$APP/Contents/MacOS/Varavu"
+chmod +x "$APP/Contents/MacOS/Ostra"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -43,7 +43,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleName</key><string>Ostra</string>
   <key>CFBundleDisplayName</key><string>Ostra</string>
   <key>CFBundleIdentifier</key><string>app.ostra.desktop</string>
-  <key>CFBundleExecutable</key><string>Varavu</string>
+  <key>CFBundleExecutable</key><string>Ostra</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>

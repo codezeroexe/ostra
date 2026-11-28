@@ -1,10 +1,10 @@
-# Varavu spec (draft for review)
+# Ostra spec (draft for review)
 
 Status: draft. Each section lists the options, then the recommendation. Mark anything you want changed. Phase 1 code follows the recommendations; deviations are listed in §10.
 
 ## 0. Shape of the system
 
-- **PC (Windows)** is the ledger. The desktop app is built with Avalonia, so it also runs on macOS for development and design review; it ships to the PC as a single `Varavu.exe`. It owns the database, posts vouchers, assigns voucher numbers, runs reports and year-end.
+- **PC (Windows)** is the ledger. The desktop app is built with Avalonia, so it also runs on macOS for development and design review; it ships to the PC as a single `Ostra.exe`. It owns the database, posts vouchers, assigns voucher numbers, runs reports and year-end.
 - **Phone (Android)** only captures. It never edits or deletes the ledger. It writes new entries to Drive and reads a snapshot the PC leaves for it.
 - **Google Drive `appDataFolder`** is the mailbox between them. It is a hidden, app-private folder in the user's own Drive. No server of ours.
 
@@ -224,7 +224,7 @@ Steps:
 
 UI framework: **Avalonia 12.1** instead of WinUI 3, because WinUI only builds and runs on Windows and the UI is designed on a Mac. Theme: **Semi.Avalonia** with **Semi.Avalonia.DataGrid** for tables. Build needs the .NET 10 SDK (Avalonia 12 analyzers); the projects still target .NET 8. Compiled bindings only (`AvaloniaUseCompiledBindingsByDefault`, `x:DataType` on every view and template). Nullable on, warnings as errors, for every project.
 
-Layers: `Varavu.Core` (domain + SQLite, no UI) → `Varavu.ViewModels` (screen logic, no UI types) → `Varavu.Desktop` (Avalonia views). Core and view models are unit-tested; every view is rendered headless in a test.
+Layers: `Ostra.Core` (domain + SQLite, no UI) → `Ostra.ViewModels` (screen logic, no UI types) → `Ostra.Desktop` (Avalonia views). Core and view models are unit-tested; every view is rendered headless in a test.
 
 How the requirements' "edit" and "delete" (§6.2 of the requirements) map onto "posted vouchers are never edited" (§2 above):
 
@@ -251,7 +251,7 @@ Voucher entry (Phase 1 additions after the banker review):
 Round-2 changes:
 - **Year-end close (built, §8 option A):** Year-end close page previews income/expense, surplus or deficit and new capital, then one confirmation posts the `CLS` voucher (31 March, zeroes income and expense against Capital 3001), posts an `OPN` voucher dated 1 April of the next year (`Brought forward from …`), and locks the year. A year can be closed only after it has ended, only after the earlier year is closed, and only if the next year has no opening balances of its own. Reopening needs a reason, voids both vouchers, unlocks the year, and is audited. While the close stands, the next year's opening balances cannot be edited. Reports (Phase 4) must leave `CLS` vouchers out of the profit and loss.
 - The first posted opening sets the books-begin date (nothing can be dated earlier). Dates more than one financial year from today are refused (not just warned). Cash/bank-into-credit warns once, when the entry tips the account over, and checks the balance on the voucher's own date.
-- Backup and restore page: dated file name, asks before replacing a file, restore checks the file (integrity and Varavu tables), keeps the current books beside them as `varavu-before-restore-<timestamp>.db`, then asks to close and reopen the app.
+- Backup and restore page: dated file name, asks before replacing a file, restore checks the file (integrity and Ostra tables), keeps the current books beside them as `ostra-before-restore-<timestamp>.db`, then asks to close and reopen the app.
 - Round 3: restore and backup refuse the live file; a restore that fails after the books closed asks to close and reopen; reopening warns when the next year already has entries and the dashboard reminds while a year stays reopened; Edit and Void are off for vouchers in a closed year (with the reason shown) and a date in a closed year is flagged as soon as it is typed.
 - Voucher numbering stays fixed as `TYPE/FY/serial` (decided, F21 closed).
 

@@ -1,0 +1,389 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ostra.ViewModels"
+             xmlns:views="using:Ostra.Desktop.Views"
+             xmlns:semi="https://irihi.tech/semi"
+             x:Class="Ostra.Desktop.App"
+             Name="Ostra"
+             RequestedThemeVariant="Light">
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:DashboardViewModel"><views:DashboardView /></DataTemplate>
+    <DataTemplate DataType="vm:AccountsViewModel"><views:AccountsView /></DataTemplate>
+    <DataTemplate DataType="vm:YearEndViewModel"><views:YearEndView /></DataTemplate>
+    <DataTemplate DataType="vm:BackupViewModel"><views:BackupView /></DataTemplate>
+    <DataTemplate DataType="vm:GroupsViewModel"><views:GroupsView /></DataTemplate>
+    <DataTemplate DataType="vm:OpeningBalancesViewModel"><views:OpeningBalancesView /></DataTemplate>
+    <DataTemplate DataType="vm:VoucherEntryViewModel"><views:VoucherEntryView /></DataTemplate>
+    <DataTemplate DataType="vm:VoucherListViewModel"><views:VoucherListView /></DataTemplate>
+    <DataTemplate DataType="vm:ReportsViewModel"><views:ReportsView /></DataTemplate>
+    <DataTemplate DataType="vm:PlannerViewModel"><views:PlannerView /></DataTemplate>
+    <DataTemplate DataType="vm:BudgetsViewModel"><views:BudgetsView /></DataTemplate>
+  </Application.DataTemplates>
+  <!-- Theme: Linear-derived structure (docs: /mnt/project-files/design-reference). Colours live in Themes/Light.axaml and
+       Themes/Dark.axaml with identical keys; views use the Va* keys only. No gradients. -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <ResourceDictionary.MergedDictionaries><ResourceInclude Source="/Themes/Light.axaml" /></ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <ResourceDictionary.MergedDictionaries><ResourceInclude Source="/Themes/Dark.axaml" /></ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- Geist Mono is bundled (OFL, Assets/Fonts/GeistMono): used for numbers and codes only. -->
+      <FontFamily x:Key="MonoFont">avares://Ostra/Assets/Fonts/GeistMono#Geist Mono</FontFamily>
+      <CornerRadius x:Key="ButtonCornerRadius">14</CornerRadius>
+      <CornerRadius x:Key="TextBoxDefaultCornerRadius">8</CornerRadius>
+      <CornerRadius x:Key="ListBoxItemCornerRadius">7</CornerRadius>
+      <CornerRadius x:Key="DataGridRowCornerRadius">8</CornerRadius>
+      <CornerRadius x:Key="DataGridColumnHeaderCornerRadius">0</CornerRadius>
+      <x:Double x:Key="ButtonDefaultHeight">28</x:Double>
+      <x:Double x:Key="TextBoxDefaultHeight">28</x:Double>
+      <x:Double x:Key="DataGridCellMinHeight">40</x:Double>
+      <x:Double x:Key="DataGridColumnHeaderMinHeight">32</x:Double>
+      <FontWeight x:Key="DataGridColumnHeaderFontWeight">Normal</FontWeight>
+      <x:Double x:Key="DataGridRowGroupHeaderMinHeight">32</x:Double>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <semi:SemiTheme Locale="en-US" />
+    <semi:DataGridSemiTheme />
+    <Style Selector="Window">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Background" Value="{DynamicResource VaWindow}" />
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <!-- Typed amounts and dates keep one digit width, as the read-only text already does. -->
+    <Style Selector="TextBox">
+      <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <!-- Data tables: 40px rows, no grid lines or zebra, hover fill, muted header (reference §4, §5). -->
+    <Style Selector="DataGrid">
+      <Setter Property="RowHeight" Value="48" />
+      <Setter Property="GridLinesVisibility" Value="Horizontal" />
+      <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource VaDivider}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+      <Setter Property="AreSeparatorsVisible" Value="False" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style Selector="DataGridColumnHeader Grid"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="DataGridColumnHeader Grid > Viewbox"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="DataGridColumnHeader Grid > TextBlock"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="ScrollBar"><Setter Property="Opacity" Value="0.35" /></Style>
+    <Style Selector="ScrollBar:pointerover"><Setter Property="Opacity" Value="0.9" /></Style>
+    <Style Selector="DataGridColumnHeader:pointerover">
+      <Setter Property="Foreground" Value="{DynamicResource VaText}" />
+    </Style>
+    <Style Selector="DataGridColumnHeader /template/ Rectangle#VerticalSeparator">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- No keyboard-focus box on the first cell of read-only tables. -->
+    <Style Selector="DataGridCell /template/ Rectangle#FocusVisual"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="DataGridRow">
+      <Setter Property="Margin" Value="0,0,0,0" />
+    </Style>
+    <Style Selector="DataGridCell">
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button:not(.Primary)">
+      <Setter Property="Foreground" Value="{DynamicResource VaText}" />
+      <Setter Property="Background" Value="{DynamicResource VaRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- Plain text button; "danger" is the same in red (reference §7). -->
+    <Style Selector="Button.ghost, Button.danger">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.danger">
+      <Setter Property="Foreground" Value="{DynamicResource VaNegative}" />
+    </Style>
+    <Style Selector="Button.ghost:pointerover, Button.danger:pointerover">
+      <Setter Property="Background" Value="{DynamicResource VaHover}" />
+    </Style>
+
+    <!-- Cards: white raised surface, hairline, 10px radius (reference §6). -->
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource VaRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="16,4" />
+    </Style>
+    <Style Selector="Border.divider">
+      <Setter Property="BorderBrush" Value="{DynamicResource VaDivider}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Margin" Value="0,28,0,8" />
+    </Style>
+    <Style Selector="TextBlock.rowtitle">
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+    </Style>
+    <Style Selector="TextBlock.mono, TextBlock.amount">
+      <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
+    </Style>
+    <!-- Small status chip (Active, Dr, Cr...): neutral by default, green when "positive". -->
+    <Style Selector="Border.chip">
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="Background" Value="{DynamicResource VaTile}" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.chip.positive"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /></Style>
+    <Style Selector="Border.chip.positive TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Button.confirmfill"><Setter Property="Background" Value="{DynamicResource VaNegativeFill}" /><Setter Property="Foreground" Value="White" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="CornerRadius" Value="8" /><Setter Property="Height" Value="28" /><Setter Property="MinHeight" Value="28" /></Style>
+    <Style Selector="Button.confirmfill:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource VaNegativeFill}" /><Setter Property="Opacity" Value="0.88" /></Style>
+    <Style Selector="Button.rowmenu"><Setter Property="Width" Value="28" /><Setter Property="Height" Value="28" /><Setter Property="MinHeight" Value="28" /><Setter Property="Padding" Value="0" /><Setter Property="CornerRadius" Value="14" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="{DynamicResource VaLine}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /><Setter Property="HorizontalContentAlignment" Value="Center" /></Style>
+    <Style Selector="Button.rowmenu:pointerover"><Setter Property="Background" Value="{DynamicResource VaHover}" /></Style>
+    <Style Selector="Button.rowaction"><Setter Property="Padding" Value="7,0" /><Setter Property="Height" Value="26" /><Setter Property="MinHeight" Value="26" /><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Button.danger.rowaction"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
+    <Style Selector="Border.chip.debit"><Setter Property="Background" Value="{DynamicResource VaDebitSoft}" /></Style>
+    <Style Selector="Border.chip.debit TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaDebit}" /></Style>
+    <Style Selector="Border.chip.credit"><Setter Property="Background" Value="{DynamicResource VaCreditSoft}" /></Style>
+    <Style Selector="Border.chip.credit TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaCredit}" /></Style>
+    <Style Selector="Border.chip.system"><Setter Property="Background" Value="{DynamicResource VaSystemSoft}" /></Style>
+    <Style Selector="Border.chip.system TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaSystem}" /></Style>
+    <Style Selector="Border.chip.inactive"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="{DynamicResource VaLine}" /><Setter Property="BorderThickness" Value="1" /></Style>
+    <Style Selector="Border.chip.inactive TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Ellipse.dot"><Setter Property="Width" Value="6" /><Setter Property="Height" Value="6" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="Border.chip.positive Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Border.chip.debit Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource VaDebit}" /></Style>
+    <Style Selector="Border.chip.credit Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource VaCredit}" /></Style>
+    <Style Selector="Border.chip.system Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource VaSystem}" /></Style>
+    <Style Selector="Border.chip.inactive Ellipse.dot"><Setter Property="Fill" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Border.panelhead"><Setter Property="BorderBrush" Value="{DynamicResource VaDivider}" /><Setter Property="BorderThickness" Value="0,0,0,1" /><Setter Property="Padding" Value="16,12" /></Style>
+    <Style Selector="TextBlock.fieldlabel"><Setter Property="FontSize" Value="12" /><Setter Property="FontWeight" Value="Medium" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /><Setter Property="Margin" Value="0,6,0,-2" /></Style>
+    <Style Selector="Border.chip TextBlock"><Setter Property="FontSize" Value="12" /><Setter Property="FontWeight" Value="Medium" /></Style>
+
+    <!-- Amount chip: tinted capsule, green for money in, red for money out; other vouchers stay plain. -->
+    <Style Selector="Border.amountchip">
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="Padding" Value="9,2" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.amountchip.positive"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /></Style>
+    <Style Selector="Border.amountchip.negative"><Setter Property="Background" Value="{DynamicResource VaNegativeSoft}" /></Style>
+    <Style Selector="TextBlock.positive"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="TextBlock.negative"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
+
+    <!-- Tabs as pills: selected = filled grey capsule, others = outlined capsule (reference §3). -->
+    <Style Selector="ListBox.pills">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.pills ListBoxItem">
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Background" Value="{DynamicResource VaRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.pills ListBoxItem:selected">
+      <Setter Property="Background" Value="{DynamicResource VaHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource VaText}" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="ListBox.pills ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VaHover}" />
+    </Style>
+
+    <Style Selector="CalendarDatePicker.date">
+      <Setter Property="Height" Value="28" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Segmented tabs: a grey track, the selected segment is a raised white capsule. -->
+    <Style Selector="ListBox.seg">
+      <Setter Property="Background" Value="{DynamicResource VaWindow}" />
+      <Setter Property="Padding" Value="2" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem">
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VaHover}" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VaRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="ListBox.seg ListBoxItem:selected">
+      <Setter Property="Foreground" Value="{DynamicResource VaText}" />
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+    <!-- Toggle chip: off = outlined, on = accent-tinted with accent text. -->
+    <Style Selector="ToggleButton.chip">
+      <Setter Property="Height" Value="28" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource VaRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+    </Style>
+    <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VaAccentSoft}" />
+      <Setter Property="Foreground" Value="{DynamicResource VaAccent}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaAccent}" />
+    </Style>
+
+    <!-- Group bar (reference §3, §8): 32px grey strip, 8px radius. -->
+    <Style Selector="Border.groupbar">
+      <Setter Property="Background" Value="{DynamicResource VaWindow}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <!-- Icon tile (reference §8): 26px, tinted. -->
+    <Style Selector="Border.tile">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Background" Value="{DynamicResource VaTile}" />
+    </Style>
+    <Style Selector="Border.keycap">
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="5,1" />
+    </Style>
+    <!-- Popovers and menus (reference §10, §11). -->
+    <Style Selector="Border.popover">
+      <Setter Property="Background" Value="{DynamicResource VaPopover}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="BoxShadow" Value="0 8 24 0 #1F000000" />
+    </Style>
+    <Style Selector="Border.dialog">
+      <Setter Property="Background" Value="{DynamicResource VaCard}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="BoxShadow" Value="0 12 32 0 #26000000" />
+    </Style>
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource VaText}" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+      <Setter Property="Margin" Value="0,12,0,4" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="MinHeight" Value="28" />
+    </Style>
+    <Style Selector="TextBlock.error">
+      <Setter Property="Foreground" Value="{DynamicResource VaNegative}" />
+    </Style>
+    <!-- Secondary text: #5A6B60 on white is 5.6:1, above the 4.5:1 minimum. -->
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+    </Style>
+    <Style Selector="TextBlock.warning">
+      <Setter Property="Foreground" Value="{DynamicResource VaWarningText}" />
+    </Style>
+    <Style Selector="TextBox.invalid">
+      <Setter Property="BorderBrush" Value="{DynamicResource VaNegative}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.confirm">
+      <Setter Property="Background" Value="{DynamicResource VaWarningFill}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaWarningLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.kpi">
+      <Setter Property="FontSize" Value="25" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <!-- Big KPI cards: neutral by default, tinted green (money in) or red (money out). -->
+    <Style Selector="Border.kpicard">
+      <Setter Property="Padding" Value="22,20" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource VaRaised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+    </Style>
+    <Style Selector="Border.kpicard.positive"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /><Setter Property="BorderBrush" Value="{DynamicResource VaPositiveSoft}" /></Style>
+    <Style Selector="Border.kpicard.negative"><Setter Property="Background" Value="{DynamicResource VaNegativeSoft}" /><Setter Property="BorderBrush" Value="{DynamicResource VaNegativeSoft}" /></Style>
+    <Style Selector="Border.kpibadge">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="CornerRadius" Value="17" />
+      <Setter Property="Background" Value="{DynamicResource VaTile}" />
+    </Style>
+    <Style Selector="Border.kpicard Border.kpibadge"><Setter Property="Background" Value="{DynamicResource VaRaised}" /></Style>
+    <Style Selector="Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Path.kpiicon"><Setter Property="Stroke" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="TextBlock.kpilabel"><Setter Property="FontWeight" Value="Medium" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="TextBlock.kpinote"><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Border.kpicard.positive TextBlock.kpi, Border.kpicard.positive TextBlock.kpilabel, Border.kpicard.positive TextBlock.kpinote"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Border.kpicard.negative TextBlock.kpi, Border.kpicard.negative TextBlock.kpilabel, Border.kpicard.negative TextBlock.kpinote"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
+    <Style Selector="Border.kpicard.positive Path.kpiicon, Border.kpicard.positive Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Border.kpicard.negative Path.kpiicon, Border.kpicard.negative Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaNegative}" /></Style>
+    <Style Selector="TextBlock.amount">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+  </Application.Styles>
+</Application>

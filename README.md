@@ -1,4 +1,4 @@
-# Varavu (വരവ്)
+# Ostra
 
 A personal double-entry accounting app.
 
@@ -15,9 +15,9 @@ Needs the .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0 (macOS 
 
 ```sh
 cd desktop
-dotnet test Varavu.sln                      # all tests
-dotnet run --project src/Varavu.Desktop     # run the app (Mac or Windows)
-dotnet run --project src/Varavu.Desktop -- --db /tmp/try.db   # use a throwaway ledger
+dotnet test Ostra.sln                       # all tests
+dotnet run --project src/Ostra.Desktop      # run the app (Mac or Windows)
+dotnet run --project src/Ostra.Desktop -- --db /tmp/try.db   # use a throwaway ledger
 ```
 
 Mac app (`Ostra.app`, self-contained, no .NET needed to run it). On the Mac, with the .NET 10 SDK installed:
@@ -33,22 +33,22 @@ open publish/mac/Ostra.app     # or drag it into Applications
 Windows `.exe` (one self-contained file, no installer, works from a Mac too):
 
 ```sh
-dotnet publish src/Varavu.Desktop -c Release -r win-x64 --self-contained \
+dotnet publish src/Ostra.Desktop -c Release -r win-x64 --self-contained \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
 
-The `desktop` GitHub Actions workflow runs the tests and attaches `Varavu.exe` to each run.
+The `desktop` GitHub Actions workflow runs the tests and attaches `Ostra.exe` to each run.
 
-Screenshots of every screen: `VARAVU_SCREENSHOTS=/tmp/shots dotnet test tests/Varavu.Desktop.Tests`.
+Screenshots of every screen: `OSTRA_SCREENSHOTS=/tmp/shots dotnet test tests/Ostra.Desktop.Tests`.
 
 | Project | What it holds |
 |---|---|
-| `src/Varavu.Core` | Money, fiscal years, dates, chart of accounts, vouchers, opening balances, ledger balances, SQLite schema. No UI. |
-| `src/Varavu.ViewModels` | Screen logic (CommunityToolkit.Mvvm). No UI types, so it is unit-tested. |
-| `src/Varavu.Desktop` | Avalonia windows and views. |
+| `src/Ostra.Core` | Money, fiscal years, dates, chart of accounts, vouchers, opening balances, ledger balances, SQLite schema. No UI. |
+| `src/Ostra.ViewModels` | Screen logic (CommunityToolkit.Mvvm). No UI types, so it is unit-tested. |
+| `src/Ostra.Desktop` | Avalonia windows and views. |
 | `tests/*` | xUnit tests for each, plus a headless render of every screen. |
 
-The ledger file lives at `%LOCALAPPDATA%\Varavu\varavu.db` on Windows and `~/Library/Application Support/Varavu/varavu.db` on a Mac.
+The ledger file lives at `%LOCALAPPDATA%\Ostra\ostra.db` on Windows and `~/Library/Application Support/Ostra/ostra.db` on a Mac. Books kept under the app's earlier name (`Varavu/varavu.db`) are moved there the first time the app starts.
 
 ## Status
 

@@ -1,0 +1,81 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ostra.ViewModels"
+             xmlns:local="using:Ostra.Desktop"
+             xmlns:c="using:Ostra.Desktop.Controls"
+             x:Class="Ostra.Desktop.Views.ReportsView"
+             x:DataType="vm:ReportsViewModel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <StackPanel Spacing="12" Margin="0,0,0,12">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageReports}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+        <TextBlock Classes="h1" Text="Reports" Margin="0" VerticalAlignment="Center" />
+      </StackPanel>
+      <ListBox Classes="seg" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" AutomationProperties.Name="Report" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" Margin="0,0,0,12" ColumnSpacing="16">
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+        <StackPanel Spacing="4" IsVisible="{Binding ShowsFrom}">
+          <TextBlock Classes="fieldlabel" Text="From" />
+          <TextBox Text="{Binding FromText}" Width="120" PlaceholderText="dd/mm/yyyy" AutomationProperties.Name="From date" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="fieldlabel" Text="{Binding ToLabel}" />
+          <TextBox Text="{Binding ToText}" Width="120" PlaceholderText="dd/mm/yyyy" AutomationProperties.Name="To date" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="fieldlabel" Text="Year" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Content="This year" Command="{Binding ThisYearCommand}" />
+            <Button Content="Last year" Command="{Binding LastYearCommand}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Spacing="4" IsVisible="{Binding ShowsAccount}">
+          <TextBlock Classes="fieldlabel" Text="Account" />
+          <c:AccountPicker ItemsSource="{Binding Accounts}" SelectedItem="{Binding Account}" Width="240" AutomationProperties.Name="Account" />
+        </StackPanel>
+        <StackPanel Spacing="4" IsVisible="{Binding ShowsSearch}">
+          <TextBlock Classes="fieldlabel" Text="Filter" />
+          <TextBox Text="{Binding Search}" Width="200" PlaceholderText="Narration, number or memo" AutomationProperties.Name="Filter entries" />
+        </StackPanel>
+      </StackPanel>
+      <Border Grid.Column="1" Classes="card" IsVisible="{Binding ShowsAccounts}" MaxHeight="150" HorizontalAlignment="Stretch">
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding EnquiryAccounts}" Margin="8,4">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SelectableAccount">
+                <CheckBox Content="{Binding Label}" IsChecked="{Binding IsSelected}" Width="230" Margin="0,0,4,0" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Classes="card" Padding="0">
+      <Grid RowDefinitions="Auto,*">
+        <Border Classes="panelhead" IsVisible="{Binding HasDocument}">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="h2" Text="{Binding Document.Title, FallbackValue=''}" />
+            <TextBlock Classes="caption" Text="{Binding Document.Period, FallbackValue=''}" />
+          </StackPanel>
+        </Border>
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="Table" Margin="8,4,8,8" />
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+      <TextBlock Classes="muted" Text="{Binding Hint}" VerticalAlignment="Center" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="Export to Excel" Click="ExportExcel" IsEnabled="{Binding HasDocument}" />
+        <Button Content="Export to PDF" Click="ExportPdf" IsEnabled="{Binding HasDocument}" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</UserControl>
