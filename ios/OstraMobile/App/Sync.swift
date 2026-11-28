@@ -89,13 +89,14 @@ struct SyncClient {
 
     /// The first address that answers at all. Any answer over the pinned connection counts, so a fault
     /// in the snapshot never stops entries from being sent.
-    static func connect(_ pairing: Pairing) async throws -> SyncClient {
+    /// The probe is a snapshot fetch, so its body is handed back and need not be asked for twice.
+    static func connect(_ pairing: Pairing) async throws -> (SyncClient, snapshot: Data?) {
         let session = pinned(pairing.certSHA256)
         for base in await candidates(serverId: pairing.serverId, hosts: pairing.hosts, port: pairing.port) {
             let client = SyncClient(base: base, token: pairing.token, session: session)
-            guard let (_, status) = try? await client.call("v1/snapshot", body: nil) else { continue }
+            guard let (data, status) = try? await client.call("v1/snapshot", body: nil) else { continue }
             if status == 401 { session.finishTasksAndInvalidate(); throw SyncError.unpaired }
-            return client
+            return (client, status == 200 ? data : nil)
         }
         session.finishTasksAndInvalidate()
         throw SyncError.notFound

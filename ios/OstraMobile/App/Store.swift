@@ -167,10 +167,11 @@ final class Store {
             // Read each pass: the phone may have been paired again meanwhile.
             guard let pairing = Pairing.load() else { return }
             do {
-                let client = try await SyncClient.connect(pairing)
+                let (client, probed) = try await SyncClient.connect(pairing)
                 defer { client.close() }
-                for item in try context.fetch(FetchDescriptor<OutboxItem>(predicate: #Predicate { $0.state == "waiting" },
-                                                                          sortBy: [SortDescriptor(\.createdAt)])) {
+                let waiting = try context.fetch(FetchDescriptor<OutboxItem>(predicate: #Predicate { $0.state == "waiting" },
+                                                                            sortBy: [SortDescriptor(\.createdAt)]))
+                for item in waiting {
                     do {
                         let rejected = try await client.send(item.json)
                         item.state = rejected == nil ? "sent" : "rejected"
@@ -180,7 +181,12 @@ final class Store {
                         continue  // one entry the computer cannot take must not hold back the rest
                     }
                 }
-                try await apply(try await client.snapshot())
+                // Ask again only if something was sent since the probe.
+                if waiting.isEmpty, let probed {
+                    try await apply(probed)
+                } else {
+                    try await apply(try await client.snapshot())
+                }
                 needsPairing = false
             } catch SyncError.unpaired {
                 needsPairing = true
