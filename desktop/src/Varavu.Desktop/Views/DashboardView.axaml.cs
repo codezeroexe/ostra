@@ -63,7 +63,7 @@ public partial class DashboardView : UserControl
             return;
         }
 
-        SKColor income = Tone("VaPositive", "0B7A4B");
+        SKColor income = Tone("VaPositiveFill", "0B9B5A");
         SKColor expense = Tone("VaSeries2", "5B6FA3");
         SKColor ink = Tone("VaText", "131315");
         SKColor muted = Tone("VaMuted", "68686A");

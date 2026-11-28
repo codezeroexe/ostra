@@ -19,6 +19,7 @@
   <SolidColorBrush x:Key="VaPositive" Color="#3FB97F" />
   <SolidColorBrush x:Key="VaPositiveSoft" Color="#14301F" />
   <SolidColorBrush x:Key="VaNegativeSoft" Color="#3A1A19" />
+  <SolidColorBrush x:Key="VaPositiveFill" Color="#3FB97F" />
   <SolidColorBrush x:Key="VaNegative" Color="#F0605D" />
   <SolidColorBrush x:Key="VaTile" Color="#202023" />
   <SolidColorBrush x:Key="VaDim" Color="#00000000" />

@@ -16,13 +16,14 @@
   <SolidColorBrush x:Key="VaAccentPressed" Color="#111C33" />
   <SolidColorBrush x:Key="VaOnAccent" Color="#FFFFFF" />
   <SolidColorBrush x:Key="VaAccentSoft" Color="#E3E6EE" />
-  <SolidColorBrush x:Key="VaPositive" Color="#0B7A4B" />
-  <SolidColorBrush x:Key="VaPositiveSoft" Color="#E3F3EB" />
-  <SolidColorBrush x:Key="VaNegativeSoft" Color="#FBE7E5" />
-  <SolidColorBrush x:Key="VaNegative" Color="#B3261E" />
+  <SolidColorBrush x:Key="VaPositive" Color="#00703F" />
+  <SolidColorBrush x:Key="VaPositiveSoft" Color="#CDF0DD" />
+  <SolidColorBrush x:Key="VaNegativeSoft" Color="#FFD9D4" />
+  <SolidColorBrush x:Key="VaPositiveFill" Color="#0B9B5A" />
+  <SolidColorBrush x:Key="VaNegative" Color="#B8140A" />
   <SolidColorBrush x:Key="VaTile" Color="#F1F1F3" />
   <SolidColorBrush x:Key="VaDim" Color="#40000000" />
-  <SolidColorBrush x:Key="VaSeries2" Color="#5B6FA3" />
+  <SolidColorBrush x:Key="VaSeries2" Color="#5B7CFA" />
   <SolidColorBrush x:Key="VaSurface" Color="#FFFFFF" />
   <SolidColorBrush x:Key="VaSidebar" Color="#EFEFF1" />
   <SolidColorBrush x:Key="VaHeader" Color="#EFEFF1" />
