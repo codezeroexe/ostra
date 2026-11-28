@@ -8,14 +8,14 @@
     <TextBlock Classes="h1" Text="Accounts" Grid.ColumnSpan="3" />
 
     <DataGrid Grid.Row="1" RowHeight="46" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
-              IsReadOnly="True" CanUserSortColumns="True" >
+              IsReadOnly="True" CanUserSortColumns="True" HorizontalScrollBarVisibility="Disabled">
       <DataGrid.Columns>
         <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="76" SortMemberPath="Code">
           <DataGridTemplateColumn.Header>
-          <StackPanel Orientation="Horizontal" Spacing="6">
+          <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderVoucher}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-            <TextBlock Text="Code" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Code" />
+          </Grid>
         </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:AccountRow">
             <TextBlock Classes="mono" Text="{Binding Code}" VerticalAlignment="Center" Margin="12,0" />
@@ -23,21 +23,21 @@
         </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="*" MinWidth="110" SortMemberPath="Name">
           <DataGridTemplateColumn.Header>
-          <StackPanel Orientation="Horizontal" Spacing="6">
+          <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-            <TextBlock Classes="fieldlabel" Text="Name" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Name" />
+          </Grid>
         </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:AccountRow">
             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="12,0" />
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="170" SortMemberPath="Group">
+        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="150" SortMemberPath="Group">
           <DataGridTemplateColumn.Header>
-          <StackPanel Orientation="Horizontal" Spacing="6">
+          <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.SectionFolder}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-            <TextBlock Classes="fieldlabel" Text="Category" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Category" />
+          </Grid>
         </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:AccountRow">
             <StackPanel Orientation="Horizontal" Spacing="7" Margin="12,0" VerticalAlignment="Center"><Viewbox Width="14" Height="14"><Path Data="{Binding Nature, Converter={x:Static local:NavIcons.ForNature}}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox><TextBlock Classes="muted" Text="{Binding Group}" TextTrimming="CharacterEllipsis" /></StackPanel>
@@ -45,10 +45,10 @@
         </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="112" SortMemberPath="NormalSide">
           <DataGridTemplateColumn.Header>
-          <StackPanel Orientation="Horizontal" Spacing="6">
+          <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderAmount}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-            <TextBlock Text="Balance side" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Balance side" />
+          </Grid>
         </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:AccountRow">
             <Border Classes="chip" Classes.debit="{Binding IsDebit}" Classes.credit="{Binding IsCredit}" Margin="12,0"><StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Classes="dot" /><TextBlock Text="{Binding SideText}" /></StackPanel></Border>
@@ -56,16 +56,16 @@
         </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="104" SortMemberPath="State">
           <DataGridTemplateColumn.Header>
-          <StackPanel Orientation="Horizontal" Spacing="6">
+          <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderStatus}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-            <TextBlock Text="State" />
-          </StackPanel>
+            <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="State" />
+          </Grid>
         </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:AccountRow">
             <Border Classes="chip" Classes.positive="{Binding IsPlainActive}" Classes.system="{Binding IsSystem}" Classes.inactive="{Binding IsInactive}" Margin="12,0"><StackPanel Orientation="Horizontal" Spacing="6"><Ellipse Classes="dot" /><TextBlock Text="{Binding State}" /></StackPanel></Border>
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="150">
+        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="140">
           <DataTemplate x:DataType="vm:AccountRow">
             <Grid ColumnDefinitions="*,30" Margin="4,0,8,0" VerticalAlignment="Center">
               <Button Classes="ghost rowaction" Click="OnToggleActive" ToolTip.Tip="{Binding ActiveActionText}" AutomationProperties.Name="{Binding ActiveActionText}">

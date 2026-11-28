@@ -29,15 +29,15 @@
       </StackPanel>
       <ToggleButton Grid.Column="2" Classes="chip" Content="Show void" IsChecked="{Binding IncludeVoid}" />
     </Grid>
-    <DataGrid Grid.Row="2" RowHeight="54" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+    <DataGrid HorizontalScrollBarVisibility="Disabled" Grid.Row="2" RowHeight="54" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True" >
       <DataGrid.Columns>
         <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="112" SortMemberPath="Date">
           <DataGridTemplateColumn.Header>
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
               <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDate}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-              <TextBlock Text="Date" />
-            </StackPanel>
+              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Date" />
+            </Grid>
           </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
@@ -48,10 +48,10 @@
         </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="190" SortMemberPath="Number">
           <DataGridTemplateColumn.Header>
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
               <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderVoucher}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-              <TextBlock Text="Entry" />
-            </StackPanel>
+              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Entry" />
+            </Grid>
           </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
@@ -62,10 +62,10 @@
         </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="*" MinWidth="260" SortMemberPath="Narration">
           <DataGridTemplateColumn.Header>
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
               <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-              <TextBlock Text="Details" />
-            </StackPanel>
+              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Details" />
+            </Grid>
           </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
@@ -76,10 +76,10 @@
         </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="156" SortMemberPath="Method">
           <DataGridTemplateColumn.Header>
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
               <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderMethod}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-              <TextBlock Text="Method" />
-            </StackPanel>
+              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Method" />
+            </Grid>
           </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
             <TextBlock Margin="12,0" VerticalAlignment="Center" Text="{Binding Method}" TextTrimming="CharacterEllipsis" Classes="muted" />

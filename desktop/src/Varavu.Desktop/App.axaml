@@ -73,6 +73,11 @@
       <Setter Property="FontWeight" Value="Medium" />
       <Setter Property="Padding" Value="12,0" />
     </Style>
+    <Style Selector="DataGridColumnHeader Grid"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="DataGridColumnHeader Grid > Viewbox"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="DataGridColumnHeader Grid > TextBlock"><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="ScrollBar"><Setter Property="Opacity" Value="0.35" /></Style>
+    <Style Selector="ScrollBar:pointerover"><Setter Property="Opacity" Value="0.9" /></Style>
     <Style Selector="DataGridColumnHeader:pointerover">
       <Setter Property="Foreground" Value="{DynamicResource VaText}" />
     </Style>
