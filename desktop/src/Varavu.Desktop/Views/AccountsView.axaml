@@ -4,10 +4,10 @@
              xmlns:local="using:Varavu.Desktop"
              x:Class="Varavu.Desktop.Views.AccountsView"
              x:DataType="vm:AccountsViewModel">
-  <Grid ColumnDefinitions="*,16,264" RowDefinitions="Auto,*">
-    <TextBlock Classes="h1" Text="Accounts" Grid.ColumnSpan="3" />
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
+    <TextBlock Classes="h1" Text="Accounts" />
 
-    <DataGrid Grid.Row="1" RowHeight="46" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+    <DataGrid Grid.Row="3" Margin="0,8,0,0" RowHeight="46" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True" HorizontalScrollBarVisibility="Disabled">
       <DataGrid.Columns>
         <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="44" CanUserSort="False">
@@ -81,55 +81,40 @@
       </DataGrid.Columns>
     </DataGrid>
 
-    <Border Grid.Row="1" Grid.Column="2" Classes="card" Padding="0" VerticalAlignment="Top">
-    <StackPanel>
-    <Border Classes="panelhead"><Grid ColumnDefinitions="*,Auto">
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Viewbox Width="15" Height="15"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-        <TextBlock FontWeight="SemiBold" Text="{Binding PanelTitle}" VerticalAlignment="Center" />
-      </StackPanel>
-      <Button Grid.Column="1" Classes="ghost" Content="+ New" Command="{Binding NewCommand}" IsVisible="{Binding IsEditing}" Padding="8,0" Height="24" MinHeight="24" />
-    </Grid></Border>
-    <StackPanel Spacing="8" Margin="16,12,16,16">
-      <Grid ColumnDefinitions="96,10,*">
-        <StackPanel Spacing="4">
-          <TextBlock Classes="fieldlabel" Text="Code" />
-          <TextBox Text="{Binding Code}" FontFamily="{DynamicResource MonoFont}" AutomationProperties.Name="Account code" />
-        </StackPanel>
-        <StackPanel Grid.Column="2" Spacing="4">
-          <TextBlock Classes="fieldlabel" Text="Name" />
-          <TextBox Text="{Binding Name}" AutomationProperties.Name="Account name" />
+    <Border Grid.Row="1" Classes="card" Padding="12,8,12,12" Margin="0,4,0,0">
+      <Grid ColumnDefinitions="90,10,*,10,200,10,120,12,Auto" RowDefinitions="Auto,Auto">
+        <TextBlock Classes="fieldlabel" Margin="0,0,0,4" Text="Code" />
+        <TextBox Grid.Row="1" Text="{Binding Code}" FontFamily="{DynamicResource MonoFont}" AutomationProperties.Name="Account code" />
+        <TextBlock Grid.Column="2" Classes="fieldlabel" Margin="0,0,0,4" Text="Name" />
+        <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding Name}" AutomationProperties.Name="Account name" />
+        <TextBlock Grid.Column="4" Classes="fieldlabel" Margin="0,0,0,4" Text="Category" />
+        <ComboBox Grid.Row="1" Grid.Column="4" ItemsSource="{Binding Groups}" SelectedItem="{Binding Group}" HorizontalAlignment="Stretch" />
+        <TextBlock Grid.Column="6" Classes="fieldlabel" Margin="0,0,0,4" Text="Balance side" />
+        <ComboBox Grid.Row="1" Grid.Column="6" ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" HorizontalAlignment="Stretch" />
+        <StackPanel Grid.Row="1" Grid.Column="8" Orientation="Horizontal" Spacing="6">
+          <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add account" Command="{Binding AddCommand}" IsVisible="{Binding IsNewAccount}" />
+          <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save changes" Command="{Binding SaveCommand}" IsVisible="{Binding IsEditing}" />
+          <Button Content="New" Command="{Binding NewCommand}" IsVisible="{Binding IsEditing}" />
         </StackPanel>
       </Grid>
-      <TextBlock Classes="warning" Text="{Binding CodeWarning}" IsVisible="{Binding HasCodeWarning}" TextWrapping="Wrap" />
-      <TextBlock Classes="fieldlabel" Text="Category" />
-      <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding Group}" HorizontalAlignment="Stretch" />
-      <TextBlock Classes="fieldlabel" Text="Balance side" />
-      <ComboBox ItemsSource="{Binding Sides}" SelectedItem="{Binding Side}" HorizontalAlignment="Stretch" />
-      <TextBlock Classes="caption" Text="Usually follows the category." />
-      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add account" Command="{Binding AddCommand}" IsVisible="{Binding IsNewAccount}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,4,0,0" />
-      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save changes" Command="{Binding SaveCommand}" IsVisible="{Binding IsEditing}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,4,0,0" />
-      <Border Classes="confirm" IsVisible="{Binding IsConfirmingDeactivate}">
-        <StackPanel Spacing="8">
-          <TextBlock Text="{Binding ConfirmDeactivateText}" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Content="Yes, deactivate" Command="{Binding ConfirmDeactivateCommand}" />
-            <Button Content="Cancel" Command="{Binding CancelDeactivateCommand}" />
-          </StackPanel>
-        </StackPanel>
-      </Border>
-      <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
-      <Border Classes="confirm" IsVisible="{Binding IsConfirmingDelete}">
-        <StackPanel Spacing="8">
-          <TextBlock Text="{Binding ConfirmDeleteText}" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Content="Delete" Command="{Binding ConfirmDeleteCommand}" />
-            <Button Content="Cancel" Command="{Binding CancelDeleteCommand}" />
-          </StackPanel>
-        </StackPanel>
-      </Border>
-    </StackPanel>
-    </StackPanel>
     </Border>
+    <StackPanel Grid.Row="2" Spacing="6" Margin="0,8,0,0">
+      <TextBlock Classes="warning" Text="{Binding CodeWarning}" IsVisible="{Binding HasCodeWarning}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+      <Border Classes="confirm" IsVisible="{Binding IsConfirmingDeactivate}">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Text="{Binding ConfirmDeactivateText}" TextWrapping="Wrap" MaxWidth="560" VerticalAlignment="Center" />
+          <Button Content="Yes, deactivate" Command="{Binding ConfirmDeactivateCommand}" />
+          <Button Content="Cancel" Command="{Binding CancelDeactivateCommand}" />
+        </StackPanel>
+      </Border>
+      <Border Classes="confirm" IsVisible="{Binding IsConfirmingDelete}">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Text="{Binding ConfirmDeleteText}" TextWrapping="Wrap" MaxWidth="560" VerticalAlignment="Center" />
+          <Button Content="Delete" Command="{Binding ConfirmDeleteCommand}" />
+          <Button Content="Cancel" Command="{Binding CancelDeleteCommand}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
   </Grid>
 </UserControl>
