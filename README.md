@@ -56,6 +56,6 @@ Phase 1 (accounting foundation): chart of accounts, opening balances, voucher en
 
 Phase 2: reports (trial balance, ledger extract, ledger enquiry across accounts and years, income and expenditure with last year's figures, assets and liabilities), each exportable to PDF and Excel; bills and reminders (reminders, loan EMIs, recurring payments and receipts, credit-card statements), each of which can be marked paid or turned into a voucher; monthly and yearly budgets with over and near-limit warnings; a Needs attention panel on the dashboard.
 
-Not built yet: an audit trail screen, Wi-Fi phone sync, and the phone apps (see spec).
+Not built yet: Wi-Fi phone sync, and the phone apps (see spec).
 
 The PIN lock is optional. It locks the screen only: the books file and its backups are not encrypted, a restore brings back that backup's PIN, and a forgotten PIN cannot be reset in the app.

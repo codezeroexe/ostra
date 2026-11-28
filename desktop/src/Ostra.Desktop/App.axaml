@@ -10,6 +10,7 @@
     <DataTemplate DataType="vm:DashboardViewModel"><views:DashboardView /></DataTemplate>
     <DataTemplate DataType="vm:AccountsViewModel"><views:AccountsView /></DataTemplate>
     <DataTemplate DataType="vm:YearEndViewModel"><views:YearEndView /></DataTemplate>
+    <DataTemplate DataType="vm:AuditViewModel"><views:AuditView /></DataTemplate>
     <DataTemplate DataType="vm:PinViewModel"><views:PinView /></DataTemplate>
     <DataTemplate DataType="vm:BackupViewModel"><views:BackupView /></DataTemplate>
     <DataTemplate DataType="vm:GroupsViewModel"><views:GroupsView /></DataTemplate>

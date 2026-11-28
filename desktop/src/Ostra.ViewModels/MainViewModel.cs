@@ -17,6 +17,7 @@ public sealed partial class MainViewModel : ObservableObject
         _books = books;
         Dashboard = new DashboardViewModel(books);
         PinPage = new PinViewModel(books, () => HasPin = books.Pin.IsSet);
+        Audit = new AuditViewModel(books);
         _hasPin = books.Pin.IsSet;
         _isLocked = _hasPin;
         Accounts = new AccountsViewModel(books);
@@ -45,8 +46,8 @@ public sealed partial class MainViewModel : ObservableObject
         };
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ostra backups");
         Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
-        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, PinPage, Backup, Import };
-        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, PinPage, Backup };
+        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Audit, PinPage, Backup, Import };
+        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Audit, PinPage, Backup };
         _selectedPage = Dashboard;
         _behindPage = Dashboard;
         Palette = new CommandPaletteViewModel(BuildCommands);
@@ -148,6 +149,8 @@ public sealed partial class MainViewModel : ObservableObject
     public BackupViewModel Backup { get; }
 
     public PinViewModel PinPage { get; }
+
+    public AuditViewModel Audit { get; }
 
     /// <summary>A PIN exists, so the sidebar offers Lock.</summary>
     [ObservableProperty]

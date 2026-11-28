@@ -64,12 +64,13 @@ public class ScreenTests
         }
 
         books.Trackers.SaveRecurring(null, "Electricity", false, Money.FromRupees(1800), Frequency.Monthly, new DateOnly(2026, 11, 28), null, Id("5201"), string.Empty);
-        books.Trackers.SaveReminder(null, "Renew car insurance", new DateOnly(2026, 11, 30), Money.FromRupees(14200), "Insurance", string.Empty);
+        var insurance = books.Trackers.SaveReminder(null, "Renew car insurance", new DateOnly(2026, 11, 28), Money.FromRupees(13800), "Insurance", string.Empty);
         var card = books.Trackers.SaveCard(null, "HDFC Regalia", 15, 5, Money.FromRupees(300000), Id("2101"), string.Empty);
         books.Trackers.AddStatement(card.Id, new DateOnly(2026, 11, 15), new DateOnly(2026, 12, 5), Money.FromRupees(24310), Money.FromRupees(1220));
         books.Budgets.Set(fy, Id("5102"), null, null, Money.FromRupees(60000));
         books.Budgets.Set(fy, Id("5201"), null, null, Money.FromRupees(20000));
         books.Budgets.Set(fy, Id("5201"), null, 11, Money.FromRupees(1900));
+        books.Trackers.SaveReminder(insurance.Id, "Renew car insurance", new DateOnly(2026, 11, 30), Money.FromRupees(14200), "Insurance", string.Empty);
 
         var vm = new MainViewModel(books);
         var window = new MainWindow { DataContext = vm, Width = 1280, Height = 800 };
@@ -219,7 +220,7 @@ public class ScreenTests
         vm.Palette.Close();
 
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
-        foreach (PageViewModel page in new PageViewModel[] { vm.Dashboard, vm.VoucherList, vm.Reports, vm.Planner, vm.Budgets, vm.Accounts, vm.Groups, vm.Openings, vm.YearEnd, vm.Backup })
+        foreach (PageViewModel page in new PageViewModel[] { vm.Dashboard, vm.VoucherList, vm.Reports, vm.Planner, vm.Budgets, vm.Accounts, vm.Groups, vm.Openings, vm.YearEnd, vm.Audit, vm.Backup })
         {
             vm.SelectedPage = page;
             Save(page.Title.Replace(' ', '-').ToLowerInvariant() + "-dark");

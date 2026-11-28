@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ostra.ViewModels"
+             xmlns:svc="using:Ostra.Core.Services"
+             xmlns:local="using:Ostra.Desktop"
+             x:Class="Ostra.Desktop.Views.AuditView"
+             x:DataType="vm:AuditViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.panel">
+      <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Border.value">
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Border.value.before">
+      <Setter Property="Background" Value="{DynamicResource VaBefore}" />
+    </Style>
+    <Style Selector="Border.value.after">
+      <Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+          <Path Data="{x:Static local:NavIcons.PageAudit}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6"
+                StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+        </Viewbox>
+        <TextBlock Classes="h1" Text="Audit trail" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="Export Excel" Click="ExportExcel" IsEnabled="{Binding HasRows}" />
+        <Button Content="Export PDF" Click="ExportPdf" IsEnabled="{Binding HasRows}" />
+      </StackPanel>
+    </Grid>
+
+    <WrapPanel Grid.Row="1" ItemSpacing="12" LineSpacing="8">
+      <StackPanel Spacing="4">
+        <TextBlock Classes="fieldlabel" Text="From" />
+        <TextBox Width="120" Text="{Binding FromText}" AutomationProperties.Name="From date" />
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Classes="fieldlabel" Text="To" />
+        <TextBox Width="120" Text="{Binding ToText}" AutomationProperties.Name="To date" />
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Classes="fieldlabel" Text="What" />
+        <ComboBox Width="170" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" AutomationProperties.Name="What changed" />
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Classes="fieldlabel" Text="Action" />
+        <ComboBox Width="150" ItemsSource="{Binding Actions}" SelectedItem="{Binding Action}" AutomationProperties.Name="Action" />
+      </StackPanel>
+    </WrapPanel>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,340" ColumnSpacing="14">
+      <Border Classes="panel" Padding="4">
+        <Panel>
+          <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="svc:AuditItem">
+                <Grid ColumnDefinitions="150,90,*" ColumnSpacing="10" MinHeight="26">
+                  <TextBlock Classes="mono muted" FontSize="12" Text="{Binding When}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Action}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding What}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="muted" Text="Nothing changed in these dates." IsVisible="{Binding !HasRows}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+      </Border>
+
+      <Border Grid.Column="1" Classes="panel" Padding="18" IsVisible="{Binding HasSelected}">
+        <ScrollViewer>
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Margin="0" Text="{Binding Selected.What, FallbackValue=''}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" Text="{Binding SelectedWhen}" />
+            <ItemsControl ItemsSource="{Binding Selected.Changes, FallbackValue={x:Null}}" Margin="0,8,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="svc:AuditChange">
+                  <StackPanel Spacing="6" Margin="0,0,0,10">
+                    <TextBlock Classes="muted" Text="{Binding Field}" />
+                    <Border Classes="value before" IsVisible="{Binding Before, Converter={x:Static ObjectConverters.IsNotNull}}">
+                      <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding Before, StringFormat='Before  {0}'}" />
+                    </Border>
+                    <Border Classes="value after" IsVisible="{Binding After, Converter={x:Static ObjectConverters.IsNotNull}}">
+                      <TextBlock Classes="mono" TextWrapping="Wrap" Text="{Binding After, StringFormat='After   {0}'}" />
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Unchanged fields are hidden." IsVisible="{Binding !HasNoDetails}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="No field values were recorded for this change." IsVisible="{Binding HasNoDetails}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>
