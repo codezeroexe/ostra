@@ -677,6 +677,9 @@ public class VoucherSignTests
         Assert.Equal(opening.Amount, opening.Signed);
         // Helpers.Nov26 is 10:00 UTC, so 3:30 PM in India.
         Assert.Equal("03:30 PM", receipt.Time);
+        Assert.Equal("Cash", receipt.Method);
+        Assert.Equal("Cash", payment.Method);
+        Assert.Equal(string.Empty, opening.Method);
         vm.Selected = receipt;
         Assert.Contains("(recorded 26/11/2026 03:30 PM)", vm.SelectedDetail, StringComparison.Ordinal);
     }

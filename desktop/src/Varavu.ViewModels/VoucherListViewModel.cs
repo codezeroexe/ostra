@@ -20,7 +20,8 @@ public sealed record VoucherRow(
     bool IsSystem,
     bool InClosedYear = false,
     VoucherType Kind = VoucherType.JNL,
-    string Time = "")
+    string Time = "",
+    string Method = "")
 {
     /// <summary>A receipt is money in (+, green) and a payment is money out (−, red). Journals, contras and openings carry no sign.</summary>
     public bool IsIn => Kind == VoucherType.RCT && !IsVoid;
@@ -191,11 +192,17 @@ public sealed partial class VoucherListViewModel : PageViewModel
                 v.Type is VoucherType.OPN or VoucherType.CLS,
                 closedYears.Contains(v.FiscalYearId),
                 v.Type,
-                v.CreatedUtc == default ? string.Empty : v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)));
+                v.CreatedUtc == default ? string.Empty : v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture),
+                Methods(v)));
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
     }
+
+    /// <summary>The payment modes used on the voucher's lines ("Cash", "UPI, Cheque"); empty when none is recorded.</summary>
+    private static string Methods(Voucher v) =>
+        string.Join(", ", v.Lines.Where(l => l.PaymentMode is not null).Select(l => l.PaymentMode!.Value).Distinct()
+            .Select(m => Options.PaymentModes.First(p => p.Value == m).Label));
 
     /// <summary>"Dr Groceries, Electricity · Cr Cash in hand": what the entry was, at a glance.</summary>
     private static string Particulars(Voucher v, IReadOnlyDictionary<long, string> names)

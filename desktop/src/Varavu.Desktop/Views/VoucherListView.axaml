@@ -49,6 +49,11 @@
             </StackPanel>
           </DataTemplate>
         </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Method" Width="156" SortMemberPath="Method">
+          <DataTemplate x:DataType="vm:VoucherRow">
+            <TextBlock Margin="12,0" VerticalAlignment="Center" Text="{Binding Method}" TextTrimming="CharacterEllipsis" Classes="muted" />
+          </DataTemplate>
+        </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="140">
           <DataGridTemplateColumn.Header>
             <TextBlock Text="Amount" HorizontalAlignment="Right" />
