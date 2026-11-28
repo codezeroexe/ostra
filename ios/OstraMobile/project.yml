@@ -1,0 +1,36 @@
+name: OstraMobile
+options:
+  bundleIdPrefix: app.ostra
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  OstraCore:
+    path: OstraCore
+targets:
+  OstraMobile:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: OstraCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.ostra.mobile
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Ostra
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts: [GeistMono-Medium.ttf, GeistMono-SemiBold.ttf]
+        NSCameraUsageDescription: Ostra uses the camera to scan the pairing code on your computer.
+        NSLocalNetworkUsageDescription: Ostra sends your entries to your computer on your home Wi-Fi.
+        NSBonjourServices: [_ostra._tcp]
+        UIBackgroundModes: [fetch]
+        BGTaskSchedulerPermittedIdentifiers: [ostra.refresh]

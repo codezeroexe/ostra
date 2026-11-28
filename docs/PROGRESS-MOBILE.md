@@ -3,9 +3,13 @@
 Mock-up: docs/mobile-mockup.html (approved 2026-11-28). iOS first, Android after it is confirmed.
 
 - [x] Core logic package with tests: entry JSON, snapshot parsing, keypad, ₹ grouping, notification plan (`swift test` in ios/OstraMobile/OstraCore)
-- [ ] App shell, theme, Home
-- [ ] Insights, Add expense, onboarding
-- [ ] Offline outbox, pairing, Wi-Fi sync, local notifications
-- [ ] Simulator screenshots compared with the mock-up
+- [x] App shell, theme, Home
+- [x] Insights, Add expense, onboarding
+- [x] Offline outbox, pairing, Wi-Fi sync (checked against a stand-in server on the simulator), local notifications
+- [x] Simulator screenshots in light and dark; waiting for Zero to confirm they match
 - [ ] Due and Settings screens (need a mock-up first)
 - [ ] Android port
+
+Run: `cd ios/OstraMobile && xcodegen generate`, then build the OstraMobile scheme. Launch with `-demo` for the mock-up's sample figures.
+
+Not verified: real iPhone, camera QR scan, Bonjour discovery against the real desktop app, notification delivery, background refresh timing.
