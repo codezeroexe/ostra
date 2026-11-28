@@ -27,7 +27,8 @@ public sealed record PlannerRow(
     bool IsOverdue,
     string MarkLabel,
     bool CanEntry,
-    bool CanEdit)
+    bool CanEdit,
+    bool CanUndo = false)
 {
     public bool CanMark => MarkLabel.Length > 0;
 }
@@ -200,7 +201,7 @@ public sealed partial class PlannerViewModel : PageViewModel
         PlannerSection.Reminders => EditingId is null ? "New reminder" : "Edit reminder",
         PlannerSection.Loans => EditingId is null ? "New loan" : "Edit loan",
         PlannerSection.Recurring => EditingId is null ? "New recurring item" : "Edit recurring item",
-        PlannerSection.Cards => IsStatementForm ? "New card statement" : EditingId is null ? "New credit card" : "Edit credit card",
+        PlannerSection.Cards => IsStatementForm ? (EditingId is null ? "New card statement" : "Edit card statement") : EditingId is null ? "New credit card" : "Edit credit card",
         _ => string.Empty,
     };
 
@@ -325,12 +326,12 @@ public sealed partial class PlannerViewModel : PageViewModel
             PlannerSection.Due => DueRows(today),
             PlannerSection.Reminders => _reminders.Values.OrderBy(r => r.IsDone).ThenBy(r => r.DueDate).Select(r => new PlannerRow(
                 KindReminder, r.Id, r.Title, JoinParts(r.Category, r.IsDone ? "Done" : null), When(r.DueDate, today),
-                r.Amount?.ToIndianString() ?? string.Empty, !r.IsDone && r.DueDate < today, r.IsDone ? "Not done" : "Done", false, true)),
+                r.Amount?.ToIndianString() ?? string.Empty, !r.IsDone && r.DueDate < today, r.IsDone ? "Not done" : "Done", !r.IsDone, true)),
             PlannerSection.Loans => _loans.Values.OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase).Select(l => new PlannerRow(
                 KindLoan, l.Id, l.Name,
                 JoinParts(l.Lender, $"{l.InstalmentsPaid} of {l.InstalmentsTotal} paid", $"{l.AmountLeft.ToIndianString()} left", l.RateText.Length > 0 ? l.RateText + " a year" : null),
                 l.NextDue is DateOnly d ? When(d, today) : "Paid off", l.Emi.ToIndianString(), l.NextDue < today,
-                l.NextDue is null ? string.Empty : "Paid", l.NextDue is not null, true)),
+                l.NextDue is null ? string.Empty : "Paid", l.NextDue is not null, true, l.InstalmentsPaid > 0)),
             PlannerSection.Recurring => _recurring.Values.OrderBy(i => i.NextDue ?? DateOnly.MaxValue).Select(i => new PlannerRow(
                 i.IsReceipt ? KindReceipt : KindPayment, i.Id, i.Name, JoinParts(i.IsReceipt ? "Money in" : "Money out", i.Frequency.Label()),
                 i.NextDue is DateOnly d ? When(d, today) : "Ended", i.Amount.ToIndianString(), i.NextDue < today,
@@ -367,7 +368,7 @@ public sealed partial class PlannerViewModel : PageViewModel
                 _ => KindPayment,
             };
             yield return new PlannerRow(kind, item.SourceId, item.Title, kind, When(item.DueDate, today), item.Amount?.ToIndianString() ?? string.Empty,
-                item.IsOverdue(today), mark, kind != KindReminder, false);
+                item.IsOverdue(today), mark, true, false);
         }
     }
 
@@ -385,7 +386,7 @@ public sealed partial class PlannerViewModel : PageViewModel
                 yield return new PlannerRow(KindStatement, s.Id, "    Statement " + DateInput.ToDisplay(s.StatementDate),
                     JoinParts(s.Status, "minimum " + s.MinDue.ToIndianString(), s.Paid.IsZero ? null : "paid " + s.Paid.ToIndianString()),
                     open ? When(s.DueDate, today) : "Due " + DateInput.ToDisplay(s.DueDate), s.TotalDue.ToIndianString(), open && s.DueDate < today,
-                    open ? "Paid" : string.Empty, open, false);
+                    open ? "Paid" : string.Empty, open, true);
             }
         }
     }
@@ -483,6 +484,13 @@ public sealed partial class PlannerViewModel : PageViewModel
                 Money? amount = PayAmount();
                 switch (row.Kind)
                 {
+                    case KindReminder:
+                        // A reminder names no account, so the category is left for the user to choose.
+                        Reminder reminder = _reminders[row.Id];
+                        Money due = amount ?? reminder.Amount ?? Money.Zero;
+                        draft = VoucherDraft.New(VoucherType.PMT, today, reminder.Title, DraftLine.Dr(0, due), DraftLine.Cr(from, due, PaymentMode.Bank));
+                        onPosted = () => t.SetReminderDone(row.Id, true);
+                        break;
                     case KindLoan:
                         Loan loan = _loans[row.Id];
                         draft = Trackers.DraftFor(amount is Money a ? loan with { Emi = a } : loan, from, today);
@@ -559,6 +567,15 @@ public sealed partial class PlannerViewModel : PageViewModel
                 FormAccount = Accounts.FirstOrDefault(a => a.Id == i.AccountId);
                 FormNotes = i.Notes;
                 break;
+            case KindStatement:
+                CardStatement s = _statements[row.Id];
+                CardFormKind = CardFormKinds[0];
+                EditingId = row.Id;
+                FormCard = Cards.FirstOrDefault(c => c.Id == s.CardId);
+                FormStart = DateInput.ToDisplay(s.StatementDate);
+                FormAmount = s.TotalDue.ToIndianString();
+                FormSecondAmount = s.MinDue.ToIndianString();
+                break;
             case KindCard:
                 CardFormKind = CardFormKinds[1];
                 EditingId = row.Id;
@@ -573,6 +590,22 @@ public sealed partial class PlannerViewModel : PageViewModel
         }
 
         OnPropertyChanged(nameof(ShowsCardKind));
+    }
+
+    /// <summary>Takes back the latest instalment, for one recorded by mistake. Entries in the books are not touched.</summary>
+    [RelayCommand]
+    private void Undo(PlannerRow? row)
+    {
+        if (row is null || !row.CanUndo)
+        {
+            return;
+        }
+
+        if (Try(() => _books.Trackers.UndoLastLoanPayment(row.Id)))
+        {
+            Ok($"{row.Title}: the last instalment is marked unpaid again. Entries already posted in the books are not touched.");
+            Reload();
+        }
     }
 
     [RelayCommand]
@@ -699,8 +732,15 @@ public sealed partial class PlannerViewModel : PageViewModel
                 DateOnly statementDate = Date(FormStart, "the statement date");
                 Money total = Amount(FormAmount, "the total due");
                 Money min = string.IsNullOrWhiteSpace(FormSecondAmount) ? total : Amount(FormSecondAmount, "the minimum due");
-                CardStatement s = t.AddStatement(card.Id, statementDate, Trackers.DueAfter(statementDate, card.DueDay), total, min);
-                return $"Added the {card.Name} statement: {s.TotalDue.ToIndianString()} due {DateInput.ToDisplay(s.DueDate)}.";
+                CardStatement? before = EditingId is long sid ? _statements[sid] : null;
+                // A due date already on the statement stays unless its date or card changes.
+                DateOnly dueDate = before is not null && before.CardId == card.Id && before.StatementDate == statementDate
+                    ? before.DueDate
+                    : Trackers.DueAfter(statementDate, card.DueDay);
+                CardStatement s = before is null
+                    ? t.AddStatement(card.Id, statementDate, dueDate, total, min)
+                    : t.UpdateStatement(before.Id, card.Id, statementDate, dueDate, total, min);
+                return $"{(before is null ? "Added" : "Saved")} the {card.Name} statement: {s.TotalDue.ToIndianString()} due {DateInput.ToDisplay(s.DueDate)}.";
             case PlannerSection.Cards:
                 CreditCard c = t.SaveCard(EditingId, FormName, Day(FormStatementDay, "the statement day"), Day(FormDueDay, "the due day"),
                     Optional(FormSecondAmount, "the credit limit, or leave it blank"), FormAccount?.Id, FormNotes);

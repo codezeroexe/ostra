@@ -11,9 +11,9 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 
 ## 1. Gaps
 - [x] Trial balance "Show closing entries" toggle; all five reports exported to PDF and Excel and checked
-- [ ] Edit credit-card statements
-- [ ] Reminders open a voucher draft
-- [ ] Undo a paid loan instalment from the screen
+- [x] Edit credit-card statements
+- [x] Reminders open a voucher draft
+- [x] Undo a paid loan instalment from the screen
 - [ ] "Copy last year's budgets"
 - [ ] Remove stale year-end comment in `DashboardViewModel.Refresh`
 - [ ] Universal Mac build (`lipo`); `Watermark` to `PlaceholderText`; run the app on this Mac
@@ -35,3 +35,4 @@ Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It de
 ## Decisions made along the way
 
 - Sync API and snapshot format are in docs/SPEC.md §4 to §6, shared with the phone thread. Change it only after telling that thread.
+- A reminder's draft is a payment with the amount filled in and the category left blank.

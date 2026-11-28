@@ -49,6 +49,7 @@
                       <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                         <Button Content="{Binding MarkLabel}" IsVisible="{Binding CanMark}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).MarkCommand}" CommandParameter="{Binding}" ToolTip.Tip="Mark it without making an entry in the books" />
                         <Button Content="Make entry" IsVisible="{Binding CanEntry}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).MakeEntryCommand}" CommandParameter="{Binding}" ToolTip.Tip="Open a voucher to review and post; posting marks it paid" />
+                        <Button Classes="ghost" Content="Undo payment" IsVisible="{Binding CanUndo}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).UndoCommand}" CommandParameter="{Binding}" ToolTip.Tip="Take back the last instalment recorded" />
                         <Button Classes="ghost" Content="Edit" IsVisible="{Binding CanEdit}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).EditCommand}" CommandParameter="{Binding}" />
                         <Button Classes="danger" Content="Delete" IsVisible="{Binding CanEdit}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
                       </StackPanel>
