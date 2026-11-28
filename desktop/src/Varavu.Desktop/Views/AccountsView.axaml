@@ -103,8 +103,8 @@
       <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
       <Border Classes="confirm" IsVisible="{Binding IsConfirmingDeactivate}" Padding="14,12">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-          <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource VaWarningLine}" VerticalAlignment="Top">
-            <Viewbox Width="16" Height="16"><Path Data="{x:Static local:NavIcons.Warning}" Stroke="{DynamicResource VaWarningFill}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+          <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource VaWarningBadge}" VerticalAlignment="Top">
+            <Viewbox Width="16" Height="16"><Path Data="{x:Static local:NavIcons.Warning}" Stroke="#1A1200" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
           </Border>
           <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
             <TextBlock Text="{Binding DeactivateTitle}" FontWeight="SemiBold" Foreground="{DynamicResource VaText}" />
@@ -118,8 +118,8 @@
       </Border>
       <Border Classes="confirm" IsVisible="{Binding IsConfirmingDelete}" Padding="14,12">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-          <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource VaWarningLine}" VerticalAlignment="Top">
-            <Viewbox Width="16" Height="16"><Path Data="{x:Static local:NavIcons.Warning}" Stroke="{DynamicResource VaWarningFill}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+          <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource VaWarningBadge}" VerticalAlignment="Top">
+            <Viewbox Width="16" Height="16"><Path Data="{x:Static local:NavIcons.Warning}" Stroke="#1A1200" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
           </Border>
           <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
             <TextBlock Text="{Binding DeleteTitle}" FontWeight="SemiBold" Foreground="{DynamicResource VaText}" />

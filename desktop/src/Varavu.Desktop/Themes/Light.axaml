@@ -121,6 +121,7 @@
   <SolidColorBrush x:Key="CheckBoxCheckedPointeroverBackground" Color="#2139C4" />
   <SolidColorBrush x:Key="CheckBoxCheckedPointeroverBorderBrush" Color="#2139C4" />
   <SolidColorBrush x:Key="VaWarningText" Color="#7A4B00" />
+  <SolidColorBrush x:Key="VaWarningBadge" Color="#F59E0B" />
   <SolidColorBrush x:Key="VaWarningFill" Color="#FFF4D6" />
   <SolidColorBrush x:Key="VaWarningLine" Color="#C9A227" />
 </ResourceDictionary>
