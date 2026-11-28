@@ -7,9 +7,24 @@ using Varavu.Core.Services;
 
 namespace Varavu.ViewModels;
 
-public sealed record AccountRow(long Id, string Code, string Name, string Group, string NormalSide, bool IsActive, bool IsSystem)
+public sealed record AccountRow(long Id, string Code, string Name, string Group, string NormalSide, bool IsActive, bool IsSystem, string Nature = "")
 {
+    public string ActiveActionText => IsActive ? "Deactivate" : "Activate";
+
+    public bool CanDelete => !IsSystem;
+
     public string State => IsSystem ? "System" : IsActive ? "Active" : "Inactive";
+
+    /// <summary>An ordinary account in use (shown with a green chip).</summary>
+    public string SideText => NormalSide == "Dr" ? "Debit" : NormalSide == "Cr" ? "Credit" : NormalSide;
+
+    public bool IsPlainActive => IsActive && !IsSystem;
+
+    public bool IsInactive => !IsActive && !IsSystem;
+
+    public bool IsDebit => NormalSide == "Dr";
+
+    public bool IsCredit => NormalSide == "Cr";
 }
 
 /// <summary>Chart of Accounts (§4): list, add, rename/regroup, deactivate, delete unused.</summary>
@@ -67,6 +82,16 @@ public sealed partial class AccountsViewModel : PageViewModel
 
     public bool HasCodeWarning => CodeWarning.Length > 0;
 
+    public string DeactivateTitle => $"Deactivate {Selected?.Name}?";
+
+    public string DeleteTitle => $"Delete {Selected?.Name}?";
+
+    public bool IsEditing => Selected is not null;
+
+    public bool IsNewAccount => Selected is null;
+
+    public string PanelTitle => Selected is null ? "New account" : "Edit account";
+
     public string ToggleActiveText => Selected is { IsActive: false } ? "Activate" : "Deactivate";
 
     partial void OnCodeChanged(string value) => UpdateCodeWarning();
@@ -114,17 +139,19 @@ public sealed partial class AccountsViewModel : PageViewModel
         long? keep = Selected?.Id;
         var groups = _books.Accounts.ListGroups();
         var groupNames = groups.ToDictionary(g => g.Id, g => g.Name);
+        var groupNature = groups.ToDictionary(g => g.Id, g => g.Nature.ToDb());
 
         Groups.Clear();
+        var dupes = groups.GroupBy(g => g.Name).Where(x => x.Count() > 1).Select(x => x.Key).ToHashSet();
         foreach (AccountGroup g in groups)
         {
-            Groups.Add(new Option<long>(g.Id, $"{g.Name} ({g.Nature.ToDb()})"));
+            Groups.Add(new Option<long>(g.Id, dupes.Contains(g.Name) ? $"{g.Name} ({g.Nature.ToDb()})" : g.Name));
         }
 
         Rows.Clear();
         foreach (Account a in _books.Accounts.ListAccounts())
         {
-            Rows.Add(new AccountRow(a.Id, a.Code, a.Name, groupNames[a.GroupId], a.NormalSide.ToDb(), a.IsActive, a.IsSystem));
+            Rows.Add(new AccountRow(a.Id, a.Code, a.Name, groupNames[a.GroupId], a.NormalSide.ToDb(), a.IsActive, a.IsSystem, groupNature[a.GroupId]));
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
@@ -135,6 +162,11 @@ public sealed partial class AccountsViewModel : PageViewModel
         ConfirmDeleteText = string.Empty;
         ConfirmDeactivateText = string.Empty;
         OnPropertyChanged(nameof(ToggleActiveText));
+        OnPropertyChanged(nameof(DeactivateTitle));
+        OnPropertyChanged(nameof(DeleteTitle));
+        OnPropertyChanged(nameof(IsEditing));
+        OnPropertyChanged(nameof(IsNewAccount));
+        OnPropertyChanged(nameof(PanelTitle));
         if (value is null)
         {
             return;
@@ -197,7 +229,7 @@ public sealed partial class AccountsViewModel : PageViewModel
         if (Try(() => _books.Accounts.UpdateAccount(id, Code, Name, Group.Value, Side.Value)))
         {
             Refresh();
-            Ok("Saved. Past vouchers now show the new name.");
+            Ok("Saved. Past entries now show the new name.");
         }
     }
 
@@ -212,7 +244,7 @@ public sealed partial class AccountsViewModel : PageViewModel
         if (Selected.IsActive && CurrentBalance(Selected.Id) is { IsZero: false } balance)
         {
             ConfirmDeactivateText =
-                $"{Selected.Name} still has a balance of {balance.Abs().ToDisplayString()} {(balance.IsNegative ? "Cr" : "Dr")}. " +
+                $"{Selected.Name} still has a balance of {balance.Abs().ToDisplayString()}{(balance.IsNegative == (Selected.NormalSide == "Dr") ? " (reversed)" : string.Empty)}. " +
                 "Deactivating hides it from pickers but the balance stays in reports. Deactivate anyway?";
             return;
         }

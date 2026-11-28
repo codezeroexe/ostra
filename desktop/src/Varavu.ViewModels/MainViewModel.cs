@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Varavu.Core;
 using Varavu.Core.Domain;
 
@@ -24,8 +25,80 @@ public sealed partial class MainViewModel : ObservableObject
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Varavu backups");
         Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
         Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Accounts, Groups, Openings, YearEnd, Backup };
+        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Accounts, Groups, Openings, YearEnd, Backup };
         _selectedPage = Dashboard;
+        _behindPage = Dashboard;
+        Palette = new CommandPaletteViewModel(BuildCommands);
         Tick();
+    }
+
+    /// <summary>Pages shown in the sidebar. New voucher is a dialog opened over the current page, not a page of its own.</summary>
+    public ObservableCollection<PageViewModel> NavPages { get; }
+
+    public CommandPaletteViewModel Palette { get; }
+
+    /// <summary>The window sets this to switch between the light and dark theme.</summary>
+    public Action? ToggleTheme { get; set; }
+
+    /// <summary>The sidebar can be hidden (Ctrl+B) to give the content the full width.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSidebarHidden))]
+    private bool _isSidebarOpen = true;
+
+    public bool IsSidebarHidden => !IsSidebarOpen;
+
+    [RelayCommand]
+    private void ToggleSidebar() => IsSidebarOpen = !IsSidebarOpen;
+
+    /// <summary>The page shown behind the New voucher dialog, and the one that returns when it closes.</summary>
+    private PageViewModel _behindPage;
+
+    public bool IsEntryOpen => SelectedPage == Entry;
+
+    /// <summary>The page in the main area: the selected page, or the one behind the New voucher dialog.</summary>
+    public PageViewModel ContentPage => IsEntryOpen ? _behindPage : SelectedPage;
+
+    /// <summary>The sidebar's selection. Choosing a page there closes the New voucher dialog.</summary>
+    public PageViewModel? NavSelection
+    {
+        get => ContentPage;
+        set
+        {
+            if (value is not null)
+            {
+                SelectedPage = value;
+            }
+        }
+    }
+
+    [RelayCommand]
+    private void NewVoucher()
+    {
+        if (!Backup.NeedsRestart)
+        {
+            SelectedPage = Entry;
+        }
+    }
+
+    [RelayCommand]
+    private void CloseEntry()
+    {
+        if (IsEntryOpen)
+        {
+            SelectedPage = _behindPage;
+        }
+    }
+
+    private IEnumerable<PaletteCommand> BuildCommands()
+    {
+        yield return new PaletteCommand("New entry", "Ctrl+N", NewVoucher);
+        foreach (PageViewModel page in NavPages)
+        {
+            yield return new PaletteCommand("Go to " + page.Title, string.Empty, () => SelectedPage = page);
+        }
+
+        yield return new PaletteCommand("Show or hide the sidebar", "Ctrl+B", () => ToggleSidebar());
+        yield return new PaletteCommand("Switch between light and dark", string.Empty, () => ToggleTheme?.Invoke());
     }
 
     public ObservableCollection<PageViewModel> Pages { get; }
@@ -55,12 +128,17 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _fiscalYearLabel = string.Empty;
 
+    /// <summary>Short form for the sidebar chip, for example "FY 2026-27".</summary>
+    [ObservableProperty]
+    private string _fiscalYearChip = string.Empty;
+
     /// <summary>Updates the clock. The window calls this every few seconds.</summary>
     public void Tick()
     {
         DateTime local = DateTime.Now;
         Clock = DateInput.ToDisplay(DateOnly.FromDateTime(local)) + "  " + local.ToString("hh:mm tt", CultureInfo.InvariantCulture);
         FiscalYearLabel = "Financial year (FY) " + FiscalYear.For(_books.Clock.Today).Label;
+        FiscalYearChip = "FY " + FiscalYear.For(_books.Clock.Today).Label;
     }
 
     partial void OnSelectedPageChanged(PageViewModel value)
@@ -72,6 +150,14 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        if (value != Entry)
+        {
+            _behindPage = value;
+        }
+
+        OnPropertyChanged(nameof(IsEntryOpen));
+        OnPropertyChanged(nameof(ContentPage));
+        OnPropertyChanged(nameof(NavSelection));
         value.Refresh();
     }
 

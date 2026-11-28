@@ -77,7 +77,7 @@ public sealed class YearEnd
             FiscalYearRecord rec = _years.Ensure(fy, tx);
             if (plan.Closing.Count > 0)
             {
-                _vouchers.Post(new VoucherDraft(Guid.NewGuid(), VoucherType.CLS, fy.End, $"Year-end close of {fy.Label}", plan.Closing), tx, allowSystemTypes: true);
+                _vouchers.Post(new VoucherDraft(Guid.NewGuid(), VoucherType.CLS, fy.End, $"Close the year of {fy.Label}", plan.Closing), tx, allowSystemTypes: true);
             }
 
             if (plan.Opening.Count > 0)
@@ -249,7 +249,7 @@ public sealed class YearEnd
             long typed = Convert.ToInt64(_db.Scalar("SELECT COUNT(*) FROM opening_balances WHERE fy_id = $fy", null, ("$fy", next.Id)), System.Globalization.CultureInfo.InvariantCulture);
             if (typed > 0 || PostedId(next.Id, "OPN") is not null)
             {
-                return $"{fy.Next.Label} already has opening balances. Void them first so the carried-forward balances are the only ones.";
+                return $"{fy.Next.Label} already has starting balances. Void them first so the carried-forward balances are the only ones.";
             }
         }
 

@@ -71,7 +71,7 @@ public sealed class OpeningBalances
             System.Globalization.CultureInfo.InvariantCulture);
         if (earlier > 0)
         {
-            throw new MasterDataException($"{earlier} voucher(s) are dated before {DateInput.ToDisplay(date)}. Void or move them first.");
+            throw new MasterDataException($"{earlier} {(earlier == 1 ? "entry is" : "entries are")} dated before {DateInput.ToDisplay(date)}. Void or move them first.");
         }
 
         DateOnly? before = _settings.BooksBegin;
@@ -90,7 +90,7 @@ public sealed class OpeningBalances
         if (IsCarriedForward(fy, tx))
         {
             throw new MasterDataException(
-                $"Opening balances for {fy.Label} were carried forward when {fy.Previous.Label} was closed. Reopen {fy.Previous.Label} to change them.");
+                $"Starting balances for {fy.Label} were carried forward when {fy.Previous.Label} was closed. Reopen {fy.Previous.Label} to change them.");
         }
     }
 
@@ -184,14 +184,14 @@ public sealed class OpeningBalances
 
             if (current.Voucher is Voucher old)
             {
-                _vouchers.Void(old.Id, "Opening balances changed", null, tx);
+                _vouchers.Void(old.Id, "Starting balances changed", null, tx);
             }
 
             List<DraftLine> lines = ExpectedLines(current.Balances, tx);
             if (lines.Count > 0)
             {
                 DateOnly date = OpeningDate(fy, tx);
-                var draft = new VoucherDraft(Guid.NewGuid(), VoucherType.OPN, date, $"Opening balances as on {DateInput.ToDisplay(date)}", lines);
+                var draft = new VoucherDraft(Guid.NewGuid(), VoucherType.OPN, date, $"Starting balances as on {DateInput.ToDisplay(date)}", lines);
                 _vouchers.Post(draft, tx, allowSystemTypes: true);
 
                 // The first opening posted marks where the books begin, so nothing can be dated before it (N7).

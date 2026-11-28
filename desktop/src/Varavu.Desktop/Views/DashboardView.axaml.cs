@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
@@ -12,12 +14,17 @@ namespace Varavu.Desktop.Views;
 
 public partial class DashboardView : UserControl
 {
-    // Flat palette from the green theme; expenses use bronze so the two series differ by hue and lightness.
-    private static readonly SKColor Income = SKColor.Parse("1F7A4D");
-    private static readonly SKColor Expense = SKColor.Parse("A8742A");
-    private static readonly SKColor Ink = SKColor.Parse("15221A");
-    private static readonly SKColor Muted = SKColor.Parse("5A6B60");
-    private static readonly SKColor Grid = SKColor.Parse("DDE7E0");
+    // Colours come from the theme (Va* keys), so the charts follow light and dark.
+    private SKColor Tone(string key, string fallback)
+    {
+        if (this.TryFindResource(key, ActualThemeVariant, out object? found) && found is Avalonia.Media.ISolidColorBrush brush)
+        {
+            var c = brush.Color;
+            return new SKColor(c.R, c.G, c.B, c.A);
+        }
+
+        return SKColor.Parse(fallback);
+    }
 
     private DashboardViewModel? _vm;
 
@@ -25,6 +32,7 @@ public partial class DashboardView : UserControl
     {
         InitializeComponent();
         DataContextChanged += (_, _) => Attach();
+        ActualThemeVariantChanged += (_, _) => Rebuild();
     }
 
     private void Attach()
@@ -57,13 +65,19 @@ public partial class DashboardView : UserControl
             return;
         }
 
+        SKColor income = Tone("VaPositiveFill", "0B9B5A");
+        SKColor expense = Tone("VaNegativeFill", "E5484D");
+        SKColor ink = Tone("VaText", "131315");
+        SKColor muted = Tone("VaMuted", "68686A");
+        SKColor grid = Tone("VaDivider", "EEEEF0");
+
         MonthlyChart.Series = new ISeries[]
         {
             new ColumnSeries<decimal>
             {
                 Name = "Income",
                 Values = _vm.Months.Select(m => m.Income).ToArray(),
-                Fill = new SolidColorPaint(Income),
+                Fill = new SolidColorPaint(income),
                 MaxBarWidth = 16,
                 Padding = 2,
             },
@@ -71,37 +85,64 @@ public partial class DashboardView : UserControl
             {
                 Name = "Expenses",
                 Values = _vm.Months.Select(m => m.Expense).ToArray(),
-                Fill = new SolidColorPaint(Expense),
+                Fill = new SolidColorPaint(expense),
                 MaxBarWidth = 16,
                 Padding = 2,
             },
         };
-        MonthlyChart.XAxes = new[] { LabelAxis(_vm.Months.Select(m => m.Label).ToArray()) };
-        MonthlyChart.YAxes = new[] { MoneyAxis() };
-        MonthlyChart.LegendTextPaint = new SolidColorPaint(Ink);
+        MonthlyChart.XAxes = new[] { LabelAxis(_vm.Months.Select(m => m.Label).ToArray(), muted) };
+        MonthlyChart.YAxes = new[] { MoneyAxis(muted, grid) };
+        MonthlyChart.LegendTextPaint = new SolidColorPaint(ink);
         MonthlyChart.LegendTextSize = 12;
 
-        // Largest first, so the biggest bar is at the top: a row chart draws its first value at the bottom.
-        var top = _vm.TopExpenses.Reverse().ToArray();
-        ExpenseChart.Series = new ISeries[]
+        // Donut: one slice per category, a card-coloured gap between slices, legend built beside it.
+        SKColor card = Tone("VaCard", "F9F9FB");
+        var slices = new List<ISeries>();
+        ExpenseLegend.Children.Clear();
+        for (int i = 0; i < _vm.TopExpenses.Count; i++)
         {
-            new RowSeries<decimal>
+            CategoryPoint point = _vm.TopExpenses[i];
+            string key = "VaCat" + (i + 1);
+            slices.Add(new PieSeries<decimal>
             {
-                Name = "Spent",
-                Values = top.Select(t => t.Amount).ToArray(),
-                Fill = new SolidColorPaint(Expense),
-                MaxBarWidth = 16,
-                Padding = 3,
-            },
-        };
-        ExpenseChart.YAxes = new[] { LabelAxis(top.Select(t => t.Name).ToArray()) };
-        ExpenseChart.XAxes = new[] { MoneyAxis() };
+                Name = point.Name,
+                Values = new[] { point.Amount },
+                Fill = new SolidColorPaint(Tone(key, "5B7CFA")),
+                Stroke = new SolidColorPaint(card) { StrokeThickness = 3 },
+                InnerRadius = 62,
+                MaxRadialColumnWidth = 22,
+                HoverPushout = 3,
+            });
+            ExpenseLegend.Children.Add(LegendRow(point, key));
+        }
+
+        ExpenseChart.Series = slices;
     }
 
-    private static Axis LabelAxis(string[] labels) => new()
+    private Control LegendRow(CategoryPoint point, string colourKey)
+    {
+        var swatch = new Border { Width = 10, Height = 10, CornerRadius = new Avalonia.CornerRadius(5), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        swatch.Bind(Border.BackgroundProperty, this.GetResourceObservable(colourKey));
+        var name = new TextBlock { Text = point.Name, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        var share = new TextBlock { Text = point.Share, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
+        share.Classes.Add("muted");
+        var amount = new TextBlock { Text = point.AmountText, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right };
+        amount.Classes.Add("amount");
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"), ColumnSpacing = 10, Height = 26 };
+        grid.Children.Add(swatch);
+        Grid.SetColumn(name, 1);
+        grid.Children.Add(name);
+        Grid.SetColumn(share, 2);
+        grid.Children.Add(share);
+        Grid.SetColumn(amount, 3);
+        grid.Children.Add(amount);
+        return grid;
+    }
+
+    private static Axis LabelAxis(string[] labels, SKColor muted) => new()
     {
         Labels = labels,
-        LabelsPaint = new SolidColorPaint(Muted),
+        LabelsPaint = new SolidColorPaint(muted),
         TextSize = 11,
         SeparatorsPaint = null,
         TicksPaint = null,
@@ -109,13 +150,13 @@ public partial class DashboardView : UserControl
         ForceStepToMin = true,
     };
 
-    private static Axis MoneyAxis() => new()
+    private static Axis MoneyAxis(SKColor muted, SKColor grid) => new()
     {
         Labeler = Short,
-        LabelsPaint = new SolidColorPaint(Muted),
+        LabelsPaint = new SolidColorPaint(muted),
         TextSize = 11,
         MinLimit = 0,
-        SeparatorsPaint = new SolidColorPaint(Grid) { StrokeThickness = 1 },
+        SeparatorsPaint = new SolidColorPaint(grid) { StrokeThickness = 1 },
     };
 
     /// <summary>Axis labels in the Indian short form: ₹500, ₹12k, ₹1.5L, ₹2Cr.</summary>

@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -86,6 +87,49 @@ public class ScreenTests
             }
         }
 
+        vm.SelectedPage = vm.Accounts;
+        vm.Accounts.Selected = vm.Accounts.Rows.First(r => r.Code == "1001");
+        Save("accounts-edit");
+        vm.Accounts.ToggleActiveCommand.Execute(null);
+        Save("accounts-confirm");
+        vm.Accounts.Selected = null;
+
+        // Command palette (Ctrl+K), then the dark variant of the main screens.
+        void Save(string name)
+        {
+            Dispatcher.UIThread.RunJobs();
+            var frame = window.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+            if (dir is not null)
+            {
+                frame!.Save(Path.Combine(dir, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            }
+        }
+
+        vm.SelectedPage = vm.VoucherList;
+        vm.Palette.Open();
+        Save("palette");
+        vm.Palette.Close();
+
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
+        foreach (PageViewModel page in new PageViewModel[] { vm.Dashboard, vm.VoucherList, vm.Accounts, vm.Groups, vm.Openings, vm.YearEnd, vm.Backup })
+        {
+            vm.SelectedPage = page;
+            Save(page.Title.Replace(' ', '-').ToLowerInvariant() + "-dark");
+        }
+
+        vm.SelectedPage = vm.Accounts;
+        vm.Accounts.Selected = vm.Accounts.Rows.First(r => r.Code == "1001");
+        Save("accounts-edit-dark");
+        vm.Accounts.ToggleActiveCommand.Execute(null);
+        Save("accounts-confirm-dark");
+
+        vm.SelectedPage = vm.Entry;
+        Save("new-voucher-dark");
+        vm.Palette.Open();
+        Save("palette-dark");
+        Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
+
         window.Close();
     }
 
@@ -136,5 +180,18 @@ public class ScreenTests
     public void Chart_axis_labels_use_the_indian_short_form(double value, string expected)
     {
         Assert.Equal(expected, Varavu.Desktop.Views.DashboardView.Short(value));
+    }
+
+    /// <summary>The mono font key resolves to the bundled Geist Mono, not a system fallback.</summary>
+    [AvaloniaFact]
+    public void Mono_font_is_the_bundled_geist_mono()
+    {
+        Assert.True(Avalonia.Application.Current!.TryFindResource("MonoFont", out object? found0));
+        var family = (Avalonia.Media.FontFamily)found0!;
+        bool found = Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface(family), out var glyphs);
+        Assert.True(found);
+        Assert.Equal("Geist Mono", glyphs!.FamilyName);
+        Assert.True(Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface(family, weight: Avalonia.Media.FontWeight.SemiBold), out var semi));
+        Assert.StartsWith("Geist Mono", semi!.FamilyName, StringComparison.Ordinal);
     }
 }

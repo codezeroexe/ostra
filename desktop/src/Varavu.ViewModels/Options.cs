@@ -12,10 +12,10 @@ public static class Options
 {
     public static readonly IReadOnlyList<Option<VoucherType>> EntryTypes = new[]
     {
-        new Option<VoucherType>(VoucherType.PMT, "Payment"),
-        new Option<VoucherType>(VoucherType.RCT, "Receipt"),
-        new Option<VoucherType>(VoucherType.JNL, "Journal"),
-        new Option<VoucherType>(VoucherType.CTR, "Contra"),
+        new Option<VoucherType>(VoucherType.PMT, "Money out"),
+        new Option<VoucherType>(VoucherType.RCT, "Money in"),
+        new Option<VoucherType>(VoucherType.JNL, "Adjustment"),
+        new Option<VoucherType>(VoucherType.CTR, "Transfer"),
     };
 
     public static readonly IReadOnlyList<Option<PaymentMode?>> PaymentModes = new[]
@@ -30,7 +30,7 @@ public static class Options
 
     public static readonly IReadOnlyList<Option<Side>> Sides = new[]
     {
-        new Option<Side>(Side.Dr, "Dr"),
-        new Option<Side>(Side.Cr, "Cr"),
+        new Option<Side>(Side.Dr, "Debit"),
+        new Option<Side>(Side.Cr, "Credit"),
     };
 }

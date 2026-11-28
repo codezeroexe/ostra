@@ -1,31 +1,67 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Varavu.ViewModels"
+             xmlns:local="using:Varavu.Desktop"
              x:Class="Varavu.Desktop.Views.GroupsView"
              x:DataType="vm:GroupsViewModel">
-  <Grid ColumnDefinitions="*,24,320" RowDefinitions="Auto,*">
-    <TextBlock Classes="h1" Text="Account groups" Grid.ColumnSpan="3" />
-    <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
-              IsReadOnly="True" GridLinesVisibility="Horizontal">
-      <DataGrid.Columns>
-        <DataGridTextColumn x:DataType="vm:GroupRow" Header="Group" Binding="{Binding Display}" Width="*" />
-        <DataGridTextColumn x:DataType="vm:GroupRow" Header="Nature" Binding="{Binding Nature}" Width="120" />
-        <DataGridTextColumn x:DataType="vm:GroupRow" Header="Accounts" Binding="{Binding Accounts}" Width="90" />
-      </DataGrid.Columns>
-    </DataGrid>
-    <StackPanel Grid.Row="1" Grid.Column="2" Spacing="8">
-      <TextBlock Text="Name" />
-      <TextBox Text="{Binding Name}" AutomationProperties.Name="Group name" />
-      <TextBlock Text="Inside group" />
-      <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" HorizontalAlignment="Stretch" AutomationProperties.Name="Parent group" />
-      <TextBlock Text="Nature" />
-      <ComboBox ItemsSource="{Binding Natures}" SelectedItem="{Binding Nature}" HorizontalAlignment="Stretch"
-                IsEnabled="{Binding !NatureIsFixed}" AutomationProperties.Name="Group nature" />
-      <WrapPanel>
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  Content="Add group" Command="{Binding AddCommand}" Margin="0,0,6,6" />
-        <Button Content="Rename" Command="{Binding RenameCommand}" Margin="0,0,6,6" />
-      </WrapPanel>
-      <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
+    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+      <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageCategories}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+      <TextBlock Classes="h1" Text="Categories" Margin="0" VerticalAlignment="Center" />
     </StackPanel>
+    <Grid Grid.Row="1" ColumnDefinitions="*,220,150,Auto" ColumnSpacing="8" Margin="0,0,0,12">
+      <TextBox Text="{Binding Name}" PlaceholderText="Category name" AutomationProperties.Name="Group name">
+        <TextBox.InnerLeftContent>
+          <Viewbox Width="14" Height="14" Margin="10,0,0,0"><Path Data="{x:Static local:NavIcons.SectionFolder}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+        </TextBox.InnerLeftContent>
+      </TextBox>
+      <Grid Grid.Column="1"><ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" PlaceholderText="Inside category" HorizontalAlignment="Stretch" CornerRadius="8" Height="28" MinHeight="28" Padding="34,0,8,0" AutomationProperties.Name="Parent group" />
+        <Viewbox Width="14" Height="14" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox></Grid>
+      <Grid Grid.Column="2"><ComboBox ItemsSource="{Binding Natures}" SelectedItem="{Binding Nature}" PlaceholderText="Type" HorizontalAlignment="Stretch" CornerRadius="8" Height="28" MinHeight="28" Padding="34,0,8,0" IsEnabled="{Binding !NatureIsFixed}" AutomationProperties.Name="Group nature" />
+        <Viewbox Width="14" Height="14" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"><Path Data="{x:Static local:NavIcons.NatureAsset}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox></Grid>
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <Button Classes="ghost" Content="Rename" Command="{Binding RenameCommand}" IsVisible="{Binding IsEditing}" CornerRadius="8" Height="28" MinHeight="28" />
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Command="{Binding AddCommand}" CornerRadius="8" Height="28" MinHeight="28">
+          <StackPanel Orientation="Horizontal" Spacing="6"><Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.RowPlus}" Stroke="White" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox><TextBlock Text="Add category" /></StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+    <TextBlock Grid.Row="2" Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding Status.Length}" />
+    <!-- One tree: top-level category, sub-categories and accounts, with connector lines. -->
+    <Border Grid.Row="3" Classes="card" Padding="8">
+      <ListBox x:Name="TreeList" ItemsSource="{Binding Tree}" Background="Transparent" Padding="0" SelectionMode="Single" SelectionChanged="NodePicked">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem"><Setter Property="Padding" Value="6,0" /><Setter Property="MinHeight" Value="0" /></Style>
+          <Style Selector="Grid.root"><Setter Property="Margin" Value="0,12,0,0" /></Style>
+        </ListBox.Styles>
+        <ListBox.ItemContainerTheme>
+          <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}" />
+        </ListBox.ItemContainerTheme>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:TreeNode">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="30" Classes.root="{Binding IsRoot}">
+              <ItemsControl Grid.Column="0" ItemsSource="{Binding Guides}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:Boolean">
+                    <Grid Width="22" Height="30"><Path Data="M10.5,0 V30" Stroke="{DynamicResource VaPlaceholder}" Opacity="0.55" StrokeThickness="1" Stretch="None" IsVisible="{Binding}" /></Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Grid Grid.Column="1" Width="22" Height="30" IsVisible="{Binding HasElbow}">
+                <Path Data="M10.5,0 V30" Stroke="{DynamicResource VaPlaceholder}" Opacity="0.55" StrokeThickness="1" Stretch="None" IsVisible="{Binding !IsLast}" />
+                <Path Data="M10.5,0 V9 Q10.5,15 16.5,15 H22" Stroke="{DynamicResource VaPlaceholder}" Opacity="0.55" StrokeThickness="1" Stretch="None" />
+              </Grid>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Viewbox Width="15" Height="15" IsVisible="{Binding IsRoot}"><Path Data="{Binding Nature, Converter={x:Static local:NavIcons.ForNature}}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                <TextBlock Classes="mono caption" Text="{Binding Code}" IsVisible="{Binding HasCode}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Title}" Classes.rowtitle="{Binding IsGroup}" Classes.muted="{Binding !IsActive}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <Border Grid.Column="3" Classes="chip" IsVisible="{Binding HasCount}"><TextBlock Text="{Binding CountText}" Foreground="{DynamicResource VaMuted}" /></Border>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
   </Grid>
 </UserControl>

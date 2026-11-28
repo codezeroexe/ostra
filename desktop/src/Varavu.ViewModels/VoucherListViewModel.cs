@@ -18,7 +18,18 @@ public sealed record VoucherRow(
     string Status,
     bool IsVoid,
     bool IsSystem,
-    bool InClosedYear = false);
+    bool InClosedYear = false,
+    VoucherType Kind = VoucherType.JNL,
+    string Time = "",
+    string Method = "")
+{
+    /// <summary>A receipt is money in (+, green) and a payment is money out (−, red). Journals, contras and openings carry no sign.</summary>
+    public bool IsIn => Kind == VoucherType.RCT && !IsVoid;
+
+    public bool IsOut => Kind == VoucherType.PMT && !IsVoid;
+
+    public string Signed => IsIn ? "+" + Amount : IsOut ? "\u2212" + Amount : Amount;
+}
 
 /// <summary>
 /// Voucher register / Day Book (§6, §8.3): search by narration, number, account name or amount,
@@ -30,7 +41,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
     private readonly Action<VoucherDraft, long?> _openInEntry;
 
     public VoucherListViewModel(Books books, Action<VoucherDraft, long?> openInEntry)
-        : base("Vouchers")
+        : base("Entries")
     {
         _books = books;
         _openInEntry = openInEntry;
@@ -42,11 +53,11 @@ public sealed partial class VoucherListViewModel : PageViewModel
     public IReadOnlyList<Option<VoucherType?>> TypeFilters { get; } = new[]
     {
         new Option<VoucherType?>(null, "All types"),
-        new Option<VoucherType?>(VoucherType.PMT, "Payment"),
-        new Option<VoucherType?>(VoucherType.RCT, "Receipt"),
-        new Option<VoucherType?>(VoucherType.JNL, "Journal"),
-        new Option<VoucherType?>(VoucherType.CTR, "Contra"),
-        new Option<VoucherType?>(VoucherType.OPN, "Opening"),
+        new Option<VoucherType?>(VoucherType.PMT, "Money out"),
+        new Option<VoucherType?>(VoucherType.RCT, "Money in"),
+        new Option<VoucherType?>(VoucherType.JNL, "Adjustment"),
+        new Option<VoucherType?>(VoucherType.CTR, "Transfer"),
+        new Option<VoucherType?>(VoucherType.OPN, "Starting balance"),
     };
 
     [ObservableProperty]
@@ -103,7 +114,8 @@ public sealed partial class VoucherListViewModel : PageViewModel
             var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => $"{a.Code} {a.Name}");
             IEnumerable<string> lines = v.Lines.Select(l =>
                 $"{names[l.AccountId],-32} {(l.Debit.IsZero ? string.Empty : "Dr " + l.Debit.ToIndianString()),16} {(l.Credit.IsZero ? string.Empty : "Cr " + l.Credit.ToIndianString()),16}  {Describe(l)}");
-            string head = $"{v.Number}   {DateInput.ToDisplay(v.Date)}   {v.Narration}";
+            string recorded = v.CreatedUtc == default ? string.Empty : $"   (recorded {DateInput.ToDisplay(DateOnly.FromDateTime(v.CreatedLocal))} {v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)})";
+            string head = $"{v.Number}   {DateInput.ToDisplay(v.Date)}   {v.Narration}{recorded}";
             string tail = v.Status == VoucherStatus.Void ? $"\nVOID: {v.VoidReason}" : string.Empty;
             return head + "\n" + string.Join("\n", lines) + tail;
         }
@@ -118,9 +130,47 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
     partial void OnTypeFilterChanged(Option<VoucherType?> value) => Refresh();
 
-    partial void OnFromTextChanged(string value) => Refresh();
+    partial void OnFromTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(FromDate));
+        OnPropertyChanged(nameof(HasDateFilter));
+        Refresh();
+    }
 
-    partial void OnToTextChanged(string value) => Refresh();
+    partial void OnToTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(ToDate));
+        OnPropertyChanged(nameof(HasDateFilter));
+        Refresh();
+    }
+
+    /// <summary>The From date for the calendar picker; null when empty or not a date. Setting it fills the text box form.</summary>
+    public DateTime? FromDate
+    {
+        get => AsDate(FromText);
+        set => FromText = FromDateTime(value);
+    }
+
+    public DateTime? ToDate
+    {
+        get => AsDate(ToText);
+        set => ToText = FromDateTime(value);
+    }
+
+    public bool HasDateFilter => FromText.Length > 0 || ToText.Length > 0;
+
+    private DateTime? AsDate(string text) =>
+        DateInput.TryParse(text, _books.Clock.Today, out DateOnly d) ? d.ToDateTime(TimeOnly.MinValue) : null;
+
+    private static string FromDateTime(DateTime? value) =>
+        value is null ? string.Empty : DateInput.ToDisplay(DateOnly.FromDateTime(value.Value));
+
+    [RelayCommand]
+    private void ClearDates()
+    {
+        FromText = string.Empty;
+        ToText = string.Empty;
+    }
 
     public override void Refresh()
     {
@@ -167,22 +217,35 @@ public sealed partial class VoucherListViewModel : PageViewModel
         var closedYears = _books.Years.List().Where(y => y.IsClosed).Select(y => y.Id).ToHashSet();
         foreach (Voucher v in found.Where(v => TypeFilter.Value is null || v.Type == TypeFilter.Value).Reverse())
         {
-            Rows.Add(new VoucherRow(
+            Rows.Add(ToRow(v, names, closedYears));
+        }
+
+        Selected = Rows.FirstOrDefault(r => r.Id == keep);
+    }
+
+    internal static VoucherRow ToRow(Voucher v, IReadOnlyDictionary<long, string> names, ISet<long> closedYears)
+    {
+        return new VoucherRow(
                 v.Id,
                 v.Number,
                 DateInput.ToDisplay(v.Date),
-                Options.EntryTypes.FirstOrDefault(t => t.Value == v.Type)?.Label ?? (v.Type == VoucherType.OPN ? "Opening" : v.Type.ToString()),
+                Options.EntryTypes.FirstOrDefault(t => t.Value == v.Type)?.Label ?? (v.Type == VoucherType.OPN ? "Starting balance" : v.Type.ToString()),
                 Particulars(v, names),
                 v.Narration,
                 v.TotalDebit.ToDisplayString(),
                 v.Status == VoucherStatus.Void ? "Void" : "Posted",
                 v.Status == VoucherStatus.Void,
                 v.Type is VoucherType.OPN or VoucherType.CLS,
-                closedYears.Contains(v.FiscalYearId)));
-        }
-
-        Selected = Rows.FirstOrDefault(r => r.Id == keep);
+                closedYears.Contains(v.FiscalYearId),
+                v.Type,
+                v.CreatedUtc == default ? string.Empty : v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture),
+                Methods(v));
     }
+
+    /// <summary>The payment modes used on the voucher's lines ("Cash", "UPI, Cheque"); empty when none is recorded.</summary>
+    private static string Methods(Voucher v) =>
+        string.Join(", ", v.Lines.Where(l => l.PaymentMode is not null).Select(l => l.PaymentMode!.Value).Distinct()
+            .Select(m => Options.PaymentModes.First(p => p.Value == m).Label));
 
     /// <summary>"Dr Groceries, Electricity · Cr Cash in hand": what the entry was, at a glance.</summary>
     private static string Particulars(Voucher v, IReadOnlyDictionary<long, string> names)
@@ -196,12 +259,13 @@ public sealed partial class VoucherListViewModel : PageViewModel
             }
 
             string shown = string.Join(", ", list.Take(2));
-            return list.Count > 2 ? $"{label} {shown} +{list.Count - 2} more" : $"{label} {shown}";
+            return list.Count > 2 ? $"{shown} +{list.Count - 2} more" : shown;
         }
 
-        string dr = Side("Dr", v.Lines.Where(l => !l.Debit.IsZero).Select(l => names[l.AccountId]));
-        string cr = Side("Cr", v.Lines.Where(l => !l.Credit.IsZero).Select(l => names[l.AccountId]));
-        return string.Join(" · ", new[] { dr, cr }.Where(x => x.Length > 0));
+        // Money moves from the credited accounts to the debited ones: "Cash in hand → Groceries".
+        string to = Side(string.Empty, v.Lines.Where(l => !l.Debit.IsZero).Select(l => names[l.AccountId]));
+        string from = Side(string.Empty, v.Lines.Where(l => !l.Credit.IsZero).Select(l => names[l.AccountId]));
+        return string.Join(" → ", new[] { from, to }.Where(x => x.Length > 0));
     }
 
     private bool HasSelection() => Selected is not null;
@@ -211,9 +275,9 @@ public sealed partial class VoucherListViewModel : PageViewModel
     /// <summary>Why Edit and Void are unavailable for the selected voucher, shown beside them (N13).</summary>
     public string ChangeBlockedReason => Selected switch
     {
-        { IsVoid: true } => "This voucher is void.",
-        { IsSystem: true } => "Opening and closing vouchers are made by the app. Use Year-end close or Opening balances to change them.",
-        { InClosedYear: true } => "Its financial year is closed. Reopen the year on the Year-end close page to change it.",
+        { IsVoid: true } => "This entry is void.",
+        { IsSystem: true } => "Opening and closing entries are made by the app. Use Close the year or Starting balances to change them.",
+        { InClosedYear: true } => "Its financial year is closed. Reopen the year on the Close the year page to change it.",
         _ => string.Empty,
     };
 
@@ -268,7 +332,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
         if (string.IsNullOrWhiteSpace(VoidReason))
         {
-            Fail("Enter a reason for voiding this voucher.");
+            Fail("Enter a reason for voiding this entry.");
             return;
         }
 

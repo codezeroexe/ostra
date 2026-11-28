@@ -1,35 +1,114 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Varavu.ViewModels"
+             xmlns:local="using:Varavu.Desktop"
              x:Class="Varavu.Desktop.Views.VoucherListView"
              x:DataType="vm:VoucherListViewModel">
   <Grid RowDefinitions="Auto,Auto,*,Auto">
-    <TextBlock Classes="h1" Text="Vouchers" />
-    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" Margin="0,0,0,8">
-      <TextBox Text="{Binding Search}" PlaceholderText="Search narration, account, amount or number (PMT/2026-27/1)" Width="420" AutomationProperties.Name="Search vouchers" />
-      <ComboBox ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding TypeFilter}" Width="150" AutomationProperties.Name="Voucher type filter" />
-      <TextBox Text="{Binding FromText}" PlaceholderText="From dd/mm/yyyy" Width="130" AutomationProperties.Name="From date" />
-      <TextBox Text="{Binding ToText}" PlaceholderText="To dd/mm/yyyy" Width="130" AutomationProperties.Name="To date" />
-      <CheckBox Content="Show void" IsChecked="{Binding IncludeVoid}" />
+    <StackPanel Spacing="12" Margin="0,0,0,12">
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0">
+        <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageEntries}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+        <TextBlock Classes="h1" Text="Entries" Margin="0" VerticalAlignment="Center" />
+      </StackPanel>
+      <!-- Type tabs as pills (reference §3). -->
+      <ListBox Classes="seg" ItemsSource="{Binding TypeFilters}" SelectedItem="{Binding TypeFilter}" AutomationProperties.Name="Entry type" />
     </StackPanel>
-    <DataGrid Grid.Row="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
-              IsReadOnly="True" CanUserSortColumns="True" GridLinesVisibility="Horizontal">
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,12" ColumnSpacing="8">
+      <TextBox Text="{Binding Search}" PlaceholderText="Search narration, account, amount or number" AutomationProperties.Name="Search entries">
+        <TextBox.InnerLeftContent>
+          <Viewbox Width="14" Height="14" Margin="10,0,0,0">
+            <Path Data="M11,18 A7,7 0 1 0 11,4 A7,7 0 0 0 11,18 Z M20,20 L16,16" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6"
+                  StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+          </Viewbox>
+        </TextBox.InnerLeftContent>
+      </TextBox>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <CalendarDatePicker Classes="date Bordered" SelectedDate="{Binding FromDate}" Watermark="From" SelectedDateFormat="Custom"
+                            CustomDateFormatString="dd/MM/yyyy" Width="136" AutomationProperties.Name="From date" />
+        <TextBlock Classes="muted" Text="–" VerticalAlignment="Center" />
+        <CalendarDatePicker Classes="date Bordered" SelectedDate="{Binding ToDate}" Watermark="To" SelectedDateFormat="Custom"
+                            CustomDateFormatString="dd/MM/yyyy" Width="136" AutomationProperties.Name="To date" />
+        <Button Classes="ghost" Content="Clear" Command="{Binding ClearDatesCommand}" IsVisible="{Binding HasDateFilter}" />
+      </StackPanel>
+      <ToggleButton Grid.Column="2" Classes="chip" Content="Show void" IsChecked="{Binding IncludeVoid}" />
+    </Grid>
+    <DataGrid HorizontalScrollBarVisibility="Disabled" Grid.Row="2" RowHeight="54" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+              IsReadOnly="True" CanUserSortColumns="True" >
       <DataGrid.Columns>
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Number" Binding="{Binding Number}" Width="172" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Date" Binding="{Binding Date}" Width="112" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Type" Binding="{Binding Type}" Width="86" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Particulars" Binding="{Binding Particulars}" Width="*" MinWidth="180" />
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Narration" Binding="{Binding Narration}" Width="1.4*" MinWidth="220" />
-        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Header="Amount" Width="124">
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="112" SortMemberPath="Date">
+          <DataGridTemplateColumn.Header>
+            <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
+              <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDate}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Date" />
+            </Grid>
+          </DataGridTemplateColumn.Header>
           <DataTemplate x:DataType="vm:VoucherRow">
-            <TextBlock Classes="amount" Text="{Binding Amount}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
+              <TextBlock Classes="mono" Text="{Binding Date}" />
+              <TextBlock Classes="caption mono" Text="{Binding Time}" />
+            </StackPanel>
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn x:DataType="vm:VoucherRow" Header="Status" Binding="{Binding Status}" Width="76" />
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="190" SortMemberPath="Number">
+          <DataGridTemplateColumn.Header>
+            <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
+              <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderVoucher}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Entry" />
+            </Grid>
+          </DataGridTemplateColumn.Header>
+          <DataTemplate x:DataType="vm:VoucherRow">
+            <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
+              <TextBlock Text="{Binding Type}" />
+              <TextBlock Classes="caption mono" Text="{Binding Number}" />
+            </StackPanel>
+          </DataTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="*" MinWidth="260" SortMemberPath="Narration">
+          <DataGridTemplateColumn.Header>
+            <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
+              <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderDetails}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Details" />
+            </Grid>
+          </DataGridTemplateColumn.Header>
+          <DataTemplate x:DataType="vm:VoucherRow">
+            <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2">
+              <TextBlock Text="{Binding Narration}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="caption" Text="{Binding Particulars}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DataTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="156" SortMemberPath="Method">
+          <DataGridTemplateColumn.Header>
+            <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
+              <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderMethod}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center" Text="Method" />
+            </Grid>
+          </DataGridTemplateColumn.Header>
+          <DataTemplate x:DataType="vm:VoucherRow">
+            <TextBlock Margin="12,0" VerticalAlignment="Center" Text="{Binding Method}" TextTrimming="CharacterEllipsis" Classes="muted" />
+          </DataTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:VoucherRow" Width="140">
+          <DataGridTemplateColumn.Header>
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+              <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.HeaderAmount}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+              <TextBlock Text="Amount" />
+            </StackPanel>
+          </DataGridTemplateColumn.Header>
+          <DataTemplate x:DataType="vm:VoucherRow">
+            <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2" HorizontalAlignment="Right">
+              <Border Classes="amountchip" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}">
+                <TextBlock Classes="amount" Text="{Binding Signed}" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}" />
+              </Border>
+              <TextBlock Classes="caption negative" Text="Void" HorizontalAlignment="Right" IsVisible="{Binding IsVoid}" />
+            </StackPanel>
+          </DataTemplate>
+        </DataGridTemplateColumn>
       </DataGrid.Columns>
     </DataGrid>
-    <StackPanel Grid.Row="3" Spacing="8" Margin="0,12,0,0">
-      <TextBlock Text="{Binding SelectedDetail}" FontFamily="Consolas,Menlo,monospace" />
+    <StackPanel Grid.Row="3" Spacing="12" Margin="0,12,0,0">
+      <Border Classes="divider" Height="1" BorderThickness="0,1,0,0" />
+      <TextBlock Text="{Binding SelectedDetail}" FontFamily="{DynamicResource MonoFont}" FontSize="12" LineHeight="20" />
       <TextBlock Text="{Binding ChangeBlockedReason}" Classes="muted" IsVisible="{Binding HasChangeBlockedReason}" TextWrapping="Wrap" />
       <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
       <StackPanel Orientation="Horizontal" Spacing="8">
@@ -38,7 +117,7 @@
         <Button Content="{Binding ReplacedByNumber, StringFormat='Replaced by {0}'}" Command="{Binding ShowReplacedByCommand}" IsVisible="{Binding HasReplacedBy}" />
         <Button Content="{Binding ReplacesNumber, StringFormat='Replaces {0}'}" Command="{Binding ShowReplacesCommand}" IsVisible="{Binding HasReplaces}" />
         <TextBox Text="{Binding VoidReason}" PlaceholderText="Reason for voiding" Width="260" AutomationProperties.Name="Reason for voiding" />
-        <Button Content="Void" Command="{Binding AskVoidCommand}" />
+        <Button Classes="danger" Content="Void" Command="{Binding AskVoidCommand}" />
       </StackPanel>
       <Border Classes="confirm" IsVisible="{Binding IsConfirmingVoid}" HorizontalAlignment="Left">
         <StackPanel Spacing="8">

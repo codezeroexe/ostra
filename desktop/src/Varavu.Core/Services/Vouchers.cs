@@ -22,7 +22,7 @@ public sealed record VoucherFilter(
 public sealed class Vouchers
 {
     private const string SelectVoucher =
-        "SELECT v.id, v.uuid, v.fy_id, v.type, v.serial, v.number, v.date, v.narration, v.status, v.source, v.void_reason, v.replaced_by_id, f.label, f.is_closed " +
+        "SELECT v.id, v.uuid, v.fy_id, v.type, v.serial, v.number, v.date, v.narration, v.status, v.source, v.void_reason, v.replaced_by_id, f.label, f.is_closed, v.created_at " +
         "FROM vouchers v JOIN fiscal_years f ON f.id = v.fy_id ";
 
     private readonly VaravuDatabase _db;
@@ -62,7 +62,7 @@ public sealed class Vouchers
             Voucher original = Get(id, tx);
             if (original.Type is VoucherType.OPN or VoucherType.CLS)
             {
-                throw new MasterDataException("Opening and closing vouchers are changed through their own screens.");
+                throw new MasterDataException("Opening and closing entries are changed through their own screens.");
             }
 
             Voucher replacement = Post(corrected, tx, allowSystemTypes: false);
@@ -226,7 +226,7 @@ public sealed class Vouchers
         reason = reason?.Trim() ?? string.Empty;
         if (reason.Length == 0)
         {
-            throw new MasterDataException("Give a reason for voiding the voucher.");
+            throw new MasterDataException("Give a reason for voiding the entry.");
         }
 
         Voucher before = Get(id, tx);
@@ -256,7 +256,7 @@ public sealed class Vouchers
     internal Voucher Get(long id, SqliteTransaction? tx)
     {
         Voucher head = _db.Query(SelectVoucher + "WHERE v.id = $id", r => ReadHead(r), tx, ("$id", id)).SingleOrDefault()
-            ?? throw new MasterDataException($"Voucher {id} does not exist.");
+            ?? throw new MasterDataException($"Entry {id} does not exist.");
         return head with { Lines = LoadLines(id, tx) };
     }
 
@@ -278,11 +278,11 @@ public sealed class Vouchers
 
         if (_settings.BooksBeginIn(tx) is DateOnly begin && draft.Date < begin)
         {
-            errors.Insert(0, new ValidationError("Date", $"The books begin on {DateInput.ToDisplay(begin)}. Nothing can be dated before that; put earlier amounts in the opening balances."));
+            errors.Insert(0, new ValidationError("Date", $"The books begin on {DateInput.ToDisplay(begin)}. Nothing can be dated before that; put earlier amounts in the starting balances."));
         }
         if (!allowSystemTypes && draft.Type is VoucherType.OPN or VoucherType.CLS)
         {
-            errors.Insert(0, new ValidationError("Type", "Opening and closing vouchers are created by the app, not entered by hand."));
+            errors.Insert(0, new ValidationError("Type", "Opening and closing entries are created by the app, not entered by hand."));
         }
 
         FiscalYear fy = FiscalYear.For(draft.Date);
@@ -326,7 +326,10 @@ public sealed class Vouchers
             EnumText.Parse<VoucherSource>(r.GetString(9)),
             r.IsDBNull(10) ? null : r.GetString(10),
             r.IsDBNull(11) ? null : r.GetInt64(11),
-            Array.Empty<VoucherLine>());
+            Array.Empty<VoucherLine>(),
+            r.FieldCount > 14 && !r.IsDBNull(14)
+                ? DateTime.Parse(r.GetString(14), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal)
+                : default);
     }
 
     private static object Snapshot(Voucher v) => new

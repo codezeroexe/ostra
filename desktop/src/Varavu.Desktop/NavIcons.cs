@@ -9,15 +9,65 @@ public static class NavIcons
 {
     private static readonly Dictionary<string, Geometry> Icons = new()
     {
-        ["Dashboard"] = Geometry.Parse("M3,3 H11 V11 H3 Z M13,3 H21 V8 H13 Z M13,10 H21 V21 H13 Z M3,13 H11 V21 H3 Z"),
-        ["New voucher"] = Geometry.Parse("M14,3 H6 A2,2 0 0 0 4,5 V19 A2,2 0 0 0 6,21 H18 A2,2 0 0 0 20,19 V9 Z M14,3 V9 H20 M12,12 V18 M9,15 H15"),
-        ["Vouchers"] = Geometry.Parse("M8,6 H21 M8,12 H21 M8,18 H21 M3,6 H4 M3,12 H4 M3,18 H4"),
-        ["Accounts"] = Geometry.Parse("M4,19.5 A2.5,2.5 0 0 1 6.5,17 H20 M6.5,2 H20 V22 H6.5 A2.5,2.5 0 0 1 4,19.5 V4.5 A2.5,2.5 0 0 1 6.5,2 Z"),
-        ["Account groups"] = Geometry.Parse("M3,6 A2,2 0 0 1 5,4 H9 L11,6 H19 A2,2 0 0 1 21,8 V18 A2,2 0 0 1 19,20 H5 A2,2 0 0 1 3,18 Z"),
-        ["Opening balances"] = Geometry.Parse("M5,22 V4 M5,4 H18 L16,8 L18,12 H5"),
-        ["Year-end close"] = Geometry.Parse("M3,5 H21 V21 H3 Z M3,10 H21 M8,2 V6 M16,2 V6 M9,16 L11,18 L15,14"),
-        ["Backup and restore"] = Geometry.Parse("M12,3 V15 M7,10 L12,15 L17,10 M4,21 H20"),
+        ["Dashboard"] = Geometry.Parse("M5,3.5 H9 A1.5,1.5 0 0 1 10.5,5 V9 A1.5,1.5 0 0 1 9,10.5 H5 A1.5,1.5 0 0 1 3.5,9 V5 A1.5,1.5 0 0 1 5,3.5 Z M15,3.5 H19 A1.5,1.5 0 0 1 20.5,5 V9 A1.5,1.5 0 0 1 19,10.5 H15 A1.5,1.5 0 0 1 13.5,9 V5 A1.5,1.5 0 0 1 15,3.5 Z M5,13.5 H9 A1.5,1.5 0 0 1 10.5,15 V19 A1.5,1.5 0 0 1 9,20.5 H5 A1.5,1.5 0 0 1 3.5,19 V15 A1.5,1.5 0 0 1 5,13.5 Z M15,13.5 H19 A1.5,1.5 0 0 1 20.5,15 V19 A1.5,1.5 0 0 1 19,20.5 H15 A1.5,1.5 0 0 1 13.5,19 V15 A1.5,1.5 0 0 1 15,13.5 Z"),
+        ["New entry"] = Geometry.Parse("M13,3.5 H7 A2.5,2.5 0 0 0 4.5,6 V18 A2.5,2.5 0 0 0 7,20.5 H17 A2.5,2.5 0 0 0 19.5,18 V10 Z M13,3.5 V8 A2,2 0 0 0 15,10 H19.5 M12,12.5 V17 M9.75,14.75 H14.25"),
+        ["Entries"] = Geometry.Parse("M9,7 H20 M9,12 H20 M9,17 H20 M4.5,7 H5 M4.5,12 H5 M4.5,17 H5"),
+        ["Accounts"] = Geometry.Parse("M6.5,3.5 H18 A1.5,1.5 0 0 1 19.5,5 V19 A1.5,1.5 0 0 1 18,20.5 H6.5 A2,2 0 0 1 4.5,18.5 V5.5 A2,2 0 0 1 6.5,3.5 Z M8.5,3.5 V20.5 M12,8 H16"),
+        ["Categories"] = Geometry.Parse("M4.5,7 A2,2 0 0 1 6.5,5 H9.8 A2,2 0 0 1 11.2,5.6 L12.5,7 H17.5 A2,2 0 0 1 19.5,9 V16.5 A2,2 0 0 1 17.5,18.5 H6.5 A2,2 0 0 1 4.5,16.5 Z"),
+        ["Starting balances"] = Geometry.Parse("M6,20.5 V4 M6,4.5 H17.5 A0.8,0.8 0 0 1 18.2,5.7 L16.2,8.5 L18.2,11.3 A0.8,0.8 0 0 1 17.5,12.5 H6"),
+        ["Close the year"] = Geometry.Parse("M6.5,5 H17.5 A2,2 0 0 1 19.5,7 V17.5 A2,2 0 0 1 17.5,19.5 H6.5 A2,2 0 0 1 4.5,17.5 V7 A2,2 0 0 1 6.5,5 Z M4.5,10 H19.5 M8.5,3 V6.5 M15.5,3 V6.5 M9.5,14.5 L11.2,16.2 L14.7,12.7"),
+        ["Backup and restore"] = Geometry.Parse("M12,4 V14.5 M7.8,10.5 L12,14.7 L16.2,10.5 M5,15.5 V17.5 A2,2 0 0 0 7,19.5 H17 A2,2 0 0 0 19,17.5 V15.5"),
     };
+
+    /// <summary>The Ostra mark on a 64x64 grid: an open ring resting on a base line. Stroke 4.5, round caps and joins.</summary>
+    public static readonly Geometry Mark = Geometry.Parse("M18,44 A19,19 0 1 1 46,44 M20,54 L44,54");
+
+    // Column-title icons (24 grid, same thin stroke as the sidebar).
+    public static readonly Geometry HeaderDate = Geometry.Parse("M6.5,5 H17.5 A2,2 0 0 1 19.5,7 V17.5 A2,2 0 0 1 17.5,19.5 H6.5 A2,2 0 0 1 4.5,17.5 V7 A2,2 0 0 1 6.5,5 Z M4.5,10 H19.5 M8.5,3 V6.5 M15.5,3 V6.5");
+    public static readonly Geometry HeaderVoucher = Geometry.Parse("M9.5,4.5 L8,19.5 M16,4.5 L14.5,19.5 M5,9 H19.5 M4.5,15 H19");
+    public static readonly Geometry HeaderDetails = Geometry.Parse("M4.5,7 H19.5 M4.5,12 H19.5 M4.5,17 H13");
+    public static readonly Geometry HeaderMethod = Geometry.Parse("M6,5.5 H18 A2,2 0 0 1 20,7.5 V16.5 A2,2 0 0 1 18,18.5 H6 A2,2 0 0 1 4,16.5 V7.5 A2,2 0 0 1 6,5.5 Z M4,10 H20 M7.5,14.5 H10.5");
+    public static readonly Geometry HeaderAmount = Geometry.Parse("M7,5.5 H17 M7,10 H17 M7,5.5 H10.5 A4,4 0 0 1 10.5,13.5 H7 L16,19.5");
+
+    public static readonly Geometry NatureAsset = Geometry.Parse("M4.5,8 A2,2 0 0 1 6.5,6 H17.5 A2,2 0 0 1 19.5,8 V16.5 A2,2 0 0 1 17.5,18.5 H6.5 A2,2 0 0 1 4.5,16.5 Z M4.5,9.5 H19.5 M15,13.5 H16.5");
+    public static readonly Geometry NatureLiability = Geometry.Parse("M12,4.5 V15 M7.5,11 L12,15.5 L16.5,11 M5,19.5 H19");
+    public static readonly Geometry NatureEquity = Geometry.Parse("M12,4.5 L19.5,8.5 L12,12.5 L4.5,8.5 Z M4.5,12 L12,16 L19.5,12 M4.5,15.5 L12,19.5 L19.5,15.5");
+    public static readonly Geometry NatureIncome = Geometry.Parse("M12,19.5 V6 M7.5,10.5 L12,6 L16.5,10.5 M5,4.5 H19");
+    public static readonly Geometry NatureExpense = Geometry.Parse("M12,4.5 V18 M7.5,13.5 L12,18 L16.5,13.5 M5,19.5 H19");
+    public static readonly FuncValueConverter<string?, Geometry?> ForNature =
+        new(n => n switch { "asset" => NatureAsset, "liability" => NatureLiability, "equity" => NatureEquity, "income" => NatureIncome, "expense" => NatureExpense, _ => SectionFolder });
+    public static readonly Geometry RowMenu = Geometry.Parse("M6,12 H6.01 M12,12 H12.01 M18,12 H18.01");
+    public static readonly Geometry RowPlus = Geometry.Parse("M12,5 V19 M5,12 H19");
+    public static readonly Geometry RowCheck = Geometry.Parse("M5,12.5 L10,17.5 L19,7");
+    public static readonly Geometry Warning = Geometry.Parse("M12,4.5 L20.5,19 H3.5 Z M12,10 V14 M12,16.6 H12.01");
+    public static readonly Geometry HeaderTrash = Geometry.Parse("M5,7 H19 M10,4.5 H14 M6.5,7 L7.5,19 H16.5 L17.5,7 M10.5,10.5 V15.5 M13.5,10.5 V15.5");
+    public static readonly Geometry HeaderPower = Geometry.Parse("M12,4 V11 M7.2,7.2 A7.5,7.5 0 1 0 16.8,7.2");
+
+    public static readonly Geometry SectionFolder = Geometry.Parse("M4.5,7 A2,2 0 0 1 6.5,5 H9.8 A2,2 0 0 1 11.2,5.6 L12.5,7 H17.5 A2,2 0 0 1 19.5,9 V16.5 A2,2 0 0 1 17.5,18.5 H6.5 A2,2 0 0 1 4.5,16.5 Z");
+    public static readonly Geometry HeaderStatus = Geometry.Parse("M12,20.5 A8.5,8.5 0 1 0 12,3.5 A8.5,8.5 0 0 0 12,20.5 Z M8.5,12.2 L11,14.7 L15.7,9.6");
+    public static readonly Geometry SectionBars = Geometry.Parse("M6,19.5 V12 M12,19.5 V5 M18,19.5 V9.5");
+    public static readonly Geometry SectionHBars = Geometry.Parse("M4.5,6.5 H17 M4.5,12 H12.5 M4.5,17.5 H15");
+    public static readonly Geometry SectionPie = Geometry.Parse("M12,3.5 V12 H20.5 M12,3.5 A8.5,8.5 0 1 0 20.5,12 A8.5,8.5 0 0 0 12,3.5 Z");
+    public static readonly Geometry SectionRecent = Geometry.Parse("M12,6.5 V12 L15.5,14 M12,20.5 A8.5,8.5 0 1 0 12,3.5 A8.5,8.5 0 0 0 12,20.5 Z");
+
+    private static readonly Dictionary<string, Geometry> KpiIcons = new()
+    {
+        ["Cash and bank"] = HeaderMethod,
+        ["Income"] = Geometry.Parse("M17,7 L7,17 M7,8.5 V17 H15.5"),
+        ["Expenses"] = Geometry.Parse("M7,17 L17,7 M8.5,7 H17 V15.5"),
+        ["Surplus"] = Geometry.Parse("M12,4.5 V19.5 M5,8 H19 M5,8 L3,13 A3,2 0 0 0 7,13 Z M19,8 L17,13 A3,2 0 0 0 21,13 Z"),
+        ["Deficit"] = Geometry.Parse("M12,4.5 V19.5 M5,8 H19 M5,8 L3,13 A3,2 0 0 0 7,13 Z M19,8 L17,13 A3,2 0 0 0 21,13 Z"),
+    };
+
+    public static readonly FuncValueConverter<string?, Geometry?> ForKpi =
+        new(label => label is not null && KpiIcons.TryGetValue(label, out Geometry? g) ? g : null);
+
+    public static Geometry PageDashboard => Icons["Dashboard"];
+    public static Geometry PageNewEntry => Icons["New entry"];
+    public static Geometry PageEntries => Icons["Entries"];
+    public static Geometry PageAccounts => Icons["Accounts"];
+    public static Geometry PageCategories => Icons["Categories"];
+    public static Geometry PageStarting => Icons["Starting balances"];
 
     public static readonly FuncValueConverter<string?, Geometry?> ForTitle =
         new(title => title is not null && Icons.TryGetValue(title, out Geometry? g) ? g : null);
