@@ -109,7 +109,13 @@ struct SyncClient {
     func send(_ entry: Data) async throws -> String? {
         let (data, status) = try await call("v1/entries", body: entry)
         switch status {
-        case 200: return nil
+        case 200:
+            // Sent means the computer said so, not merely that something answered 200.
+            let answer = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["status"] as? String
+            guard answer == "received" || answer == "duplicate" else {
+                throw SyncError.failed("The computer sent an unexpected answer.")
+            }
+            return nil
         case 422:
             let reason = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["reason"] as? String
             return reason ?? "no reason given"
