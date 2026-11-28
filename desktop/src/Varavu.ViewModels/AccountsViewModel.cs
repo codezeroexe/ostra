@@ -138,9 +138,10 @@ public sealed partial class AccountsViewModel : PageViewModel
         var groupNature = groups.ToDictionary(g => g.Id, g => g.Nature.ToDb());
 
         Groups.Clear();
+        var dupes = groups.GroupBy(g => g.Name).Where(x => x.Count() > 1).Select(x => x.Key).ToHashSet();
         foreach (AccountGroup g in groups)
         {
-            Groups.Add(new Option<long>(g.Id, $"{g.Name} ({g.Nature.ToDb()})"));
+            Groups.Add(new Option<long>(g.Id, dupes.Contains(g.Name) ? $"{g.Name} ({g.Nature.ToDb()})" : g.Name));
         }
 
         Rows.Clear();
@@ -237,7 +238,7 @@ public sealed partial class AccountsViewModel : PageViewModel
         if (Selected.IsActive && CurrentBalance(Selected.Id) is { IsZero: false } balance)
         {
             ConfirmDeactivateText =
-                $"{Selected.Name} still has a balance of {balance.Abs().ToDisplayString()} {(balance.IsNegative ? "Cr" : "Dr")}. " +
+                $"{Selected.Name} still has a balance of {balance.Abs().ToDisplayString()} {(balance.IsNegative ? "Credit" : "Debit")}. " +
                 "Deactivating hides it from pickers but the balance stays in reports. Deactivate anyway?";
             return;
         }

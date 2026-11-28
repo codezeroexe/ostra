@@ -30,7 +30,7 @@ public static class Options
 
     public static readonly IReadOnlyList<Option<Side>> Sides = new[]
     {
-        new Option<Side>(Side.Dr, "Dr"),
-        new Option<Side>(Side.Cr, "Cr"),
+        new Option<Side>(Side.Dr, "Debit"),
+        new Option<Side>(Side.Cr, "Credit"),
     };
 }

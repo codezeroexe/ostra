@@ -87,6 +87,13 @@ public class ScreenTests
             }
         }
 
+        vm.SelectedPage = vm.Accounts;
+        vm.Accounts.Selected = vm.Accounts.Rows.First(r => r.Code == "1001");
+        Save("accounts-edit");
+        vm.Accounts.ToggleActiveCommand.Execute(null);
+        Save("accounts-confirm");
+        vm.Accounts.Selected = null;
+
         // Command palette (Ctrl+K), then the dark variant of the main screens.
         void Save(string name)
         {
@@ -105,11 +112,17 @@ public class ScreenTests
         vm.Palette.Close();
 
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
-        foreach (PageViewModel page in new PageViewModel[] { vm.Dashboard, vm.VoucherList, vm.Groups, vm.Backup })
+        foreach (PageViewModel page in new PageViewModel[] { vm.Dashboard, vm.VoucherList, vm.Accounts, vm.Groups, vm.Openings, vm.YearEnd, vm.Backup })
         {
             vm.SelectedPage = page;
             Save(page.Title.Replace(' ', '-').ToLowerInvariant() + "-dark");
         }
+
+        vm.SelectedPage = vm.Accounts;
+        vm.Accounts.Selected = vm.Accounts.Rows.First(r => r.Code == "1001");
+        Save("accounts-edit-dark");
+        vm.Accounts.ToggleActiveCommand.Execute(null);
+        Save("accounts-confirm-dark");
 
         vm.SelectedPage = vm.Entry;
         Save("new-voucher-dark");
