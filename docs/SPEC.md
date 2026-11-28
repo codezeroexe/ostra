@@ -227,7 +227,7 @@ Steps:
    - Post a `CLS` voucher dated 31 March that zeroes every income and expense account against the Capital account.
    - Post an `OPN` voucher dated 1 April of the new year carrying forward every asset, liability and capital balance.
    - Mark the old fiscal year `is_closed = 1`.
-3. **Reopen** void both vouchers and set `is_closed = 0`. Logged in `audit_log`.
+3. **Reopen**: void both vouchers and set `is_closed = 0`. Logged in `audit_log`.
 
 ---
 
