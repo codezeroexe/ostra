@@ -14,8 +14,8 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 - [x] Edit credit-card statements
 - [x] Reminders open a voucher draft
 - [x] Undo a paid loan instalment from the screen
-- [ ] "Copy last year's budgets"
-- [ ] Remove stale year-end comment in `DashboardViewModel.Refresh`
+- [x] "Copy last year's budgets"
+- [x] Remove stale year-end comment in `DashboardViewModel.Refresh`
 - [ ] Universal Mac build (`lipo`); `Watermark` to `PlaceholderText`; run the app on this Mac
 
 ## 2. Desktop features
@@ -36,3 +36,4 @@ Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It de
 
 - Sync API and snapshot format are in docs/SPEC.md §4 to §6, shared with the phone thread. Change it only after telling that thread.
 - A reminder's draft is a payment with the amount filled in and the category left blank.
+- "Copy last year's budgets" never replaces a budget already set in the target year.

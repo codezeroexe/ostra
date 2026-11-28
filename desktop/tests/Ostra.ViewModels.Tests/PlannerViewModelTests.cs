@@ -201,6 +201,28 @@ public class BudgetsViewModelTests
     }
 }
 
+public class CopyBudgetsTests
+{
+    [Fact]
+    public void Last_years_budgets_are_copied_without_replacing_ones_already_set()
+    {
+        using Books books = Helpers.NewBooks();
+        var last = new FiscalYear(2025);
+        var now = new FiscalYear(2026);
+        long groceries = books.Accounts.ListAccounts().Single(a => a.Code == "5102").Id;
+        books.Budgets.Set(last, groceries, null, null, new Money(100000));
+        books.Budgets.Set(last, groceries, null, 4, new Money(10000));
+        books.Budgets.Set(now, groceries, null, 4, new Money(20000));
+        var vm = new BudgetsViewModel(books);
+
+        vm.CopyLastYearCommand.Execute(null);
+
+        Assert.False(vm.StatusIsError, vm.Status);
+        Assert.Contains("Copied 1", vm.Status, StringComparison.Ordinal);
+        Assert.Equal(new[] { 100000L, 20000L }, books.Budgets.List(now).Select(b => b.Amount.Paise));
+    }
+}
+
 public class RunningLoanTests
 {
     [Fact]

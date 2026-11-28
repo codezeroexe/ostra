@@ -23,10 +23,10 @@
         </TextBox.InnerLeftContent>
       </TextBox>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-        <CalendarDatePicker Classes="date Bordered" SelectedDate="{Binding FromDate}" Watermark="From" SelectedDateFormat="Custom"
+        <CalendarDatePicker Classes="date Bordered" SelectedDate="{Binding FromDate}" PlaceholderText="From" SelectedDateFormat="Custom"
                             CustomDateFormatString="dd/MM/yyyy" Width="136" AutomationProperties.Name="From date" />
         <TextBlock Classes="muted" Text="–" VerticalAlignment="Center" />
-        <CalendarDatePicker Classes="date Bordered" SelectedDate="{Binding ToDate}" Watermark="To" SelectedDateFormat="Custom"
+        <CalendarDatePicker Classes="date Bordered" SelectedDate="{Binding ToDate}" PlaceholderText="To" SelectedDateFormat="Custom"
                             CustomDateFormatString="dd/MM/yyyy" Width="136" AutomationProperties.Name="To date" />
         <Button Classes="ghost" Content="Clear" Command="{Binding ClearDatesCommand}" IsVisible="{Binding HasDateFilter}" />
       </StackPanel>

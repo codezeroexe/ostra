@@ -110,8 +110,8 @@ public sealed partial class DashboardViewModel : PageViewModel
         LoadAttention();
         FiscalYear current = FiscalYear.For(_books.Clock.Today);
 
-        // Year-end close is not built yet, so a new year starts empty. Until it is, show the most
-        // recent year that has entries, so the balances do not vanish on 1 April.
+        // A new year has no entries until one is posted or last year is closed, so show the most
+        // recent year that has entries and the balances do not vanish on 1 April.
         FiscalYearRecord? shown = _books.Years.List()
             .Where(f => f.Year.StartYear <= current.StartYear)
             .Where(f => _books.Vouchers.List(new VoucherFilter(FiscalYearId: f.Id)).Count > 0)

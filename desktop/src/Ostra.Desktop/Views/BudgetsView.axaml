@@ -19,6 +19,7 @@
         <TextBlock Classes="fieldlabel" Text="Period" />
         <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding Month}" Width="130" AutomationProperties.Name="Period" />
       </StackPanel>
+      <Button Content="Copy last year's budgets" Command="{Binding CopyLastYearCommand}" VerticalAlignment="Bottom" />
       <TextBlock Text="{Binding Summary}" VerticalAlignment="Bottom" Margin="8,0,0,6" Classes="muted" />
     </StackPanel>
 

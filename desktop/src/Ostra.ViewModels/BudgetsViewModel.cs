@@ -151,6 +151,22 @@ public sealed partial class BudgetsViewModel : PageViewModel
     }
 
     [RelayCommand]
+    private void CopyLastYear()
+    {
+        if (Year is not FiscalYear fy)
+        {
+            return;
+        }
+
+        int copied = 0;
+        if (Try(() => copied = _books.Budgets.CopyFromLastYear(fy)))
+        {
+            Ok(copied == 0 ? "Nothing to copy: last year has no budgets that are not already set here." : $"Copied {copied} budget(s) from FY {new FiscalYear(fy.StartYear - 1).Label}.");
+            Reload();
+        }
+    }
+
+    [RelayCommand]
     private void Save()
     {
         if (Year is not FiscalYear fy || FormTarget is not BudgetTarget target)
