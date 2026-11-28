@@ -20,7 +20,7 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 
 ## 2. Desktop features
 - [ ] Excel import
-- [ ] Login and roles
+- [ ] PIN lock: one user, optional PIN, no roles (owner, 28 Nov: single-user app; replaces "Login and roles")
 - [ ] Audit trail screen
 - [ ] Home Wi-Fi phone sync (docs/SPEC.md §4 to §6): server, pairing, Inbox page, snapshot. Replaces Google Drive (owner, 28 Nov); backups stay local
 

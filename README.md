@@ -56,4 +56,4 @@ Phase 1 (accounting foundation): chart of accounts, opening balances, voucher en
 
 Phase 2: reports (trial balance, ledger extract, ledger enquiry across accounts and years, income and expenditure with last year's figures, assets and liabilities), each exportable to PDF and Excel; bills and reminders (reminders, loan EMIs, recurring payments and receipts, credit-card statements), each of which can be marked paid or turned into a voucher; monthly and yearly budgets with over and near-limit warnings; a Needs attention panel on the dashboard.
 
-Not built yet: Excel import, login and roles, an audit trail screen, Wi-Fi phone sync, and the phone apps (see spec).
+Not built yet: Excel import, a PIN lock, an audit trail screen, Wi-Fi phone sync, and the phone apps (see spec).

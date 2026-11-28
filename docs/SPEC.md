@@ -76,7 +76,7 @@ Money columns are INTEGER paise. `created_at` / `updated_at` exist on every tabl
 
 | Table | Fields |
 |---|---|
-| `users` | id, name, role (`admin` / `viewer`), pin_hash (nullable). Probably just one or two people. |
+| `users` | Not used. One person uses Ostra: an optional PIN lock (PBKDF2 hash and salt stored as a setting), no roles. |
 | `audit_log` | id, entity (table name), entity_id, action (`create` / `update` / `void` / `post`), before_json, after_json, user_id, at |
 | `sync_inbox` | id, uuid (UNIQUE), device_id, kind, payload_json, received_at, status (`pending` / `posted` / `rejected`), voucher_id (nullable), note |
 
@@ -227,13 +227,13 @@ Steps:
    - Post a `CLS` voucher dated 31 March that zeroes every income and expense account against the Capital account.
    - Post an `OPN` voucher dated 1 April of the new year carrying forward every asset, liability and capital balance.
    - Mark the old fiscal year `is_closed = 1`.
-3. **Reopen** (admin only): void both vouchers and set `is_closed = 0`. Logged in `audit_log`.
+3. **Reopen** void both vouchers and set `is_closed = 0`. Logged in `audit_log`.
 
 ---
 
 ## 9. Open questions for you
 
-1. Two users (you and Dad) or one? This decides whether `users` and PINs are needed in v1.
+1. ~~Two users or one?~~ Answered: one user.
 2. Should the phone also capture photos of bills? That would add an upload call for attachments and a table on the PC.
 3. Is GST tracking needed, or is this purely household? (Assumed household, no GST.)
 
@@ -276,4 +276,4 @@ Round-2 changes:
 
 Default chart: an Indian household chart is seeded on first run (codes 1xxx assets, 2xxx liabilities, 3001 Capital, 4xxx income, 5xxx expenses). Capital is a system account: it cannot be deleted, deactivated or recoded. Accounts with history cannot be deleted, only deactivated; deactivated accounts cannot be posted to.
 
-Not in Phase 1 yet: login and roles (open question 1), year-end close (§8), reports and export (Phase 2), phone sync (§3–6).
+Not in Phase 1 yet: a PIN lock, year-end close (§8), reports and export (Phase 2), phone sync (§3–6).
