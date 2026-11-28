@@ -12,6 +12,7 @@ public static class NavIcons
         ["Dashboard"] = Geometry.Parse("M5,3.5 H9 A1.5,1.5 0 0 1 10.5,5 V9 A1.5,1.5 0 0 1 9,10.5 H5 A1.5,1.5 0 0 1 3.5,9 V5 A1.5,1.5 0 0 1 5,3.5 Z M15,3.5 H19 A1.5,1.5 0 0 1 20.5,5 V9 A1.5,1.5 0 0 1 19,10.5 H15 A1.5,1.5 0 0 1 13.5,9 V5 A1.5,1.5 0 0 1 15,3.5 Z M5,13.5 H9 A1.5,1.5 0 0 1 10.5,15 V19 A1.5,1.5 0 0 1 9,20.5 H5 A1.5,1.5 0 0 1 3.5,19 V15 A1.5,1.5 0 0 1 5,13.5 Z M15,13.5 H19 A1.5,1.5 0 0 1 20.5,15 V19 A1.5,1.5 0 0 1 19,20.5 H15 A1.5,1.5 0 0 1 13.5,19 V15 A1.5,1.5 0 0 1 15,13.5 Z"),
         ["New entry"] = Geometry.Parse("M13,3.5 H7 A2.5,2.5 0 0 0 4.5,6 V18 A2.5,2.5 0 0 0 7,20.5 H17 A2.5,2.5 0 0 0 19.5,18 V10 Z M13,3.5 V8 A2,2 0 0 0 15,10 H19.5 M12,12.5 V17 M9.75,14.75 H14.25"),
         ["Entries"] = Geometry.Parse("M9,7 H20 M9,12 H20 M9,17 H20 M4.5,7 H5 M4.5,12 H5 M4.5,17 H5"),
+        ["Reports"] = Geometry.Parse("M6.5,3.5 H17.5 A2,2 0 0 1 19.5,5.5 V18.5 A2,2 0 0 1 17.5,20.5 H6.5 A2,2 0 0 1 4.5,18.5 V5.5 A2,2 0 0 1 6.5,3.5 Z M8.5,16.5 V13 M12,16.5 V9 M15.5,16.5 V11"),
         ["Accounts"] = Geometry.Parse("M6.5,3.5 H18 A1.5,1.5 0 0 1 19.5,5 V19 A1.5,1.5 0 0 1 18,20.5 H6.5 A2,2 0 0 1 4.5,18.5 V5.5 A2,2 0 0 1 6.5,3.5 Z M8.5,3.5 V20.5 M12,8 H16"),
         ["Categories"] = Geometry.Parse("M4.5,7 A2,2 0 0 1 6.5,5 H9.8 A2,2 0 0 1 11.2,5.6 L12.5,7 H17.5 A2,2 0 0 1 19.5,9 V16.5 A2,2 0 0 1 17.5,18.5 H6.5 A2,2 0 0 1 4.5,16.5 Z"),
         ["Starting balances"] = Geometry.Parse("M6,20.5 V4 M6,4.5 H17.5 A0.8,0.8 0 0 1 18.2,5.7 L16.2,8.5 L18.2,11.3 A0.8,0.8 0 0 1 17.5,12.5 H6"),
@@ -66,6 +67,7 @@ public static class NavIcons
     public static Geometry PageNewEntry => Icons["New entry"];
     public static Geometry PageEntries => Icons["Entries"];
     public static Geometry PageAccounts => Icons["Accounts"];
+    public static Geometry PageReports => Icons["Reports"];
     public static Geometry PageCategories => Icons["Categories"];
     public static Geometry PageStarting => Icons["Starting balances"];
 

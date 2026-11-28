@@ -22,10 +22,15 @@ public sealed partial class MainViewModel : ObservableObject
         Entry = new VoucherEntryViewModel(books);
         VoucherList = new VoucherListViewModel(books, OpenDraftInEntry);
         YearEnd = new YearEndViewModel(books);
+        Reports = new ReportsViewModel(books, number =>
+        {
+            SelectedPage = VoucherList;
+            VoucherList.GoTo(number);
+        });
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Varavu backups");
         Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
-        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Accounts, Groups, Openings, YearEnd, Backup };
-        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Accounts, Groups, Openings, YearEnd, Backup };
+        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Accounts, Groups, Openings, YearEnd, Backup };
+        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Accounts, Groups, Openings, YearEnd, Backup };
         _selectedPage = Dashboard;
         _behindPage = Dashboard;
         Palette = new CommandPaletteViewModel(BuildCommands);
@@ -112,6 +117,8 @@ public sealed partial class MainViewModel : ObservableObject
     public OpeningBalancesViewModel Openings { get; }
 
     public YearEndViewModel YearEnd { get; }
+
+    public ReportsViewModel Reports { get; }
 
     public BackupViewModel Backup { get; }
 

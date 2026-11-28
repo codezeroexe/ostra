@@ -307,7 +307,8 @@ public sealed partial class VoucherListViewModel : PageViewModel
     [RelayCommand]
     private void ShowReplaces() => GoTo(ReplacesNumber);
 
-    private void GoTo(string? number)
+    /// <summary>Shows one voucher by its number, void or not, with the filters cleared.</summary>
+    public void GoTo(string? number)
     {
         if (number is null)
         {
