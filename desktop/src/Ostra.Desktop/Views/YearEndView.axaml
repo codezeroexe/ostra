@@ -84,7 +84,7 @@
       <Border Classes="dim" />
       <Border Classes="dialog">
         <StackPanel Spacing="12">
-          <TextBlock Classes="panelname" Text="{Binding Heading}" />
+          <TextBlock Classes="panelname" Text="Are you sure?" />
           <TextBlock Classes="muted" Text="{Binding ConfirmText}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
             <Button Content="Cancel" Command="{Binding CancelConfirmCommand}" />

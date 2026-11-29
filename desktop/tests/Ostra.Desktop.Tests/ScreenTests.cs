@@ -369,6 +369,13 @@ public class ScreenTests
         vm.YearEnd.AskCloseCommand.Execute(null);
         Thread.Sleep(320);
         AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+        for (int i = 0; i < 5; i++)
+        {
+            Thread.Sleep(100);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(10);
+            Dispatcher.UIThread.RunJobs();
+        }
+
         Save("year-confirm");
         vm.YearEnd.ConfirmActionCommand.Execute(null);
         Assert.True(vm.YearEnd.IsClosed);
