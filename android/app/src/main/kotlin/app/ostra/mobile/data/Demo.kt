@@ -53,6 +53,19 @@ object Demo {
                     put("id", "EMI:3:2026-12-05"); put("kind", "EMI"); put("title", "Home loan EMI")
                     put("due_date", "2026-12-05"); put("amount_paise", 2_345_600)
                 }
+                listOf(
+                    listOf("Card:1:2026-11-25", "Card", "HDFC Regalia bill", "2026-11-25", 2_431_000L),
+                    listOf("Reminder:2:2026-11-30", "Reminder", "Renew car insurance", "2026-11-30", 1_420_000L),
+                    listOf("Payment:4:2026-12-01", "Payment", "Electricity", "2026-12-01", 180_000L),
+                    listOf("Receipt:5:2026-12-01", "Receipt", "Pension", "2026-12-01", 4_200_000L),
+                    listOf("Reminder:3:2026-12-20", "Reminder", "Renew driving licence", "2026-12-20", null),
+                ).forEach { (id, kind, title, due, amount) ->
+                    addJsonObject {
+                        put("id", id as String); put("kind", kind as String); put("title", title as String)
+                        put("due_date", due as String)
+                        if (amount != null) put("amount_paise", amount as Long)
+                    }
+                }
             })
             put("inbox_status", JsonArray(emptyList()))
             put("history", JsonArray(months.map(::month)))

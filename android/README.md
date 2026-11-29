@@ -43,4 +43,4 @@ hand from the Actions tab, which only uploads the APK as a run artifact.
 - The shared logic in `core/` builds and its tests pass.
 - The app module has not been compiled or run yet. It needs Google's Maven
   repository, which was not reachable where it was written.
-- Due and Settings are placeholders, as on iOS.
+- Due and Settings follow the iPhone screens in PR 9.

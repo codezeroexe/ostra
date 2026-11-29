@@ -76,7 +76,7 @@ fun RootView(store: Store, startAdding: Boolean) {
                 when (tab) {
                     AppTab.HOME -> HomeView(store)
                     AppTab.INSIGHTS -> InsightsView(store)
-                    AppTab.DUE -> DueView()
+                    AppTab.DUE -> DueView(store)
                     AppTab.SETTINGS -> SettingsView(store)
                 }
             }

@@ -131,7 +131,7 @@ fun OnboardingView(store: Store) {
                     }
                 }
             }
-            else -> if (Build.VERSION.SDK_INT >= 33) askReminders.launch(Manifest.permission.POST_NOTIFICATIONS) else store.finishOnboarding()
+            else -> if (Build.VERSION.SDK_INT >= 33) { store.askedNotifications = true; askReminders.launch(Manifest.permission.POST_NOTIFICATIONS) } else store.finishOnboarding()
         }
     }
 

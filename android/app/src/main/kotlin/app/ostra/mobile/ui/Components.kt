@@ -137,11 +137,15 @@ fun Section(
     header: String? = null,
     footer: String? = null,
     plain: Boolean = false,
+    headerTrailing: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         if (header != null) {
-            Text(header, style = Type.footnote, color = Theme.colors.muted, modifier = Modifier.padding(start = 16.dp, bottom = 7.dp))
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(header, style = Type.footnote, color = Theme.colors.muted, modifier = Modifier.weight(1f))
+                if (headerTrailing != null) Text(headerTrailing, style = num(12), color = Theme.colors.muted)
+            }
         }
         val card = if (plain) Modifier else Modifier.clip(RoundedCornerShape(24.dp)).background(Theme.colors.card)
         Column(Modifier.fillMaxWidth().then(card), content = content)

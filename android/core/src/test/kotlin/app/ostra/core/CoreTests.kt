@@ -214,6 +214,29 @@ class CoreTests {
         override fun needsPairing(value: Boolean) { pairing = value }
     }
 
+
+    @Test fun dueGroups() {
+        fun r(id: String, kind: String, title: String, due: String, amount: Long?) = Snapshot.Reminder(id, kind, title, due, amount)
+        val items = listOf(
+            r("Receipt:2:2026-12-01", "Receipt", "Rent in", "2026-12-01", 1_500_000),
+            r("EMI:3:2026-12-05", "EMI", "Home loan", "2026-12-05", 2_150_000),
+            r("Card:1:2026-11-25", "Card", "HDFC bill", "2026-11-25", 2_431_000),
+            r("Reminder:1:2026-11-28", "Reminder", "Licence", "2026-11-28", null),
+            r("Payment:4:2026-12-04", "Payment", "Power", "2026-12-04", 180_000),
+            r("bad", "Reminder", "No date", "soon", null),
+        )
+        // 28 Nov, 18:05 in India.
+        val today = date("2026-11-28T12:35:00Z").atZone(ist).toLocalDate()
+        val groups = DueList.groups(items, today)
+        assertEquals(listOf("Overdue", "This week", "Later"), groups.map { it.title })
+        assertEquals(listOf("HDFC bill"), groups[0].items.map { it.title })
+        assertEquals(listOf("Licence", "Rent in", "Power"), groups[1].items.map { it.title })
+        assertEquals(180_000, groups[1].outPaise)
+        assertEquals(listOf("Home loan"), groups[2].items.map { it.title })
+        assertTrue(DueList.groups(emptyList(), today).isEmpty())
+        assertEquals("Card bill", DueList.label("Card"))
+    }
+
     @Test fun syncSendsThenFetches() = runTest {
         val host = FakeHost(mutableListOf(Waiting("a", "a".encodeToByteArray()), Waiting("b", "b".encodeToByteArray()), Waiting("c", "c".encodeToByteArray())),
             reject = setOf("b"), failing = setOf("c"))

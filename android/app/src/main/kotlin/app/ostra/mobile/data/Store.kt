@@ -134,9 +134,17 @@ class Store(private val context: Context, db: OstraDatabase, val demo: Boolean, 
         }
     }
 
+    /** What the computer lists this phone as. */
+    val deviceName: String
+        get() = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL
+
+    /** Whether the app has asked for the notification permission yet (Android 13 and later only ask once or twice). */
+    var askedNotifications: Boolean
+        get() = prefs.getBoolean("asked_notifications", false)
+        set(value) = prefs.edit().putBoolean("asked_notifications", value).apply()
+
     suspend fun pair(code: PairingCode, password: String) {
-        val name = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL
-        pairing.save(SyncClient.pair(context, code, password, deviceId, name))
+        pairing.save(SyncClient.pair(context, code, password, deviceId, deviceName))
         needsPairing = false
     }
 
