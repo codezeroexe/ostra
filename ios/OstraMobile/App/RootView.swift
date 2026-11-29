@@ -31,8 +31,10 @@ struct RootView: View {
                 Button { adding = true } label: {
                     Label("Add expense", systemImage: "plus.circle.fill")
                         .font(.headline)
+                        .foregroundStyle(.white)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Rectangle())
+                        .background(Theme.tint, in: Capsule())
+                        .contentShape(Capsule())
                 }
             }
         } else {
