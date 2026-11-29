@@ -109,6 +109,11 @@ public sealed partial class PhoneInboxViewModel : PageViewModel
     {
         Status = string.Empty;
         StatusIsError = false;
+        if (Server?.IsListening == true)
+        {
+            _serverProblem = null; // started since, e.g. from Connect a phone
+        }
+
         Problem = _serverProblem;
         _shown = null;
         Load();

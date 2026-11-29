@@ -28,7 +28,7 @@ public class StateScreenTests
 
     private sealed class DeadServer : IPhoneServer
     {
-        public bool IsListening => false;
+        public bool IsListening { get; set; }
         public int Port => 0;
         public string Fingerprint => string.Empty;
         public IReadOnlyList<string> Hosts => [];
@@ -106,11 +106,15 @@ public class StateScreenTests
         Shot(window, "busy");
         vm.Backup.Busy = null;
 
-        vm.PhoneInbox.Server = new DeadServer();
+        var dead = new DeadServer();
+        vm.PhoneInbox.Server = dead;
         vm.PhoneInbox.StartServer();
         vm.SelectedPage = vm.PhoneInbox;
         Assert.Equal("Phone connection could not start", vm.PhoneInbox.Problem?.Title);
         Shot(window, "phone-server-failed");
+        dead.IsListening = true;
+        vm.PhoneInbox.Refresh();
+        Assert.Null(vm.PhoneInbox.Problem);
 
         vm.Palette.Open();
         vm.Palette.Query = "xyz";
