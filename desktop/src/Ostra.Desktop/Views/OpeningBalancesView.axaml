@@ -29,7 +29,7 @@
         <Border Classes="confirm" Padding="12,8" IsVisible="{Binding IsCarriedForward}">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <TextBlock Text="{Binding VoucherInfo}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Content="Open Close the year" Command="{Binding OpenYearEndCommand}" />
+            <Button Grid.Column="1" Content="Go to Close the year" Command="{Binding OpenYearEndCommand}" />
           </Grid>
         </Border>
       </StackPanel>
@@ -58,7 +58,7 @@
                                        VerticalAlignment="Center" PlaceholderText="0.00" Text="{Binding AmountText}"
                                        Classes.invalid="{Binding HasAmountError}" AutomationProperties.Name="{Binding AutomationName}" />
                               <Button Grid.Column="2" Classes="ghost" Content="{Binding Side.Label}" Command="{Binding FlipSideCommand}"
-                                      IsTabStop="False" HorizontalAlignment="Stretch" VerticalAlignment="Center" HorizontalContentAlignment="Center"
+                                      HorizontalAlignment="Stretch" VerticalAlignment="Center" HorizontalContentAlignment="Center"
                                       ToolTip.Tip="Click to switch between You have and You owe"
                                       AutomationProperties.Name="{Binding SideAutomationName}" />
                               <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="error" Margin="0,4,0,0" HorizontalAlignment="Right"

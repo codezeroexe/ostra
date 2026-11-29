@@ -93,6 +93,8 @@ public sealed partial class YearEndViewModel : PageViewModel
 
     public bool ConfirmingReopen => _confirmingReopen;
 
+    public string ConfirmTitle => _confirmingReopen ? $"Reopen {YearLabel}?" : $"Close {YearLabel}?";
+
     public string ConfirmButtonText => _confirmingReopen ? "Yes, reopen" : "Yes, close the year";
 
     private FiscalYear DefaultYear()
@@ -139,7 +141,7 @@ public sealed partial class YearEndViewModel : PageViewModel
         string Worth(Money amount, Side side) => (side == Side.Dr && !amount.IsZero ? "-" : string.Empty) + amount.ToDisplayString();
         HeadlineDetail = Headline.Length == 0
             ? string.Empty
-            : $"Capital goes from {Worth(p.CapitalBefore, p.CapitalBeforeSide)} to {Worth(p.CapitalAfter, p.CapitalAfterSide)}. " +
+            : $"Net worth goes from {Worth(p.CapitalBefore, p.CapitalBeforeSide)} to {Worth(p.CapitalAfter, p.CapitalAfterSide)}. " +
               $"{p.CarryForward.Count} balances move to {fy.Next.Label}.";
         StateText = p.IsClosed
             ? $"Closed. Closing entry {p.ClosingVoucher?.Number ?? "(none needed)"}, balances carried forward as {p.OpeningVoucher?.Number ?? "(none)"}."
@@ -152,6 +154,7 @@ public sealed partial class YearEndViewModel : PageViewModel
         ConfirmText = string.Empty;
         _confirmingReopen = false;
         OnPropertyChanged(nameof(ConfirmButtonText));
+        OnPropertyChanged(nameof(ConfirmTitle));
     }
 
     [RelayCommand]
@@ -168,7 +171,8 @@ public sealed partial class YearEndViewModel : PageViewModel
         YearEndPreview p = _books.YearEnd.Preview(fy);
         _confirmingReopen = false;
         OnPropertyChanged(nameof(ConfirmButtonText));
-        ConfirmText = $"Close {fy.Label}? This posts a closing entry dated {DateInput.ToDisplay(fy.End)} that moves the " +
+        OnPropertyChanged(nameof(ConfirmTitle));
+        ConfirmText = $"This posts a closing entry dated {DateInput.ToDisplay(fy.End)} that moves the " +
             $"{(p.IsDeficit ? "deficit" : "surplus")} of {p.Surplus.Abs().ToDisplayString()} to Capital, brings {p.CarryForward.Count} balances " +
             $"forward on {DateInput.ToDisplay(fy.Next.Start)}, and locks {fy.Label}. You can reopen it later with a reason.";
     }
@@ -217,10 +221,11 @@ public sealed partial class YearEndViewModel : PageViewModel
 
         _confirmingReopen = true;
         OnPropertyChanged(nameof(ConfirmButtonText));
+        OnPropertyChanged(nameof(ConfirmTitle));
         int later = FiscalYear.TryParseLabel(YearLabel, out FiscalYear fy) ? _books.YearEnd.NextYearVoucherCount(fy) : 0;
         string warning = later == 0
             ? string.Empty
             : $" {fy.Next.Label} already has {later} {(later == 1 ? "entry" : "entries")}. Until {YearLabel} is closed again, its starting balances are missing and its balances will be wrong.";
-        ConfirmText = $"Reopen {YearLabel}? The closing entry and the carried-forward opening entry of the next year are cancelled, and {YearLabel} can be changed again.{warning} Close {YearLabel} again when you have finished.";
+        ConfirmText = $"The closing entry and the carried-forward opening entry of the next year are cancelled, and {YearLabel} can be changed again.{warning} Close {YearLabel} again when you have finished.";
     }
 }

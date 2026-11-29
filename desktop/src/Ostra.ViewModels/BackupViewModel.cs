@@ -51,6 +51,8 @@ public sealed partial class BackupViewModel : PageViewModel
 
     public string ConfirmButtonText => _confirmKind == "restore" ? "Yes, restore" : "Yes, replace it";
 
+    public string ConfirmTitle => _confirmKind == "restore" ? "Restore from this backup?" : "Replace the old backup?";
+
     public override void Refresh()
     {
         if (!NeedsRestart)
@@ -72,6 +74,7 @@ public sealed partial class BackupViewModel : PageViewModel
         {
             _confirmKind = "overwrite";
             OnPropertyChanged(nameof(ConfirmButtonText));
+            OnPropertyChanged(nameof(ConfirmTitle));
             ConfirmText = $"{BackupPath} already exists. Replace it with a new backup?";
             return;
         }
@@ -111,6 +114,7 @@ public sealed partial class BackupViewModel : PageViewModel
 
         _confirmKind = "restore";
         OnPropertyChanged(nameof(ConfirmButtonText));
+        OnPropertyChanged(nameof(ConfirmTitle));
         ConfirmText = $"Replace all current books with {RestorePath}? Everything entered since that backup is lost from the app. " +
             "The current books are kept as a file beside them, and Ostra must then be closed and opened again.";
     }

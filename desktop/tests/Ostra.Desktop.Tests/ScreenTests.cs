@@ -1,3 +1,4 @@
+using Avalonia.VisualTree;
 using Avalonia.Controls;
 using Avalonia;
 using Avalonia.Headless;
@@ -401,6 +402,18 @@ public class ScreenTests
         vm.Entry.Lines[0].Account = vm.Entry.Accounts.Single(a => a.Code == "5102");
         vm.Entry.Lines[0].AmountText = "450";
         Dispatcher.UIThread.RunJobs();
+
+        // Tab from the last top field goes into line 1, and Enter on a filled amount goes on to the note.
+        var view = window.GetVisualDescendants().OfType<Ostra.Desktop.Views.VoucherEntryView>().Single();
+        view.GetVisualDescendants().OfType<TextBox>().First(t => t.IsEffectivelyVisible && Avalonia.Automation.AutomationProperties.GetName(t) == "Cheque number, UTR or UPI reference").Focus();
+        window.KeyPressQwerty(PhysicalKey.Tab, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        var focused = (Control)window.FocusManager!.GetFocusedElement()!;
+        Assert.True(focused.GetSelfAndVisualAncestors().OfType<Control>().Any(c => c.Classes.Contains("line-account")), focused.ToString());
+        view.GetVisualDescendants().OfType<TextBox>().First(t => (string?)t.Tag == "last" && t.IsEffectivelyVisible).Focus();
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("NarrationBox", ((Control)window.FocusManager!.GetFocusedElement()!).Name);
 
         window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.Control);
         Dispatcher.UIThread.RunJobs();

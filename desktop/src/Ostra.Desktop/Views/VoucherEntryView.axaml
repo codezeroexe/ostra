@@ -38,9 +38,9 @@
     </StackPanel>
 
     <Border Grid.Row="1" Classes="card" Padding="14,8">
-      <DockPanel>
+      <Grid RowDefinitions="Auto,*,Auto">
         <!-- Column headers share widths with the rows below. -->
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
           <TextBlock Width="308" Classes="caption" Text="{Binding AmountHeader}" IsVisible="{Binding IsQuick}" />
           <TextBlock Width="308" Classes="caption" Text="Account" IsVisible="{Binding IsFull}" />
           <TextBlock Width="138" Classes="caption" Text="Amount (₹)" IsVisible="{Binding IsQuick}" />
@@ -49,18 +49,7 @@
           <TextBlock Width="118" Classes="caption" Text="Method" IsVisible="{Binding IsFull}" />
           <TextBlock Width="170" Classes="caption" Text="Reference" IsVisible="{Binding IsFull}" />
         </StackPanel>
-        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource VaDivider}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
-          <StackPanel Orientation="Horizontal">
-            <Panel Width="308" HorizontalAlignment="Left">
-              <Button Classes="ghost" Content="+ Add line" Command="{Binding AddLineCommand}" HorizontalAlignment="Left" />
-              <TextBlock Classes="rowtitle" Text="Total" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" />
-            </Panel>
-            <TextBlock Width="138" Classes="amount" FontSize="18" Text="{Binding TotalDebitText}" Margin="0,0,8,0" VerticalAlignment="Center" TextAlignment="Right" />
-            <TextBlock Width="138" Classes="amount" FontSize="18" Text="{Binding TotalCreditText}" VerticalAlignment="Center" TextAlignment="Right" IsVisible="{Binding IsFull}" />
-            <TextBlock Classes="muted" Text="{Binding DifferenceText}" Margin="16,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsFull}" />
-          </StackPanel>
-        </Border>
-    <ScrollViewer>
+    <ScrollViewer Grid.Row="1">
       <ItemsControl ItemsSource="{Binding Lines}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:EntryLineViewModel">
@@ -105,7 +94,18 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
-      </DockPanel>
+        <Border Grid.Row="2" BorderBrush="{DynamicResource VaDivider}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+          <StackPanel Orientation="Horizontal">
+            <Panel Width="308" HorizontalAlignment="Left">
+              <Button Classes="ghost" Content="+ Add line" Command="{Binding AddLineCommand}" IsTabStop="False" HorizontalAlignment="Left" />
+              <TextBlock Classes="rowtitle" Text="Total" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" />
+            </Panel>
+            <TextBlock Width="138" Classes="amount" FontSize="18" Text="{Binding TotalDebitText}" Margin="0,0,8,0" VerticalAlignment="Center" TextAlignment="Right" />
+            <TextBlock Width="138" Classes="amount" FontSize="18" Text="{Binding TotalCreditText}" VerticalAlignment="Center" TextAlignment="Right" IsVisible="{Binding IsFull}" />
+            <TextBlock Classes="muted" Text="{Binding DifferenceText}" Margin="16,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsFull}" />
+          </StackPanel>
+        </Border>
+      </Grid>
     </Border>
 
     <StackPanel Grid.Row="2" Spacing="8">
