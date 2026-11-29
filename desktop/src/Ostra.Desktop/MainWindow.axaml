@@ -186,7 +186,7 @@
               <ContentControl Content="{Binding ContentPage}" Margin="24,16" ClipToBounds="False" />
               <Border Background="{DynamicResource VaCard}" CornerRadius="12" IsVisible="{Binding ContentPage.LoadFailed}">
                 <c:EmptyState Icon="{x:Static local:NavIcons.Warning}" Title="This page could not be shown"
-                              Body="Your entries are safe. Try again, or restart Ostra." ActionText="Try again" Command="{Binding ContentPage.RetryCommand}" />
+                              Body="Try again, or restart Ostra." ActionText="Try again" Command="{Binding ContentPage.RetryCommand}" />
               </Border>
               <Button x:Name="NewButton" Theme="{DynamicResource SolidButton}" Classes="Primary" HorizontalAlignment="Right" VerticalAlignment="Top"
                       Margin="0,16,24,0" Height="28" CornerRadius="14" IsVisible="{Binding ContentPage.ShowsNewEntry}"

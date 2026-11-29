@@ -50,7 +50,7 @@
           <c:EmptyState IsVisible="{Binding ShowsNothingWaiting}" Icon="{x:Static local:NavIcons.EmptyTick}"
     Title="Nothing waiting" Body="Entries sent from your phone appear here for you to check." />
           <c:EmptyState IsVisible="{Binding ShowsNoPhone}" Icon="{x:Static local:NavIcons.EmptyPhone}"
-    Title="No phone connected" Body="Connect your phone to write entries on the go." ActionText="Connect a phone" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenConnectPhoneCommand}" />
+    Title="No phone connected" Body="Connect your phone to send entries here." ActionText="Connect a phone" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenConnectPhoneCommand}" />
         </Panel>
       </Border>
 

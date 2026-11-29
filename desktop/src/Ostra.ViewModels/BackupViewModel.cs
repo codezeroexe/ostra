@@ -89,11 +89,11 @@ public sealed partial class BackupViewModel : PageViewModel
             try
             {
                 _books.Backup(BackupPath, overwrite);
-                Ok($"Backup saved to {BackupPath}. Keep a copy on a pen drive or in the cloud.");
+                Ok($"Backup saved to {BackupPath}.");
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
-                Fail(new Problem("Backup was not saved", "The drive may be full or removed. Your books are unchanged.", "Choose another place"), ex.Message);
+                Fail(new Problem("Backup was not saved", "The drive may be full or removed.", "Choose another place"), ex.Message);
             }
         });
     }
@@ -157,8 +157,8 @@ public sealed partial class BackupViewModel : PageViewModel
     private static Problem WrongFile(string problem) => new(
         problem.Contains("not an Ostra backup", StringComparison.Ordinal) ? "This is not an Ostra backup" : "This backup cannot be used",
         problem.Contains("not an Ostra backup", StringComparison.Ordinal)
-            ? "Nothing was replaced. Pick a file saved from Backup and restore."
-            : problem + " Nothing was replaced.",
+            ? "Pick a file saved from Backup and restore."
+            : problem,
         "Choose another file");
 
     private void Replace(string source)

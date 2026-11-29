@@ -30,8 +30,8 @@
 
         <Border Classes="card" Padding="24" IsVisible="{Binding CanUse}">
           <StackPanel Spacing="12">
-            <TextBlock FontSize="22" FontWeight="SemiBold" Text="Keep a copy of your books" TextWrapping="Wrap" />
-            <TextBlock Classes="muted" Text="One file with everything in it. Keep a copy on a pen drive or in the cloud." TextWrapping="Wrap" />
+            <TextBlock FontSize="22" FontWeight="SemiBold" Text="Back up" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" Text="Saves everything to one file." TextWrapping="Wrap" />
             <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Back up now" Command="{Binding BackUpCommand}"
                     IsEnabled="{Binding CanUse}" HorizontalAlignment="Left" Padding="24,10" />
             <Border BorderBrush="{DynamicResource VaDivider}" BorderThickness="0,1,0,0" Padding="0,12,0,0">

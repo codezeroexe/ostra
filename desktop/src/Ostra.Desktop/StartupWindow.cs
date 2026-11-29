@@ -54,7 +54,7 @@ public sealed class StartupWindow : Window
 
         _problem = new TextBlock { TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, IsVisible = false };
         _problem.Classes.Add("error");
-        var body = new TextBlock { Text = "The file may be damaged or in use by another copy of Ostra. Nothing has been changed.", TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+        var body = new TextBlock { Text = "The file may be damaged or in use by another copy of Ostra.", TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
         body.Classes.Add("muted");
 
         Content = new StackPanel
@@ -107,7 +107,7 @@ public sealed class StartupWindow : Window
 
         if (Books.CheckBackup(source) is { } problem)
         {
-            Say(problem + " Nothing was replaced.");
+            Say(problem);
             return;
         }
 
