@@ -191,14 +191,12 @@
     <!-- New voucher dialog (reference §12): over the current page, light dim, one primary action. -->
     <Grid Grid.RowSpan="2" IsVisible="{Binding IsEntryOpen}">
       <Border Background="{DynamicResource VaDim}" PointerPressed="DimPressed" />
-      <Border Classes="dialog" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,48,0,32" MaxWidth="980" Padding="22,16">
-        <DockPanel>
-          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,4">
-            <Button Grid.Column="1" Classes="ghost" Width="28" Height="28" Padding="0" CornerRadius="14"
-                    Command="{Binding CloseEntryCommand}" ToolTip.Tip="Close (Esc)" AutomationProperties.Name="Close the entry dialog" Content="✕" />
-          </Grid>
+      <Border Classes="dialog" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,16" MaxWidth="980" Padding="22,14">
+        <Panel>
           <ContentControl Content="{Binding Entry}" />
-        </DockPanel>
+          <Button Classes="ghost" Width="28" Height="28" Padding="0" CornerRadius="14" HorizontalAlignment="Right" VerticalAlignment="Top"
+                  Command="{Binding CloseEntryCommand}" ToolTip.Tip="Close (Esc)" AutomationProperties.Name="Close the entry dialog" Content="✕" />
+        </Panel>
       </Border>
     </Grid>
 

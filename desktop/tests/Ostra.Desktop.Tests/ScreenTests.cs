@@ -322,6 +322,18 @@ public class ScreenTests
             Save("small-" + page.Title.Replace(' ', '-').ToLowerInvariant());
         }
 
+        vm.SelectedPage = vm.Entry;
+        Save("small-new-entry");
+        vm.Entry.Lines[0].Account = vm.Entry.Accounts.Single(x => x.Code == "5102");
+        vm.Entry.Lines[0].AmountText = "450";
+        vm.Entry.AddLineCommand.Execute(null);
+        vm.Entry.Lines[1].Account = vm.Entry.Accounts.Single(x => x.Code == "5201");
+        vm.Entry.Lines[1].AmountText = "18x";
+        Save("small-new-entry-error");
+        vm.Entry.Lines[1].AmountText = "1830";
+        vm.Entry.AskPostCommand.Execute(null);
+        Save("small-new-entry-confirm");
+
         window.Close();
     }
 

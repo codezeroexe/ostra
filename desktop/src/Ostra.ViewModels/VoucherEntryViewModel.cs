@@ -90,7 +90,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
     /// <summary>Empty when the voucher can be posted. Otherwise the reason Post is disabled.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AskPostCommand))]
-    [NotifyPropertyChangedFor(nameof(IsBalanced))]
+    [NotifyPropertyChangedFor(nameof(IsBalanced), nameof(FooterHint))]
     private string _postBlockedReason = string.Empty;
 
     /// <summary>When set, posting replaces this voucher (void + repost) instead of adding a new one.</summary>
@@ -108,6 +108,11 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
     public bool IsBalanced => PostBlockedReason.Length == 0;
 
     public bool IsConfirming => ConfirmText.Length > 0;
+
+    /// <summary>A bad amount is already explained under its line, so the footer only points at the line.</summary>
+    public string FooterHint => Lines.ToList().FindIndex(l => l.ParseError is not null) is var i && i >= 0
+        ? $"Fix line {i + 1}."
+        : PostBlockedReason;
 
     public bool IsAmending => AmendingId is not null;
 
