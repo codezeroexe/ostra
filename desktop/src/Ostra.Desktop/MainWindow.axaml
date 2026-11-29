@@ -10,11 +10,13 @@
   <!-- Frame (reference §1): window, sidebar and footer share one grey; content floats on a lighter card. -->
   <Window.Styles>
     <Style Selector="Button.foot">
-      <Setter Property="Width" Value="32" />
-      <Setter Property="Height" Value="30" />
-      <Setter Property="Padding" Value="0" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Padding" Value="12,0" />
       <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="FontSize" Value="{Binding $parent[Window].FontSize}" />
     </Style>
     <Style Selector="Button.foot.on /template/ ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource VaRaised}" />
@@ -80,18 +82,22 @@
           </StackPanel>
         </Border>
         <!-- Settings and light or dark sit at the foot of the sidebar. -->
-        <Border DockPanel.Dock="Bottom" Classes="divider" BorderThickness="0,1,0,0" Padding="0,8,0,2">
-          <StackPanel Orientation="Horizontal" Spacing="4">
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource VaLine}" BorderThickness="0,1,0,0" Padding="0,8,0,2">
+          <StackPanel Spacing="2">
             <Button x:Name="GearButton" Classes="ghost foot" Classes.on="{Binding IsSettings}" Command="{Binding OpenSettingsCommand}"
                     ToolTip.Tip="Settings" AutomationProperties.Name="Settings">
-              <Viewbox Width="17" Height="17">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Viewbox Width="15" Height="15">
                 <Path Data="{x:Static local:NavIcons.Gear}" Stroke="{DynamicResource VaText}" StrokeThickness="1.6"
                       StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
               </Viewbox>
+                <TextBlock Text="Settings" VerticalAlignment="Center" />
+              </StackPanel>
             </Button>
             <Button x:Name="ThemeButton" Classes="ghost foot" Command="{Binding SwitchThemeCommand}"
                     ToolTip.Tip="Light or dark" AutomationProperties.Name="Switch between light and dark">
-              <Viewbox Width="17" Height="17">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Viewbox Width="15" Height="15">
                 <Panel Width="24" Height="24">
                   <Path Data="{x:Static local:NavIcons.Sun}" IsVisible="{Binding IsDark}" Stroke="{DynamicResource VaText}"
                         StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
@@ -99,6 +105,9 @@
                         StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
                 </Panel>
               </Viewbox>
+                <TextBlock Text="Light mode" IsVisible="{Binding IsDark}" VerticalAlignment="Center" />
+                <TextBlock Text="Dark mode" IsVisible="{Binding !IsDark}" VerticalAlignment="Center" />
+              </StackPanel>
             </Button>
             <Button Content="Lock" Command="{Binding LockCommand}" IsVisible="{Binding HasPin}" CornerRadius="14"
                     VerticalAlignment="Center" ToolTip.Tip="Lock Ostra" />
