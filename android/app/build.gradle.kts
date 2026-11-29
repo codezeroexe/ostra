@@ -21,6 +21,9 @@ android {
 
     buildTypes {
         release {
+            // Signed with the debug key for now, so the APK installs from a GitHub
+            // release. Swap in a real release key before any store upload.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

@@ -32,6 +32,12 @@ adb shell am start -n app.ostra.mobile/.MainActivity --ez demo true
 Add `--ez onboarding true` to show onboarding, or `--ez add true` to open
 Add expense.
 
+## Release
+
+Pushing a tag such as `android-v0.1` runs `.github/workflows/android.yml`, which
+builds the APK and publishes it as a GitHub release. It can also be started by
+hand from the Actions tab, which only uploads the APK as a run artifact.
+
 ## Status
 
 - The shared logic in `core/` builds and its tests pass.
