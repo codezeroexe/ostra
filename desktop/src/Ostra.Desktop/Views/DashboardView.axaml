@@ -70,7 +70,9 @@
                   </Border>
                   <TextBlock Classes="kpilabel" Text="{Binding Label}" VerticalAlignment="Center" />
                 </StackPanel>
-                <TextBlock Classes="amount kpi" HorizontalAlignment="Left" Text="{Binding Value}" />
+                <Viewbox HorizontalAlignment="Left" StretchDirection="DownOnly">
+                  <TextBlock Classes="amount kpi" Text="{Binding Value}" />
+                </Viewbox>
                 <TextBlock Classes="kpinote" Text="{Binding Note}" />
               </StackPanel>
             </Border>

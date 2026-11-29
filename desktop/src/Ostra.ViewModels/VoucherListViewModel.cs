@@ -168,6 +168,13 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
     partial void OnTypeFilterChanged(Option<VoucherType?> value) => Refresh();
 
+    /// <summary>Limits the list to one year; null clears the dates and shows every entry.</summary>
+    internal void ShowYear(FiscalYear? year)
+    {
+        FromText = year is FiscalYear f ? DateInput.ToDisplay(f.Start) : string.Empty;
+        ToText = year is FiscalYear t ? DateInput.ToDisplay(t.End) : string.Empty;
+    }
+
     partial void OnFromTextChanged(string value)
     {
         OnPropertyChanged(nameof(FromDate));

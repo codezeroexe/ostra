@@ -53,6 +53,8 @@ public sealed partial class MainViewModel : ObservableObject
         InitShell();
         _selectedPage = Dashboard;
         _behindPage = Dashboard;
+        _selectedYear = FiscalYear.For(books.Clock.Today);
+        LoadBookYears();
         Palette = new CommandPaletteViewModel(BuildCommands);
         Tick();
     }
@@ -221,20 +223,40 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _clock = string.Empty;
 
-    [ObservableProperty]
-    private string _fiscalYearLabel = string.Empty;
+    /// <summary>The years in the sidebar's drop-down, newest first.</summary>
+    public ObservableCollection<FiscalYear> BookYears { get; } = new();
 
-    /// <summary>Short form for the sidebar chip, for example "FY 2026-27".</summary>
+    /// <summary>The year picked in the sidebar. Dashboard, Entries, Reports and Budgets show it; new entries are not affected.</summary>
     [ObservableProperty]
-    private string _fiscalYearChip = string.Empty;
+    private FiscalYear _selectedYear;
+
+    // Only adds, so the drop-down never loses its selection.
+    private void LoadBookYears()
+    {
+        foreach (FiscalYear fy in _books.Years.List().Select(r => r.Year).Append(FiscalYear.For(_books.Clock.Today)))
+        {
+            if (!BookYears.Contains(fy))
+            {
+                BookYears.Insert(BookYears.Count(y => y.StartYear > fy.StartYear), fy);
+            }
+        }
+    }
+
+    partial void OnSelectedYearChanged(FiscalYear value)
+    {
+        bool current = value == FiscalYear.For(_books.Clock.Today);
+        Dashboard.ViewYear = current ? null : value;
+        VoucherList.ShowYear(current ? null : value);
+        Reports.SetYear(value, toToday: current);
+        Budgets.Year = value;
+        SelectedPage.Refresh();
+    }
 
     /// <summary>Updates the clock. The window calls this every few seconds.</summary>
     public void Tick()
     {
         DateTime local = DateTime.Now;
         Clock = DateInput.ToDisplay(DateOnly.FromDateTime(local)) + "  " + local.ToString("hh:mm tt", CultureInfo.InvariantCulture);
-        FiscalYearLabel = "Financial year (FY) " + FiscalYear.For(_books.Clock.Today).Label;
-        FiscalYearChip = "FY " + FiscalYear.For(_books.Clock.Today).Label;
     }
 
     partial void OnSelectedPageChanged(PageViewModel value)
@@ -263,6 +285,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(BookSelection));
         OnPropertyChanged(nameof(IsSettings));
         OnPropertyChanged(nameof(SettingsSelection));
+        LoadBookYears();
         value.Refresh();
     }
 

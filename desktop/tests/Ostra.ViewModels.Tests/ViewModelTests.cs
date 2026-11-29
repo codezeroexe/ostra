@@ -744,6 +744,24 @@ public class ShellTests
     }
 
     [Fact]
+    public void Picking_a_year_in_the_sidebar_moves_the_pages_to_it()
+    {
+        using Books books = Helpers.NewBooks();
+        var main = new MainViewModel(books);
+        FiscalYear now = main.SelectedYear;
+        main.SelectedPage = main.Budgets;
+
+        main.SelectedYear = now.Previous;
+        Assert.Equal(now.Previous, main.Budgets.Year);
+        Assert.Equal(DateInput.ToDisplay(now.Previous.Start), main.VoucherList.FromText);
+        Assert.Equal(DateInput.ToDisplay(now.Previous.End), main.Reports.ToText);
+
+        main.SelectedYear = now;
+        Assert.Equal(string.Empty, main.VoucherList.FromText);
+        Assert.Equal(now, main.Budgets.Year);
+    }
+
+    [Fact]
     public void New_voucher_is_a_dialog_over_the_current_page()
     {
         using Books books = Helpers.NewBooks();

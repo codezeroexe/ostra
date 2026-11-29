@@ -154,7 +154,7 @@ public sealed partial class ReportsViewModel : PageViewModel
     [RelayCommand]
     private void LastYear() => SetYear(FiscalYear.For(_books.Clock.Today).Previous, toToday: false);
 
-    private void SetYear(FiscalYear fy, bool toToday)
+    internal void SetYear(FiscalYear fy, bool toToday)
     {
         _loading = true;
         FromText = DateInput.ToDisplay(fy.Start);

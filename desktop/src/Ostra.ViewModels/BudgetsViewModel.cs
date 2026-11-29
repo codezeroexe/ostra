@@ -92,7 +92,7 @@ public sealed partial class BudgetsViewModel : PageViewModel
         FiscalYear current = FiscalYear.For(_books.Clock.Today);
         FiscalYear? keep = Year;
         Years.Clear();
-        foreach (FiscalYear fy in _books.Years.List().Select(r => r.Year).Append(current).Append(new FiscalYear(current.StartYear + 1)).Distinct().OrderByDescending(f => f.StartYear))
+        foreach (FiscalYear fy in _books.Years.List().Select(r => r.Year).Append(current).Append(new FiscalYear(current.StartYear + 1)).Append(keep ?? current).Distinct().OrderByDescending(f => f.StartYear))
         {
             Years.Add(fy);
         }

@@ -1,4 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
+        xmlns:domain="clr-namespace:Ostra.Core.Domain;assembly=Ostra.Core"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Ostra.ViewModels"
         xmlns:local="using:Ostra.Desktop"
@@ -71,16 +72,14 @@
             </Viewbox>
           </Button>
         </Grid>
-        <Border DockPanel.Dock="Top" Margin="0,8,0,12" Padding="10,0" Height="32" CornerRadius="8" Background="{DynamicResource VaRaised}"
-                BorderBrush="{DynamicResource VaLine}" BorderThickness="1" ToolTip.Tip="{Binding FiscalYearLabel}">
-          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <Viewbox Width="14" Height="14">
-              <Path Data="{x:Static local:NavIcons.HeaderDate}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6"
-                    StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
-            </Viewbox>
-            <TextBlock Text="{Binding FiscalYearChip}" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource VaText}" VerticalAlignment="Center" />
-          </StackPanel>
-        </Border>
+        <ComboBox x:Name="YearBox" DockPanel.Dock="Top" Margin="0,8,0,12" HorizontalAlignment="Stretch" ItemsSource="{Binding BookYears}"
+                  SelectedItem="{Binding SelectedYear}" ToolTip.Tip="Financial year to look at" AutomationProperties.Name="Financial year">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="domain:FiscalYear">
+              <TextBlock Text="{Binding Label, StringFormat='FY {0}'}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
         <!-- Settings and light or dark sit at the foot of the sidebar. -->
         <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource VaLine}" BorderThickness="0,1,0,0" Padding="0,8,0,2">
           <StackPanel Spacing="2">

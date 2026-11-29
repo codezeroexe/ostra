@@ -107,6 +107,9 @@ public sealed partial class DashboardViewModel : PageViewModel
         OnPropertyChanged(nameof(HasAttention));
     }
 
+    /// <summary>A past year picked in the sidebar; null follows today.</summary>
+    internal FiscalYear? ViewYear { get; set; }
+
     public override void Refresh()
     {
         LoadAttention();
@@ -115,7 +118,7 @@ public sealed partial class DashboardViewModel : PageViewModel
         // A new year has no entries until one is posted or last year is closed, so show the most
         // recent year that has entries and the balances do not vanish on 1 April.
         FiscalYearRecord? shown = _books.Years.List()
-            .Where(f => f.Year.StartYear <= current.StartYear)
+            .Where(f => ViewYear is FiscalYear picked ? f.Year == picked : f.Year.StartYear <= current.StartYear)
             .Where(f => _books.Vouchers.List(new VoucherFilter(FiscalYearId: f.Id)).Count > 0)
             .OrderByDescending(f => f.Year.StartYear)
             .FirstOrDefault();
@@ -128,9 +131,9 @@ public sealed partial class DashboardViewModel : PageViewModel
             Months = Array.Empty<MonthPoint>();
             TopExpenses = Array.Empty<CategoryPoint>();
             HasData = false;
-            ShownYear = $"FY {current.Label}";
-            ShowsOtherYear = false;
-            Summary = $"Nothing posted in {current.Label} yet.";
+            ShownYear = $"FY {(ViewYear ?? current).Label}";
+            ShowsOtherYear = ViewYear is not null;
+            Summary = $"Nothing posted in {(ViewYear ?? current).Label} yet.";
         }
         else
         {
@@ -187,6 +190,8 @@ public sealed partial class DashboardViewModel : PageViewModel
             int count = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id)).Count;
             Summary = shown.Year == current
                 ? $"{count} {(count == 1 ? "entry" : "entries")} posted."
+                : ViewYear is not null
+                ? $"{count} {(count == 1 ? "entry" : "entries")} posted in {shown.Label}."
                 : $"Nothing posted in {current.Label} yet. Showing the closing position of {shown.Label} ({count} {(count == 1 ? "entry" : "entries")}); close {shown.Label} on the Close the year page to carry its balances into {current.Label}.";
         }
 

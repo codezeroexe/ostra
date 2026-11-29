@@ -401,6 +401,16 @@ public class ScreenTests
         more.Flyout.Hide();
         Assert.False(dim.IsVisible);
 
+        var years = window.FindControl<ComboBox>("YearBox")!;
+        years.IsDropDownOpen = true;
+        Dispatcher.UIThread.RunJobs();
+        Save("year-picker");
+        years.IsDropDownOpen = false;
+        vm.SelectedYear = vm.BookYears.Last();
+        vm.SelectedPage = vm.Dashboard;
+        Dispatcher.UIThread.RunJobs();
+        Save("year-past-dashboard");
+
         window.Close();
     }
 
