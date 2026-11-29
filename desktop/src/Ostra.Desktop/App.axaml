@@ -386,6 +386,45 @@
     <Style Selector="Border.kpicard.negative TextBlock.kpi, Border.kpicard.negative TextBlock.kpilabel, Border.kpicard.negative TextBlock.kpinote"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
     <Style Selector="Border.kpicard.positive Path.kpiicon, Border.kpicard.positive Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaPositive}" /></Style>
     <Style Selector="Border.kpicard.negative Path.kpiicon, Border.kpicard.negative Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaNegative}" /></Style>
+    <!-- Shared page template: title left, actions right; setup forms and details in a right panel; questions in a dialog. -->
+    <Style Selector="Border.sidepanel">
+      <Setter Property="Width" Value="300" />
+      <Setter Property="Margin" Value="16,0,0,0" />
+      <Setter Property="Padding" Value="16,0,0,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaDivider}" />
+      <Setter Property="BorderThickness" Value="1,0,0,0" />
+    </Style>
+    <Style Selector="Border.sidepanel[IsVisible=True]">
+      <Style.Animations>
+        <Animation Duration="0:0:0.2" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="TranslateTransform.X" Value="16" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /><Setter Property="TranslateTransform.X" Value="0" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Panel.modal[IsVisible=True]">
+      <Style.Animations>
+        <Animation Duration="0:0:0.18" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Panel.modal > Border.dim"><Setter Property="Background" Value="{DynamicResource VaDim}" /></Style>
+    <Style Selector="Panel.modal > Border.dialog">
+      <Setter Property="Width" Value="400" />
+      <Setter Property="Padding" Value="20" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.sheetfoot">
+      <Setter Property="BorderBrush" Value="{DynamicResource VaDivider}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="0,10,0,0" />
+    </Style>
+    <Style Selector="TextBlock.panelname"><Setter Property="FontSize" Value="14" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="Button.close"><Setter Property="Width" Value="28" /><Setter Property="Height" Value="28" /><Setter Property="MinHeight" Value="28" /><Setter Property="Padding" Value="0" /><Setter Property="CornerRadius" Value="14" /><Setter Property="HorizontalContentAlignment" Value="Center" /></Style>
+
     <Style Selector="TextBlock.amount">
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="FontFeatures" Value="+tnum" />

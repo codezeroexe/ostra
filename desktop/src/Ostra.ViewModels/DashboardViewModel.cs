@@ -9,6 +9,8 @@ namespace Ostra.ViewModels;
 /// <summary>Placeholder dashboard (full analytics are Phase 5): cash and bank position and voucher count.</summary>
 public sealed partial class DashboardViewModel : PageViewModel
 {
+    public override bool ShowsNewEntry => true;
+
     private readonly Books _books;
 
     public DashboardViewModel(Books books)
@@ -92,12 +94,12 @@ public sealed partial class DashboardViewModel : PageViewModel
         {
             int days = d.DueDate.DayNumber - today.DayNumber;
             string when = days < 0 ? $"{-days} days late" : days == 0 ? "due today" : days == 1 ? "due tomorrow" : $"due {DateInput.ToDisplay(d.DueDate)}";
-            rows.Add(new AttentionRow(d.Kind == "Card" ? "Card bill" : d.Kind, d.Title, (d.Amount is Money m ? m.ToIndianString() + ", " : string.Empty) + when, days < 0));
+            rows.Add(new AttentionRow(d.Kind == "Card" ? "Card bill" : d.Kind, d.Title, (d.Amount is Money m ? m.ToDisplayString() + ", " : string.Empty) + when, days < 0));
         }
 
         foreach (BudgetLine b in _books.Budgets.Utilisation(FiscalYear.For(today), today.Month).Where(b => b.State != BudgetState.Ok))
         {
-            rows.Add(new AttentionRow("Budget", b.Name, $"{b.Percent}% of {b.Budget.ToIndianString()} used this month", b.State == BudgetState.Over));
+            rows.Add(new AttentionRow("Budget", b.Name, $"{b.Percent}% of {b.Budget.ToDisplayString()} used this month", b.State == BudgetState.Over));
         }
 
         Attention = rows;

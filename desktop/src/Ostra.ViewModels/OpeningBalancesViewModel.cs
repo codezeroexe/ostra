@@ -192,7 +192,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         Money diff = s.DifferenceToCapital;
         // Capital takes the other side: more owned than owed gives a positive net worth.
         string capital = diff.IsZero ? "nothing" : (diff.IsNegative ? "−" : string.Empty) + diff.Abs().ToDisplayString();
-        string replaces = s.Voucher is null ? string.Empty : $" This replaces {s.Voucher.Number}, which is marked void.";
+        string replaces = s.Voucher is null ? string.Empty : $" This replaces {s.Voucher.Number}, which is marked cancelled.";
         ConfirmText = $"Post starting balances as on {DateInput.ToDisplay(s.OpeningDate)}: you have {s.TotalDebit.ToDisplayString()}, you owe {s.TotalCredit.ToDisplayString()}, " +
             $"net worth {capital}.{replaces}";
     }

@@ -78,6 +78,28 @@ public sealed partial class GroupsViewModel : PageViewModel
     public bool IsNewCategory => Selected is null;
 
     [ObservableProperty]
+    private bool _isPanelOpen;
+
+    public string PanelTitle => Selected is null ? "Add category" : $"Rename {Selected.Name}";
+
+    [RelayCommand]
+    private void OpenAdd()
+    {
+        Selected = null;
+        Name = string.Empty;
+        IsPanelOpen = true;
+        OnPropertyChanged(nameof(PanelTitle));
+    }
+
+    [RelayCommand]
+    private void ClosePanel()
+    {
+        IsPanelOpen = false;
+        Selected = null;
+        Name = string.Empty;
+    }
+
+    [ObservableProperty]
     private string _name = string.Empty;
 
     [ObservableProperty]
@@ -168,7 +190,10 @@ public sealed partial class GroupsViewModel : PageViewModel
         if (value is not null)
         {
             Name = value.Name;
+            IsPanelOpen = true;
         }
+
+        OnPropertyChanged(nameof(PanelTitle));
     }
 
     [RelayCommand]
@@ -180,8 +205,9 @@ public sealed partial class GroupsViewModel : PageViewModel
         if (Try(() => created = _books.Accounts.CreateGroup(Name, nature, parent)))
         {
             Name = string.Empty;
+            IsPanelOpen = false;
             Refresh();
-            Ok($"Added the group {created!.Name}. Choose it when you add an account.");
+            Ok($"Added the category {created!.Name}. Choose it when you add an account.");
         }
     }
 
@@ -198,8 +224,9 @@ public sealed partial class GroupsViewModel : PageViewModel
         long id = Selected.Id;
         if (Try(() => _books.Accounts.RenameGroup(id, Name)))
         {
+            ClosePanel();
             Refresh();
-            Ok("Renamed. Accounts in the group keep their history.");
+            Ok("Renamed. Accounts in the category keep their history.");
         }
     }
 }

@@ -15,11 +15,10 @@
 
   <ScrollViewer>
     <StackPanel Spacing="16">
-      <StackPanel Orientation="Horizontal" Spacing="6">
-        <Button Classes="ghost" Content="Phone inbox" Padding="6,2" VerticalAlignment="Center"
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <Button Classes="ghost" Content="Phone inbox" ToolTip.Tip="Back to Phone inbox"
                 Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenPhoneInboxCommand}" />
-        <TextBlock Classes="muted" Text="/" VerticalAlignment="Center" />
-        <TextBlock Classes="h1" Margin="0" Text="Connect a phone" VerticalAlignment="Center" />
+        <TextBlock Classes="h1" Margin="0" Text="/ Connect a phone" VerticalAlignment="Center" />
       </StackPanel>
 
       <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
@@ -28,6 +27,7 @@
             <TextBlock Classes="h2" Margin="0" Text="1. Sync password" />
             <StackPanel Spacing="4">
               <TextBlock Classes="fieldlabel" Text="The phone asks for this once" />
+              <TextBlock Classes="muted" Text="A password is set. Type a new one only to change it." IsVisible="{Binding HasPassword}" TextWrapping="Wrap" />
               <TextBox Text="{Binding Password}" PasswordChar="•" AutomationProperties.Name="Sync password"
                        PlaceholderText="At least 6 characters" />
             </StackPanel>

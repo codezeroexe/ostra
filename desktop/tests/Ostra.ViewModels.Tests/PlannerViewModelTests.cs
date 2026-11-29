@@ -103,7 +103,7 @@ public class PlannerViewModelTests
         vm.PayAmountText = "10,000";
         vm.MarkCommand.Execute(due);
         due = Assert.Single(vm.Rows);
-        Assert.Equal("14,000.00", due.Amount);
+        Assert.Equal("₹14,000.00", due.Amount);
     }
 
     [Fact]

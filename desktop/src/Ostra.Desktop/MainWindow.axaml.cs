@@ -15,6 +15,12 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        if (OperatingSystem.IsMacOS())
+        {
+            // The close, minimise and zoom buttons sit at the left on a Mac.
+            this.FindControl<TextBlock>("TitleText")!.Margin = new Thickness(78, 0, 14, 0);
+        }
+
         _clock.Tick += (_, _) => (DataContext as MainViewModel)?.Tick();
         Opened += (_, _) =>
         {
@@ -95,7 +101,7 @@ public partial class MainWindow : Window
         ListBox nav = this.FindControl<ListBox>("NavList")!;
         Control? target = hint.Target switch
         {
-            "new" => this.FindControl<Button>("NewButton"),
+            "new" => this.FindControl<Button>("NewButton") is { IsEffectivelyVisible: true } add ? add : nav.ContainerFromItem(vm.VoucherList),
             "theme" => this.FindControl<Button>("ThemeButton"),
             "settings" => this.FindControl<Button>("GearButton"),
             "entries" => nav.ContainerFromItem(vm.VoucherList),
@@ -114,8 +120,11 @@ public partial class MainWindow : Window
         Canvas.SetLeft(spot, at.X - 3);
         Canvas.SetTop(spot, at.Y - 3);
         card.Measure(Size.Infinity);
-        Canvas.SetLeft(card, at.X + target.Bounds.Width + 16);
-        Canvas.SetTop(card, Math.Max(8, Math.Min(at.Y - 8, Bounds.Height - card.DesiredSize.Height - 12)));
+        // Beside the control, or under it when there is no room to the right.
+        bool beside = at.X + target.Bounds.Width + 16 + card.Width <= layer.Bounds.Width;
+        double top = beside ? at.Y - 8 : at.Y + target.Bounds.Height + 12;
+        Canvas.SetLeft(card, beside ? at.X + target.Bounds.Width + 16 : Math.Max(8, at.X + target.Bounds.Width - card.Width));
+        Canvas.SetTop(card, Math.Max(8, Math.Min(top, layer.Bounds.Height - card.DesiredSize.Height - 12)));
         this.FindControl<Button>("HintNext")?.Focus();
     }
 

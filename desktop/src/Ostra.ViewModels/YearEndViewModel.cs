@@ -92,7 +92,7 @@ public sealed partial class YearEndViewModel : PageViewModel
         }
 
         YearEndPreview p = _books.YearEnd.Preview(fy);
-        Heading = $"Close financial year (FY) {fy.Label}";
+        Heading = $"Closing financial year {fy.Label}";
         IncomeAndExpense.Clear();
         foreach (YearEndLine l in p.IncomeAndExpense)
         {
@@ -169,7 +169,7 @@ public sealed partial class YearEndViewModel : PageViewModel
         if (ok)
         {
             ReopenReason = string.Empty;
-            Ok(reopen ? $"{fy.Label} reopened. The closing and carry-forward entries are void." : $"{fy.Label} closed.");
+            Ok(reopen ? $"{fy.Label} reopened. The closing and carry-forward entries are cancelled." : $"{fy.Label} closed.");
         }
     }
 
@@ -191,6 +191,6 @@ public sealed partial class YearEndViewModel : PageViewModel
         string warning = later == 0
             ? string.Empty
             : $" {fy.Next.Label} already has {later} {(later == 1 ? "entry" : "entries")}. Until {YearLabel} is closed again, its starting balances are missing and its balances will be wrong.";
-        ConfirmText = $"Reopen {YearLabel}? The closing entry and the carried-forward opening entry of the next year are voided, and {YearLabel} can be changed again.{warning} Close {YearLabel} again when you have finished.";
+        ConfirmText = $"Reopen {YearLabel}? The closing entry and the carried-forward opening entry of the next year are cancelled, and {YearLabel} can be changed again.{warning} Close {YearLabel} again when you have finished.";
     }
 }

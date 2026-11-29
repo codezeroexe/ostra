@@ -7,6 +7,8 @@ public partial class GroupsView : UserControl
 {
     public GroupsView() => InitializeComponent();
 
+    private void ClearPick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => TreeList.SelectedItem = null;
+
     /// <summary>Picking a category line selects it for renaming; account lines only describe the tree.</summary>
     private void NodePicked(object? sender, SelectionChangedEventArgs e)
     {

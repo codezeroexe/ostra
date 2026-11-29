@@ -19,7 +19,7 @@ public sealed partial class MainViewModel
     public static IReadOnlyList<Hint> Hints { get; } =
     [
         new("new", "Add an entry", "Record money in, money out or a transfer. Start here every time."),
-        new("entries", "Entries", "Everything you have recorded. Open one to see it, or void it and enter it again."),
+        new("entries", "Entries", "Everything you have recorded. Open one to see it, or cancel it and enter it again."),
         new("phone", "Phone inbox", "Entries sent from your phone wait here until you check and post them."),
         new("reports", "Reports", "Trial balance, ledgers, income and expenditure. Export to PDF or Excel."),
         new("bills", "Bills and reminders", "Loan instalments, card bills and anything else that falls due."),

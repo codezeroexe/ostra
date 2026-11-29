@@ -11,7 +11,9 @@
         <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageBackup}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
         <TextBlock Classes="h1" Text="Backup and restore" Margin="0" VerticalAlignment="Center" />
       </StackPanel>
-      <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding LivePath, StringFormat='Your books are in one file: {0}'}" />
+      <Expander Header="Where your books are kept" Margin="0,8,0,0">
+        <SelectableTextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding LivePath}" />
+      </Expander>
 
       <TextBlock Classes="h2" Text="Back up" />
       <Border Classes="card">
@@ -21,12 +23,12 @@
               <TextBlock Classes="rowtitle" Text="Backup file" />
               <TextBlock Classes="caption" Text="A copy of the whole books file, saved where you choose." />
             </StackPanel>
-            <Button Grid.Column="1" Content="Choose…" Click="ChooseBackup" IsEnabled="{Binding CanUse}" />
           </Grid>
           <Border Classes="divider" />
-          <Grid ColumnDefinitions="*,Auto" Margin="0,10">
-            <TextBox x:Name="BackupBox" Text="{Binding BackupPath}" AutomationProperties.Name="Backup file" IsEnabled="{Binding CanUse}" Margin="0,0,10,0" />
-            <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Back up now" Command="{Binding BackUpCommand}" IsEnabled="{Binding CanUse}" />
+          <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,10">
+            <TextBox x:Name="BackupBox" Text="{Binding BackupPath}" AutomationProperties.Name="Backup file" IsEnabled="{Binding CanUse}" Margin="0,0,8,0" />
+            <Button Grid.Column="1" Content="Choose…" Click="ChooseBackup" IsEnabled="{Binding CanUse}" Margin="0,0,8,0" />
+            <Button Grid.Column="2" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Back up now" Command="{Binding BackUpCommand}" IsEnabled="{Binding CanUse}" />
           </Grid>
         </StackPanel>
       </Border>
@@ -39,12 +41,12 @@
               <TextBlock Classes="rowtitle" Text="Restore from a backup" />
               <TextBlock Classes="caption" TextWrapping="Wrap" Text="Replaces the current books. A safety copy of today's books is kept first." />
             </StackPanel>
-            <Button Grid.Column="1" Content="Choose…" Click="ChooseRestore" IsEnabled="{Binding CanUse}" />
           </Grid>
           <Border Classes="divider" />
-          <Grid ColumnDefinitions="*,Auto" Margin="0,10">
-            <TextBox Text="{Binding RestorePath}" PlaceholderText="Backup file to restore" AutomationProperties.Name="Backup file to restore" IsEnabled="{Binding CanUse}" Margin="0,0,10,0" />
-            <Button Grid.Column="1" Classes="danger" Content="Restore…" Command="{Binding AskRestoreCommand}" IsEnabled="{Binding CanUse}" />
+          <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,10">
+            <TextBox Text="{Binding RestorePath}" PlaceholderText="Backup file to restore" AutomationProperties.Name="Backup file to restore" IsEnabled="{Binding CanUse}" Margin="0,0,8,0" />
+            <Button Grid.Column="1" Content="Choose…" Click="ChooseRestore" IsEnabled="{Binding CanUse}" Margin="0,0,8,0" />
+            <Button Grid.Column="2" Classes="danger" Content="Restore…" Command="{Binding AskRestoreCommand}" IsEnabled="{Binding CanUse}" />
           </Grid>
         </StackPanel>
       </Border>

@@ -15,17 +15,21 @@
     </StackPanel>
 
     <WrapPanel Grid.Row="1" ItemSpacing="12" LineSpacing="8">
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Classes="muted" Text="Financial year" VerticalAlignment="Center" />
+      <StackPanel Spacing="4">
+        <TextBlock Classes="fieldlabel" Text="Financial year" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBox Text="{Binding YearLabel}" Width="100" FontFamily="{DynamicResource MonoFont}"
                  AutomationProperties.Name="Financial year, like 2026-27" />
         <Button Content="Show" Command="{Binding LoadYearCommand}" />
+        </StackPanel>
       </StackPanel>
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Classes="muted" Text="Balances as on" VerticalAlignment="Center" />
+      <StackPanel Spacing="4">
+        <TextBlock Classes="fieldlabel" Text="Balances as on" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBox Text="{Binding BooksBeginText}" Width="120" FontFamily="{DynamicResource MonoFont}"
                  AutomationProperties.Name="Balances as on date, dd/mm/yyyy" />
         <Button Content="Set date" Command="{Binding SetBooksBeginCommand}" />
+        </StackPanel>
       </StackPanel>
     </WrapPanel>
 

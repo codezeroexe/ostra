@@ -70,9 +70,9 @@
           <TextBlock Grid.Column="3" Classes="caption" Text="Account" />
           <TextBlock Grid.Column="4" Classes="caption" Text="From / into" />
           <TextBlock Grid.Column="5" Classes="caption" Text="Amount" HorizontalAlignment="Right" />
-          <TextBlock Grid.Column="6" Classes="caption" Text="Mode" />
+          <TextBlock Grid.Column="6" Classes="caption" Text="Method" />
           <TextBlock Grid.Column="7" Classes="caption" Text="Ref." />
-          <TextBlock Grid.Column="8" Classes="caption" Text="Narration and result" />
+          <TextBlock Grid.Column="8" Classes="caption" Text="Note and result" />
           </Grid>
         </Border>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -107,7 +107,7 @@
 
     <Grid Grid.Row="4" ColumnDefinitions="*,Auto" ColumnSpacing="14">
       <TextBlock Classes="muted" TextWrapping="Wrap" HorizontalAlignment="Right" VerticalAlignment="Center"
-                 Text="Rows with the same date, narration and reference become one entry. Rows with errors are left out." />
+                 Text="Rows with the same date, note and reference become one entry. Rows with errors are left out." />
       <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding PostText}" Command="{Binding PostCommand}" />
     </Grid>
   </Grid>

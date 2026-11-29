@@ -80,7 +80,7 @@ public sealed partial class PhoneInboxViewModel : PageViewModel
 
     public bool HasSelected => Selected is not null;
 
-    public string AccountLabel => Type == MoneyIn ? "Received from" : Type == Moved ? "Moved to" : "Spent on";
+    public string AccountLabel => Type == MoneyIn ? "Received from" : Type == Moved ? "Moved to" : "Paid to";
 
     public string OtherLabel => Type == MoneyIn ? "Received into" : Type == Moved ? "Moved from" : "Paid from";
 
@@ -251,7 +251,7 @@ public sealed partial class PhoneInboxViewModel : PageViewModel
         string detail = problem is null
             ? $"{date}, {kind}, {name}, from your phone"
             : $"{date}, {char.ToLowerInvariant(problem[0])}{problem[1..]}";
-        return new InboxRow(item, title, detail, item.Amount.IsZero ? string.Empty : item.Amount.ToIndianString(), problem is not null);
+        return new InboxRow(item, title, detail, item.Amount.IsZero ? string.Empty : item.Amount.ToDisplayString(), problem is not null);
     }
 
     private string Describe()

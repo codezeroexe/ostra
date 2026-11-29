@@ -4,11 +4,15 @@
              xmlns:local="using:Ostra.Desktop"
              x:Class="Ostra.Desktop.Views.BudgetsView"
              x:DataType="vm:BudgetsViewModel">
-  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
-    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,12">
+  <Grid ColumnDefinitions="*,Auto">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+      <StackPanel Orientation="Horizontal" Spacing="8">
       <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageBudgets}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
       <TextBlock Classes="h1" Text="Budgets" Margin="0" VerticalAlignment="Center" />
     </StackPanel>
+      <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Set a budget" Command="{Binding OpenAddCommand}" />
+    </Grid>
 
     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" Margin="0,0,0,12">
       <StackPanel Spacing="4">
@@ -59,24 +63,34 @@
       </ScrollViewer>
     </Border>
 
-    <Border Grid.Row="3" Classes="card" Margin="0,12,0,0">
-      <StackPanel Orientation="Horizontal" Spacing="12" Margin="16,12">
-        <StackPanel Spacing="4">
-          <TextBlock Classes="fieldlabel" Text="Category or account" />
-          <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding FormTarget}" Width="280" AutomationProperties.Name="Category or account" />
+    <TextBlock Grid.Row="3" Margin="0,12,0,0" Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+  </Grid>
+  <Border Grid.Column="1" Classes="sidepanel" IsVisible="{Binding IsPanelOpen}">
+    <DockPanel>
+      <Border DockPanel.Dock="Bottom" Classes="sheetfoot">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Cancel" Command="{Binding ClosePanelCommand}" />
+          <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save budget" Command="{Binding SaveCommand}" />
         </StackPanel>
-        <StackPanel Spacing="4">
-          <TextBlock Classes="fieldlabel" Text="For" />
-          <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding FormMonth}" Width="130" AutomationProperties.Name="Budget period" />
+      </Border>
+      <ScrollViewer>
+        <StackPanel Spacing="12">
+          <TextBlock Classes="panelname" Text="Budget" />
+          <StackPanel Spacing="4">
+            <TextBlock Classes="fieldlabel" Text="Category or account" />
+            <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding FormTarget}" HorizontalAlignment="Stretch" AutomationProperties.Name="Category or account" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="fieldlabel" Text="For" />
+            <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding FormMonth}" HorizontalAlignment="Stretch" AutomationProperties.Name="Budget period" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Classes="fieldlabel" Text="Amount (0 removes it)" />
+            <TextBox Text="{Binding FormAmount}" AutomationProperties.Name="Budget amount" />
+          </StackPanel>
         </StackPanel>
-        <StackPanel Spacing="4">
-          <TextBlock Classes="fieldlabel" Text="Amount (0 removes it)" />
-          <TextBox Text="{Binding FormAmount}" Width="150" AutomationProperties.Name="Budget amount" />
-        </StackPanel>
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Set budget" Command="{Binding SaveCommand}" VerticalAlignment="Bottom" />
-      </StackPanel>
-    </Border>
-
-    <TextBlock Grid.Row="4" Margin="0,12,0,0" Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
   </Grid>
 </UserControl>

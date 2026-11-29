@@ -6,32 +6,27 @@
              xmlns:svc="using:Ostra.Core.Services"
              x:Class="Ostra.Desktop.Views.PlannerView"
              x:DataType="vm:PlannerViewModel">
+  <Panel>
   <Grid RowDefinitions="Auto,Auto,*,Auto">
     <StackPanel Spacing="12" Margin="0,0,0,12">
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageBills}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-        <TextBlock Classes="h1" Text="Bills and reminders" Margin="0" VerticalAlignment="Center" />
-      </StackPanel>
+      <Grid ColumnDefinitions="*,Auto" MinHeight="28">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageBills}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+          <TextBlock Classes="h1" Text="Bills and reminders" Margin="0" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding AddLabel}" IsVisible="{Binding CanAdd}" Command="{Binding OpenAddCommand}" CornerRadius="14" />
+      </Grid>
       <ListBox Classes="seg" ItemsSource="{Binding Sections}" SelectedItem="{Binding SelectedSection}" AutomationProperties.Name="Section" />
     </StackPanel>
 
-    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" Margin="0,0,0,12">
-      <StackPanel Spacing="4" IsVisible="{Binding !ShowsForm}">
-        <TextBlock Classes="fieldlabel" Text="Due within (days)" />
-        <TextBox Text="{Binding DueWithinDaysText}" Width="90" AutomationProperties.Name="Due within days" />
-      </StackPanel>
-      <StackPanel Spacing="4">
-        <TextBlock Classes="fieldlabel" Text="Paid from (for entries)" />
-        <c:AccountPicker ItemsSource="{Binding MoneyAccounts}" SelectedItem="{Binding PayFrom}" Width="240" AutomationProperties.Name="Paid from" />
-      </StackPanel>
-      <StackPanel Spacing="4">
-        <TextBlock Classes="fieldlabel" Text="Amount paid" />
-        <TextBox Text="{Binding PayAmountText}" Width="140" PlaceholderText="Full amount" AutomationProperties.Name="Amount paid" />
-      </StackPanel>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" Margin="0,0,0,12" IsVisible="{Binding IsDueSection}">
+      <TextBlock Classes="fieldlabel" Text="Show what is due within" Margin="0" VerticalAlignment="Center" />
+      <TextBox Text="{Binding DueWithinDaysText}" Width="64" AutomationProperties.Name="Due within days" />
+      <TextBlock Classes="fieldlabel" Text="days" Margin="0" VerticalAlignment="Center" />
     </StackPanel>
 
-    <Grid Grid.Row="2" ColumnDefinitions="*,320" ColumnSpacing="16">
-      <Border Classes="card" Padding="0" Grid.ColumnSpan="{Binding ListSpan}">
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+      <Border Classes="card" Padding="0" VerticalAlignment="Top">
         <Grid>
           <TextBlock Classes="muted" Text="{Binding EmptyText}" Margin="16" IsVisible="{Binding !HasRows}" />
           <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -39,20 +34,27 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:PlannerRow">
                   <Border BorderBrush="{DynamicResource VaDivider}" BorderThickness="0,0,0,1" Padding="8,8">
-                    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="12">
                       <StackPanel Spacing="2" VerticalAlignment="Center">
                         <TextBlock Classes="rowtitle" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="caption muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
                       <TextBlock Grid.Column="1" Text="{Binding When}" Classes.error="{Binding IsOverdue}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Amount}" MinWidth="90" TextAlignment="Right" VerticalAlignment="Center" />
-                      <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
-                        <Button Content="{Binding MarkLabel}" IsVisible="{Binding CanMark}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).MarkCommand}" CommandParameter="{Binding}" ToolTip.Tip="Mark it without making an entry in the books" />
-                        <Button Content="Make entry" IsVisible="{Binding CanEntry}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).MakeEntryCommand}" CommandParameter="{Binding}" ToolTip.Tip="Open a voucher to review and post; posting marks it paid" />
-                        <Button Classes="ghost" Content="Undo payment" IsVisible="{Binding CanUndo}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).UndoCommand}" CommandParameter="{Binding}" ToolTip.Tip="Take back the last instalment recorded" />
-                        <Button Classes="ghost" Content="Edit" IsVisible="{Binding CanEdit}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).EditCommand}" CommandParameter="{Binding}" />
-                        <Button Classes="danger" Content="Delete" IsVisible="{Binding CanEdit}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).DeleteCommand}" CommandParameter="{Binding}" />
-                      </StackPanel>
+                      <Panel Grid.Column="3" Width="86">
+                        <Button Content="{Binding MarkLabel}" HorizontalAlignment="Right" IsVisible="{Binding CanMark}" Command="{Binding $parent[UserControl].((vm:PlannerViewModel)DataContext).ActCommand}" CommandParameter="{Binding}" />
+                      </Panel>
+                      <Button Grid.Column="4" Classes="rowmenu" VerticalAlignment="Center" AutomationProperties.Name="More actions" ToolTip.Tip="More actions">
+                        <Viewbox Width="15" Height="15"><Path Data="{x:Static local:NavIcons.RowMenu}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                        <Button.Flyout>
+                          <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuItem Header="Make entry" IsVisible="{Binding CanEntry}" Click="OnMakeEntry" />
+                            <MenuItem Header="Edit" IsVisible="{Binding CanEdit}" Click="OnEdit" />
+                            <MenuItem Header="Undo last payment" IsVisible="{Binding CanUndo}" Click="OnUndo" />
+                            <MenuItem Header="Delete…" IsVisible="{Binding CanEdit}" Click="OnDelete" Foreground="{DynamicResource VaNegative}" />
+                          </MenuFlyout>
+                        </Button.Flyout>
+                      </Button>
                     </Grid>
                   </Border>
                 </DataTemplate>
@@ -62,10 +64,21 @@
         </Grid>
       </Border>
 
-      <Border Grid.Column="1" Classes="card" IsVisible="{Binding ShowsForm}" VerticalAlignment="Top">
-        <ScrollViewer>
-          <StackPanel Spacing="10" Margin="16">
-            <TextBlock Classes="h2" Text="{Binding FormTitle}" />
+      <!-- Setup form: labels above, Save pinned at the bottom. -->
+      <Border Grid.Column="1" Classes="sidepanel" IsVisible="{Binding ShowsForm}">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+            <TextBlock Classes="panelname" Text="{Binding FormTitle}" />
+            <Button Grid.Column="1" Classes="ghost close" Content="✕" Command="{Binding CloseFormCommand}" ToolTip.Tip="Close" AutomationProperties.Name="Close the form" />
+          </Grid>
+          <Border DockPanel.Dock="Bottom" Classes="sheetfoot">
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Button Content="Cancel" Command="{Binding CloseFormCommand}" />
+              <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save" Command="{Binding SaveCommand}" CornerRadius="14" />
+            </StackPanel>
+          </Border>
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="10" Margin="0,0,8,8">
             <ListBox Classes="seg" ItemsSource="{Binding CardFormKinds}" SelectedItem="{Binding CardFormKind}" IsVisible="{Binding ShowsCardKind}" AutomationProperties.Name="What to add" />
             <StackPanel Spacing="4" IsVisible="{Binding ShowsCardPicker}">
               <TextBlock Classes="fieldlabel" Text="Card" />
@@ -128,15 +141,53 @@
               <TextBlock Classes="fieldlabel" Text="Notes" />
               <TextBox Text="{Binding FormNotes}" AcceptsReturn="True" Height="56" TextWrapping="Wrap" AutomationProperties.Name="Notes" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save" Command="{Binding SaveCommand}" />
-              <Button Classes="ghost" Content="Clear" Command="{Binding ClearFormCommand}" />
             </StackPanel>
-          </StackPanel>
-        </ScrollViewer>
+          </ScrollViewer>
+        </DockPanel>
       </Border>
     </Grid>
 
     <TextBlock Grid.Row="3" Margin="0,12,0,0" Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
   </Grid>
+  <Panel Classes="modal" IsVisible="{Binding IsPaying}">
+    <Border Classes="dim" />
+    <Border Classes="dialog">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="panelname" Text="{Binding PayTitle}" />
+        <StackPanel Spacing="4">
+          <TextBlock Classes="fieldlabel" Text="Amount" />
+          <TextBox Text="{Binding PayAmountText}" PlaceholderText="Full amount" AutomationProperties.Name="Amount paid" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="fieldlabel" Text="Date" />
+          <TextBox Text="{Binding PayDateText}" PlaceholderText="dd/mm/yyyy" AutomationProperties.Name="Date paid" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+          <TextBlock Classes="fieldlabel" Text="Bank or cash account (for the entry)" />
+          <c:AccountPicker ItemsSource="{Binding MoneyAccounts}" SelectedItem="{Binding PayFrom}" HorizontalAlignment="Stretch" AutomationProperties.Name="Bank or cash account" />
+        </StackPanel>
+        <TextBlock Classes="error" Text="{Binding Status}" IsVisible="{Binding StatusIsError}" TextWrapping="Wrap" />
+        <TextBlock Classes="caption" Text="Make entry records it in the books. Mark only does not." TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+          <Button Classes="ghost" Content="Cancel" Command="{Binding ClosePayCommand}" />
+          <Button Grid.Column="2" Content="Mark only" Command="{Binding MarkCommand}" CommandParameter="{Binding Paying}" />
+          <Button Grid.Column="3" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Make entry" Command="{Binding MakeEntryCommand}" CommandParameter="{Binding Paying}" CornerRadius="14" />
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Panel>
+  <Panel Classes="modal" IsVisible="{Binding IsDeleting}">
+    <Border Classes="dim" />
+    <Border Classes="dialog">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="panelname" Text="{Binding DeleteTitle}" />
+        <TextBlock Classes="muted" Text="Entries already posted in the books are not touched. This cannot be undone." TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Keep it" Command="{Binding CancelDeleteCommand}" />
+          <Button Classes="confirmfill" Content="Delete" Command="{Binding ConfirmDeleteCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Panel>
+  </Panel>
 </UserControl>

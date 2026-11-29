@@ -111,6 +111,34 @@ public class ScreenTests
         vm.Accounts.ToggleActiveCommand.Execute(null);
         Save("accounts-confirm");
         vm.Accounts.Selected = null;
+        vm.Accounts.OpenAddCommand.Execute(null);
+        Save("accounts-add");
+        vm.Accounts.ClosePanelCommand.Execute(null);
+
+        vm.SelectedPage = vm.VoucherList;
+        vm.VoucherList.Selected = vm.VoucherList.Rows.First();
+        vm.VoucherList.AskVoidCommand.Execute(null);
+        Save("entries-cancel");
+        vm.VoucherList.CancelVoidCommand.Execute(null);
+
+        vm.SelectedPage = vm.Planner;
+        vm.Planner.OpenPayCommand.Execute(vm.Planner.Rows.First(r => r.CanEntry));
+        Save("bills-pay");
+        vm.Planner.ClosePayCommand.Execute(null);
+        vm.Planner.SelectedSection = vm.Planner.Sections[2];
+        vm.Planner.OpenAddCommand.Execute(null);
+        Save("bills-add-loan");
+        vm.Planner.SelectedSection = vm.Planner.Sections[0];
+
+        vm.SelectedPage = vm.Groups;
+        vm.Groups.OpenAddCommand.Execute(null);
+        Save("categories-add");
+        vm.Groups.ClosePanelCommand.Execute(null);
+
+        vm.SelectedPage = vm.Budgets;
+        vm.Budgets.OpenAddCommand.Execute(null);
+        Save("budgets-add");
+        vm.Budgets.ClosePanelCommand.Execute(null);
 
         // PIN lock page without and with a PIN, then the lock screen after a wrong PIN, in both themes.
         void SavePin(string suffix)

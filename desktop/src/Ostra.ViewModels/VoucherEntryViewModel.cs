@@ -221,7 +221,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         Recalculate();
         Ok(amendId is null
             ? "Copied. Check the date and amounts, then post."
-            : "Editing. Posting voids the original and posts this as a new number.");
+            : "Editing. Posting cancels the original and posts this as a new number.");
     }
 
     partial void OnTypeChanged(Option<VoucherType> value) => Relayout();
@@ -496,7 +496,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
 
         string message = amending is null
             ? $"Posted {posted!.Number}."
-            : $"Posted {posted!.Number}. The original is now void.";
+            : $"Posted {posted!.Number}. The original is now cancelled.";
         Reset();
         foreach (EntryLineViewModel l in Lines)
         {

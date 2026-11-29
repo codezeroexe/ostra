@@ -77,8 +77,8 @@
               <TextBox Text="{Binding AmountText}" AutomationProperties.Name="Amount" />
             </StackPanel>
             <StackPanel Spacing="4">
-              <TextBlock Classes="fieldlabel" Text="Narration" />
-              <TextBox Text="{Binding Narration}" AutomationProperties.Name="Narration" />
+              <TextBlock Classes="fieldlabel" Text="Note" />
+              <TextBox Text="{Binding Narration}" AutomationProperties.Name="Note" />
             </StackPanel>
 
             <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">

@@ -9,8 +9,11 @@
     <StackPanel Margin="0,0,0,24">
       <StackPanel Orientation="Horizontal" Spacing="8">
         <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageClose}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-        <TextBlock Classes="h1" Text="{Binding Heading}" Margin="0" VerticalAlignment="Center" />
+        <TextBlock Classes="h1" Text="Close the year" Margin="0" VerticalAlignment="Center" />
       </StackPanel>
+      <TextBlock Classes="caption" Text="{Binding Heading}" Margin="0,6,0,0" />
+      <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,4,0,0"
+                 Text="1. Preview the year.  2. Check the result.  3. Close it: income and expense move to Capital and balances carry into the next year." />
 
       <TextBlock Classes="h2" Text="Financial year" />
       <Border Classes="card">

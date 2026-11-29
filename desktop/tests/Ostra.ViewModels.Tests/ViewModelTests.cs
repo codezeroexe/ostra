@@ -328,7 +328,7 @@ public class VoucherEntryTests
 public class RegisterTests
 {
     [Fact]
-    public void Void_needs_a_reason_and_confirmation_and_uses_one_word_for_it()
+    public void Cancelling_an_entry_needs_a_reason_and_confirmation()
     {
         using Books books = Helpers.NewBooks();
         books.Fund();
@@ -337,12 +337,15 @@ public class RegisterTests
         list.Refresh();
         list.Selected = list.Rows.Single(r => r.Number == v.Number);
         list.AskVoidCommand.Execute(null);
-        Assert.True(list.StatusIsError);
-        Assert.Contains("voiding", list.Status, StringComparison.Ordinal);
-        list.VoidReason = "Duplicate";
-        list.AskVoidCommand.Execute(null);
         Assert.True(list.IsConfirmingVoid);
-        Assert.Equal("Void PMT/2026-27/00001 (₹50,000.00)? It stays in the register marked void, and balances update.", list.ConfirmVoidText);
+        Assert.Equal("PMT/2026-27/00001 (₹50,000.00) stays in the list marked cancelled, and balances update.", list.ConfirmVoidText);
+
+        // Without a reason the dialog stays open and says so.
+        list.ConfirmVoidCommand.Execute(null);
+        Assert.True(list.StatusIsError);
+        Assert.True(list.IsConfirmingVoid);
+
+        list.VoidReason = "Duplicate";
         list.ConfirmVoidCommand.Execute(null);
         Assert.Equal(VoucherStatus.Void, books.Vouchers.Get(v.Id).Status);
         Assert.DoesNotContain(list.Rows, r => r.Number == v.Number);

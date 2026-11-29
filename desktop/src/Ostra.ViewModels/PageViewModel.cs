@@ -12,6 +12,9 @@ public abstract partial class PageViewModel : ObservableObject
 
     public string Title { get; }
 
+    /// <summary>True on the pages that show the New entry button at the top right.</summary>
+    public virtual bool ShowsNewEntry => false;
+
     /// <summary>A count shown beside the page in the sidebar. Empty shows nothing.</summary>
     [ObservableProperty]
     private string _badge = string.Empty;
