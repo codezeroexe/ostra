@@ -132,7 +132,7 @@ public sealed partial class DashboardViewModel : PageViewModel
             TopExpenses = Array.Empty<CategoryPoint>();
             HasData = false;
             ShownYear = $"FY {(ViewYear ?? current).Label}";
-            ShowsOtherYear = ViewYear is not null;
+            ShowsOtherYear = false;
             Summary = $"Nothing posted in {(ViewYear ?? current).Label} yet.";
         }
         else
@@ -186,7 +186,7 @@ public sealed partial class DashboardViewModel : PageViewModel
             TopExpensesTotal = Money.FromRupees(total).ToDisplayString();
             HasData = true;
             ShownYear = $"FY {shown.Label}";
-            ShowsOtherYear = shown.Year != current;
+            ShowsOtherYear = ViewYear is null && shown.Year != current;
             int count = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id)).Count;
             Summary = shown.Year == current
                 ? $"{count} {(count == 1 ? "entry" : "entries")} posted."

@@ -759,6 +759,9 @@ public class ShellTests
         main.SelectedYear = now;
         Assert.Equal(string.Empty, main.VoucherList.FromText);
         Assert.Equal(now, main.Budgets.Year);
+
+        main.Budgets.Year = now.Next;
+        Assert.Equal(now.Next, main.SelectedYear);
     }
 
     [Fact]

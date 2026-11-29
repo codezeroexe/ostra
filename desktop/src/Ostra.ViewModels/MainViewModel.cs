@@ -55,6 +55,19 @@ public sealed partial class MainViewModel : ObservableObject
         _behindPage = Dashboard;
         _selectedYear = FiscalYear.For(books.Clock.Today);
         LoadBookYears();
+        // Budgets has its own year picker; the sidebar follows it so the two never disagree.
+        Budgets.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(BudgetsViewModel.Year) && Budgets.Year is FiscalYear picked && picked != SelectedYear)
+            {
+                if (!BookYears.Contains(picked))
+                {
+                    BookYears.Insert(BookYears.Count(y => y.StartYear > picked.StartYear), picked);
+                }
+
+                SelectedYear = picked;
+            }
+        };
         Palette = new CommandPaletteViewModel(BuildCommands);
         Tick();
     }
