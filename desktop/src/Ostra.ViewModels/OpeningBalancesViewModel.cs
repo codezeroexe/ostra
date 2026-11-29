@@ -110,6 +110,16 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         BooksBeginText = DateInput.ToDisplay(summary.OpeningDate);
         Heading = $"Starting balances as on {DateInput.ToDisplay(summary.OpeningDate)}";
         var byAccount = summary.Balances.ToDictionary(b => b.AccountId);
+
+        // A carried forward year has no typed amounts: they are the lines of the opening entry.
+        if (summary.CarriedForward && summary.Voucher is Voucher carried)
+        {
+            byAccount = carried.Lines.GroupBy(l => l.AccountId).ToDictionary(g => g.Key, g =>
+            {
+                long net = g.Sum(l => l.Debit.Paise - l.Credit.Paise);
+                return new OpeningBalance(g.Key, 0, new Money(Math.Abs(net)), net < 0 ? Side.Cr : Side.Dr);
+            });
+        }
         var groupsById = _books.Accounts.ListGroups().ToDictionary(g => g.Id);
         bool incomeExpense = _books.Openings.AllowsIncomeAndExpense(fy);
 
@@ -296,7 +306,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
     {
         VoucherInfo = (s.Voucher, s.HasUnpostedChanges) switch
         {
-            (Voucher v, _) when s.CarriedForward => $"Carried forward from the close the year of {s.Year.Previous.Label} as {v.Number}. Reopen {s.Year.Previous.Label} to change it.",
+            (Voucher v, _) when s.CarriedForward => $"Carried forward from closing {s.Year.Previous.Label}, as {v.Number}. To change these, reopen {s.Year.Previous.Label}.",
             (null, false) => "Nothing entered yet.",
             (null, true) => "Draft saved. Not posted yet.",
             (Voucher v, true) => $"Last posted as {v.Number}. Changes since then are not posted yet.",

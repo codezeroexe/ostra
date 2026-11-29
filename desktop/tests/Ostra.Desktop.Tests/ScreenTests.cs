@@ -337,6 +337,51 @@ public class ScreenTests
         window.Close();
     }
 
+    /// <summary>Close the year with a finished year: the result, the confirmation and the closed state.</summary>
+    [AvaloniaFact]
+    public void Close_the_year_renders_each_step()
+    {
+        using Books books = Books.OpenInMemory(new FixedClock(new DateTime(2026, 11, 26, 10, 0, 0, DateTimeKind.Utc)));
+        long Id(string code) => books.Accounts.FindAccountByCode(code)!.Id;
+        books.Vouchers.Post(VoucherDraft.New(VoucherType.RCT, new DateOnly(2025, 6, 1), "Pension",
+            DraftLine.Dr(Id("1101"), Money.FromRupees(480000), PaymentMode.Bank), DraftLine.Cr(Id("4002"), Money.FromRupees(480000))));
+        books.Vouchers.Post(VoucherDraft.New(VoucherType.PMT, new DateOnly(2025, 9, 1), "Household",
+            DraftLine.Dr(Id("5102"), Money.FromRupees(210000)), DraftLine.Cr(Id("1101"), Money.FromRupees(210000), PaymentMode.Upi)));
+        var vm = new MainViewModel(books);
+        var window = new MainWindow { DataContext = vm, Width = 1090, Height = 600 };
+        window.Show();
+        vm.SelectedPage = vm.YearEnd;
+        Assert.True(vm.YearEnd.CanClose);
+
+        string? dir = Environment.GetEnvironmentVariable("OSTRA_SCREENSHOTS");
+        void Save(string name)
+        {
+            Dispatcher.UIThread.RunJobs();
+            var frame = window.CaptureRenderedFrame();
+            if (dir is not null)
+            {
+                Directory.CreateDirectory(dir);
+                frame!.Save(Path.Combine(dir, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            }
+        }
+
+        Save("year-open");
+        vm.YearEnd.AskCloseCommand.Execute(null);
+        Thread.Sleep(320);
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick(2);
+        Save("year-confirm");
+        vm.YearEnd.ConfirmActionCommand.Execute(null);
+        Assert.True(vm.YearEnd.IsClosed);
+        Save("year-closed");
+
+        // Starting balances for the next year are carried forward, with the way back to this screen.
+        vm.SelectedPage = vm.Openings;
+        Assert.True(vm.Openings.IsCarriedForward);
+        Save("year-carried-forward");
+        Assert.Equal("₹2,70,000.00", vm.Openings.DebitTotal);
+        window.Close();
+    }
+
     /// <summary>F7: a whole voucher can be keyed without the mouse.</summary>
     [AvaloniaFact]
     public void Voucher_entry_is_keyboard_only()

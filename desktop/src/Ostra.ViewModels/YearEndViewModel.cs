@@ -32,6 +32,26 @@ public sealed partial class YearEndViewModel : PageViewModel
     [ObservableProperty]
     private string _yearLabel;
 
+    /// <summary>The years offered in the picker, newest first.</summary>
+    public IReadOnlyList<string> Years
+    {
+        get
+        {
+            int now = FiscalYear.For(_books.Clock.Today).StartYear;
+            return Enumerable.Range(0, 10).Select(i => new FiscalYear(now - i).Label).ToList();
+        }
+    }
+
+    /// <summary>The one figure that matters, in plain words.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasHeadline))]
+    private string _headline = string.Empty;
+
+    [ObservableProperty]
+    private string _headlineDetail = string.Empty;
+
+    public bool HasHeadline => Headline.Length > 0;
+
     [ObservableProperty]
     private string _heading = "Close the year";
 
@@ -111,6 +131,16 @@ public sealed partial class YearEndViewModel : PageViewModel
             ? string.Empty
             : $"{(p.IsDeficit ? "Deficit" : "Surplus")} {p.Surplus.Abs().ToDisplayString()}. " +
               $"Capital goes from {p.CapitalBefore.ToDisplayString()} {p.CapitalBeforeSide} to {p.CapitalAfter.ToDisplayString()} {p.CapitalAfterSide}.";
+        Headline = p.IsClosed || !p.CanClose
+            ? string.Empty
+            : p.IsDeficit
+                ? $"You spent {p.Surplus.Abs().ToDisplayString()} more than you received"
+                : $"You saved {p.Surplus.Abs().ToDisplayString()}";
+        string Worth(Money amount, Side side) => (side == Side.Dr && !amount.IsZero ? "-" : string.Empty) + amount.ToDisplayString();
+        HeadlineDetail = Headline.Length == 0
+            ? string.Empty
+            : $"Capital goes from {Worth(p.CapitalBefore, p.CapitalBeforeSide)} to {Worth(p.CapitalAfter, p.CapitalAfterSide)}. " +
+              $"{p.CarryForward.Count} balances move to {fy.Next.Label}.";
         StateText = p.IsClosed
             ? $"Closed. Closing entry {p.ClosingVoucher?.Number ?? "(none needed)"}, balances carried forward as {p.OpeningVoucher?.Number ?? "(none)"}."
             : p.CanClose ? "Open. Nothing is written until you confirm." : "Open.";
