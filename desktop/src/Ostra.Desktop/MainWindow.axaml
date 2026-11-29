@@ -104,24 +104,47 @@
                     VerticalAlignment="Center" ToolTip.Tip="Lock Ostra" />
           </StackPanel>
         </Border>
-        <ListBox x:Name="NavList" Classes="nav" ItemsSource="{Binding NavPages}" SelectedItem="{Binding NavSelection}" Background="Transparent" Padding="0">
-          <ListBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:PageViewModel">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <Viewbox Width="15" Height="15" VerticalAlignment="Center">
-                  <Path Data="{Binding Title, Converter={x:Static local:NavIcons.ForTitle}}"
-                        Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.6" Opacity="0.85"
-                        StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
-                </Viewbox>
-                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
-                <Border Background="{DynamicResource VaRaised}" CornerRadius="8" Padding="6,0" VerticalAlignment="Center"
-                        IsVisible="{Binding Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                  <TextBlock Classes="mono" FontSize="11" Text="{Binding Badge}" />
-                </Border>
-              </StackPanel>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+        <ScrollViewer>
+          <StackPanel>
+            <ListBox x:Name="NavList" Classes="nav" ItemsSource="{Binding NavPages}" SelectedItem="{Binding NavSelection}" Background="Transparent" Padding="0">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PageViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                      <Path Data="{Binding Title, Converter={x:Static local:NavIcons.ForTitle}}"
+                            Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.6" Opacity="0.85"
+                            StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+                    </Viewbox>
+                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource VaRaised}" CornerRadius="8" Padding="6,0" VerticalAlignment="Center"
+                            IsVisible="{Binding Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <TextBlock Classes="mono" FontSize="11" Text="{Binding Badge}" />
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Classes="caption muted" Text="Books" Margin="10,12,0,4" />
+            <ListBox x:Name="BookList" Classes="nav" ItemsSource="{Binding BookPages}" SelectedItem="{Binding BookSelection}" Background="Transparent" Padding="0">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PageViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                      <Path Data="{Binding Title, Converter={x:Static local:NavIcons.ForTitle}}"
+                            Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.6" Opacity="0.85"
+                            StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+                    </Viewbox>
+                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource VaRaised}" CornerRadius="8" Padding="6,0" VerticalAlignment="Center"
+                            IsVisible="{Binding Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <TextBlock Classes="mono" FontSize="11" Text="{Binding Badge}" />
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </ScrollViewer>
       </DockPanel>
 
       <!-- Content card -->
@@ -137,14 +160,6 @@
               <ScrollViewer>
                 <StackPanel Spacing="2">
                   <TextBlock Text="Settings" FontSize="17" FontWeight="SemiBold" Margin="10,0,0,6" />
-                  <TextBlock Classes="caption" Text="Books" Margin="10,10,0,2" />
-                  <ListBox Classes="nav" ItemsSource="{Binding BookSettings}" SelectedItem="{Binding SettingsSelection}" Background="Transparent" Padding="0">
-                    <ListBox.ItemTemplate>
-                      <DataTemplate x:DataType="vm:PageViewModel">
-                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
-                      </DataTemplate>
-                    </ListBox.ItemTemplate>
-                  </ListBox>
                   <TextBlock Classes="caption" Text="App" Margin="10,10,0,2" />
                   <Button Classes="ghost" Content="Show hints" Command="{Binding ShowHintsCommand}" HorizontalAlignment="Stretch"
                           HorizontalContentAlignment="Left" Padding="12,0" Height="28" CornerRadius="8"
@@ -161,7 +176,7 @@
               </ScrollViewer>
             </Border>
             <Panel>
-              <ContentControl Content="{Binding ContentPage}" Margin="24,16" />
+              <ContentControl Content="{Binding ContentPage}" Margin="24,16" ClipToBounds="False" />
               <Button x:Name="NewButton" Theme="{DynamicResource SolidButton}" Classes="Primary" HorizontalAlignment="Right" VerticalAlignment="Top"
                       Margin="0,16,24,0" Height="28" CornerRadius="14" IsVisible="{Binding ContentPage.ShowsNewEntry}"
                       Command="{Binding NewVoucherCommand}" ToolTip.Tip="New entry (Ctrl+N)" AutomationProperties.Name="New entry, Ctrl+N">
@@ -190,7 +205,7 @@
 
     <!-- New voucher dialog (reference §12): over the current page, light dim, one primary action. -->
     <Grid Grid.RowSpan="2" IsVisible="{Binding IsEntryOpen}">
-      <Border Background="{DynamicResource VaDim}" PointerPressed="DimPressed" />
+      <Border Background="{DynamicResource VaDim}" Margin="0,-32,0,0" PointerPressed="DimPressed" />
       <Border Classes="dialog" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,16" MaxWidth="980" Padding="22,14">
         <Panel>
           <ContentControl Content="{Binding Entry}" />
@@ -218,9 +233,12 @@
       </Border>
     </Canvas>
 
-    <!-- Command palette (reference §11): upper third, no dim. -->
+    <!-- Behind an open drop-down menu. The menu closes itself on an outside click. -->
+    <Border x:Name="MenuDim" Grid.RowSpan="2" Margin="0,-32,0,0" Background="{DynamicResource VaDim}" IsHitTestVisible="False" IsVisible="False" />
+
+    <!-- Command palette (reference §11): upper third, over a dim. -->
     <Grid Grid.RowSpan="2" IsVisible="{Binding Palette.IsOpen}">
-      <Border Background="Transparent" PointerPressed="PaletteDimPressed" />
+      <Border Background="{DynamicResource VaDim}" Margin="0,-32,0,0" PointerPressed="PaletteDimPressed" />
       <Border Classes="popover" Width="520" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,110,0,0">
         <StackPanel>
           <Grid ColumnDefinitions="*,Auto" Margin="14,0">

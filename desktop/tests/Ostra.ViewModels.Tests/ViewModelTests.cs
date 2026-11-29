@@ -754,7 +754,7 @@ public class ShellTests
         main.NewVoucherCommand.Execute(null);
         Assert.True(main.IsEntryOpen);
         Assert.Same(main.Accounts, main.ContentPage);
-        Assert.Same(main.Accounts, main.SettingsSelection);
+        Assert.Same(main.Accounts, main.BookSelection);
 
         main.CloseEntryCommand.Execute(null);
         Assert.False(main.IsEntryOpen);

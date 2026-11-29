@@ -15,15 +15,15 @@ public class ShellViewModelTests
 
         main.OpenSettingsCommand.Execute(null);
         Assert.True(main.IsSettings);
-        Assert.Same(main.Accounts, main.SettingsSelection);
+        Assert.Same(main.Audit, main.SettingsSelection);
         Assert.Null(main.NavSelection);
 
-        main.SettingsSelection = main.Audit;
+        main.SettingsSelection = main.PinPage;
         main.SettingsSelection = null;
         main.SelectedPage = main.Dashboard;
         Assert.False(main.IsSettings);
         main.OpenSettingsCommand.Execute(null);
-        Assert.Same(main.Audit, main.ContentPage);
+        Assert.Same(main.PinPage, main.ContentPage);
     }
 
     [Fact]

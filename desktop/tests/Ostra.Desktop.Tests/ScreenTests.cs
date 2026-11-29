@@ -317,7 +317,7 @@ public class ScreenTests
         SaveHints(string.Empty);
         window.Width = 1090;
         window.Height = 600;
-        foreach (PageViewModel page in vm.BookSettings.Concat(vm.SafetySettings))
+        foreach (PageViewModel page in vm.BookPages.Concat(vm.SafetySettings))
         {
             vm.SelectedPage = page;
             Save("small-" + page.Title.Replace(' ', '-').ToLowerInvariant());
@@ -378,6 +378,8 @@ public class ScreenTests
         }
 
         Save("year-confirm");
+        var hit = window.InputHitTest(new Avalonia.Point(40, 200)) as Control;
+        Assert.True(hit?.Classes.Contains("dim"), hit?.ToString());
         vm.YearEnd.ConfirmActionCommand.Execute(null);
         Assert.True(vm.YearEnd.IsClosed);
         Save("year-closed");
@@ -387,6 +389,18 @@ public class ScreenTests
         Assert.True(vm.Openings.IsCarriedForward);
         Save("year-carried-forward");
         Assert.Equal("₹2,70,000.00", vm.Openings.DebitTotal);
+        // A row's drop-down menu dims the window too.
+        vm.SelectedPage = vm.Accounts;
+        Dispatcher.UIThread.RunJobs();
+        var more = window.GetVisualDescendants().OfType<Button>().First(b => b.Flyout is MenuFlyout && b.IsEffectivelyVisible);
+        var dim = window.FindControl<Border>("MenuDim")!;
+        more.Flyout!.ShowAt(more);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(dim.IsVisible);
+        Save("accounts-menu");
+        more.Flyout.Hide();
+        Assert.False(dim.IsVisible);
+
         window.Close();
     }
 

@@ -25,14 +25,15 @@ public sealed partial class MainViewModel
         new("bills", "Bills and reminders", "Loan instalments, card bills and anything else that falls due."),
         new("budgets", "Budgets", "Set a limit and get a warning as you get close."),
         new("theme", "Light or dark", "Switch any time. Ostra remembers your choice."),
-        new("settings", "Settings", "Accounts, categories, PIN lock, backups, and these hints again."),
+        new("settings", "Settings", "Audit trail, PIN lock, and these hints again."),
     ];
 
-    public ObservableCollection<PageViewModel> BookSettings { get; private set; } = [];
+    /// <summary>The bookkeeping screens, listed in the sidebar under the everyday pages.</summary>
+    public ObservableCollection<PageViewModel> BookPages { get; private set; } = [];
 
     public ObservableCollection<PageViewModel> SafetySettings { get; private set; } = [];
 
-    private IEnumerable<PageViewModel> SettingsPages => BookSettings.Concat(SafetySettings);
+    private IEnumerable<PageViewModel> SettingsPages => SafetySettings;
 
     /// <summary>The main area shows a settings screen, with the settings list beside it.</summary>
     public bool IsSettings => SettingsPages.Contains(ContentPage);
@@ -51,7 +52,7 @@ public sealed partial class MainViewModel
     }
 
     [RelayCommand]
-    private void OpenSettings() => SelectedPage = _lastSettingsPage ?? BookSettings[0];
+    private void OpenSettings() => SelectedPage = _lastSettingsPage ?? SafetySettings[0];
 
     [ObservableProperty]
     private bool _isDark;
@@ -138,8 +139,8 @@ public sealed partial class MainViewModel
 
     private void InitShell()
     {
-        BookSettings = [Accounts, Groups, Openings, YearEnd];
-        SafetySettings = [Audit, PinPage, Backup];
+        BookPages = [Accounts, Groups, Openings, YearEnd, Backup];
+        SafetySettings = [Audit, PinPage];
         IsDark = _books.Settings.Get(ThemeKey) != "light";
     }
 }

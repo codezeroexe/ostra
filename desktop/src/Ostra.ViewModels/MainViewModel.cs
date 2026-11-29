@@ -83,7 +83,20 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The sidebar's selection. Choosing a page there closes the New voucher dialog.</summary>
     public PageViewModel? NavSelection
     {
-        get => IsSettings ? null : ContentPage == Import ? VoucherList : ContentPage == ConnectPhone ? PhoneInbox : ContentPage;
+        get => IsSettings || BookPages.Contains(ContentPage) ? null : ContentPage == Import ? VoucherList : ContentPage == ConnectPhone ? PhoneInbox : ContentPage;
+        set
+        {
+            if (value is not null)
+            {
+                SelectedPage = value;
+            }
+        }
+    }
+
+    /// <summary>The second sidebar list's selection. Each list ignores the null it gets when the other holds the page.</summary>
+    public PageViewModel? BookSelection
+    {
+        get => BookPages.Contains(ContentPage) ? ContentPage : null;
         set
         {
             if (value is not null)
@@ -114,7 +127,7 @@ public sealed partial class MainViewModel : ObservableObject
     private IEnumerable<PaletteCommand> BuildCommands()
     {
         yield return new PaletteCommand("New entry", "Ctrl+N", NewVoucher);
-        foreach (PageViewModel page in NavPages.Concat(SettingsPages))
+        foreach (PageViewModel page in NavPages.Concat(BookPages).Concat(SettingsPages))
         {
             yield return new PaletteCommand("Go to " + page.Title, string.Empty, () => SelectedPage = page);
         }
@@ -247,6 +260,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEntryOpen));
         OnPropertyChanged(nameof(ContentPage));
         OnPropertyChanged(nameof(NavSelection));
+        OnPropertyChanged(nameof(BookSelection));
         OnPropertyChanged(nameof(IsSettings));
         OnPropertyChanged(nameof(SettingsSelection));
         value.Refresh();

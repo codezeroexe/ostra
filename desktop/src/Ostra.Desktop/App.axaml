@@ -410,7 +410,11 @@
         </Animation>
       </Style.Animations>
     </Style>
-    <Style Selector="Panel.modal > Border.dim"><Setter Property="Background" Value="{DynamicResource VaDim}" /></Style>
+    <!-- Reaches past the page it sits in, so the sidebar and title bar dim too and cannot be clicked. -->
+    <Style Selector="Panel.modal > Border.dim">
+      <Setter Property="Background" Value="{DynamicResource VaDim}" />
+      <Setter Property="Margin" Value="-3000" />
+    </Style>
     <Style Selector="Panel.modal > Border.dialog">
       <Setter Property="Width" Value="400" />
       <Setter Property="Padding" Value="20" />

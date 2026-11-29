@@ -1,3 +1,4 @@
+using Avalonia.Controls.Primitives;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -11,6 +12,15 @@ namespace Ostra.Desktop;
 public partial class MainWindow : Window
 {
     private readonly DispatcherTimer _clock = new() { Interval = TimeSpan.FromSeconds(15) };
+
+    // Menus open in their own popup, so the window behind them is dimmed from here, for every menu at once.
+    static MainWindow() => FlyoutBase.IsOpenProperty.Changed.AddClassHandler<MenuFlyout>((menu, e) =>
+    {
+        if (menu.Target is { } target && TopLevel.GetTopLevel(target) is MainWindow window)
+        {
+            window.FindControl<Border>("MenuDim")!.IsVisible = e.GetNewValue<bool>();
+        }
+    });
 
     public MainWindow()
     {

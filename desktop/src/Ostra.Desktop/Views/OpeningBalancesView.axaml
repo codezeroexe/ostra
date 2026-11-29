@@ -2,7 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:Ostra.Desktop"
              xmlns:vm="using:Ostra.ViewModels"
-             x:Class="Ostra.Desktop.Views.OpeningBalancesView"
+             x:Class="Ostra.Desktop.Views.OpeningBalancesView" ClipToBounds="False"
              x:DataType="vm:OpeningBalancesViewModel">
   <Panel>
     <Grid RowDefinitions="Auto,*" RowSpacing="12">

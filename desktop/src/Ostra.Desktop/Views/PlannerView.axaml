@@ -4,7 +4,7 @@
              xmlns:local="using:Ostra.Desktop"
              xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:svc="using:Ostra.Core.Services"
-             x:Class="Ostra.Desktop.Views.PlannerView"
+             x:Class="Ostra.Desktop.Views.PlannerView" ClipToBounds="False"
              x:DataType="vm:PlannerViewModel">
   <Panel>
   <Grid RowDefinitions="Auto,Auto,*,Auto">
