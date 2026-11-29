@@ -34,9 +34,10 @@ Add expense.
 
 ## Release
 
-Pushing a tag such as `android-v0.1` runs `.github/workflows/android.yml`, which
-builds the APK and publishes it as a GitHub release. It can also be started by
-hand from the Actions tab, which only uploads the APK as a run artifact.
+`.github/workflows/android.yml` builds the APK on every push to `feat/android-app`
+that touches `android/`, and keeps it as a run artifact. Publishing a GitHub release
+(for example tag `android-v0.1` on that branch) runs it again and attaches the APK
+to the release.
 
 ## Status
 
@@ -44,3 +45,4 @@ hand from the Actions tab, which only uploads the APK as a run artifact.
 - The app module has not been compiled or run yet. It needs Google's Maven
   repository, which was not reachable where it was written.
 - Due and Settings follow the iPhone screens in PR 9.
+- QR scanning uses CameraX and ML Kit's bundled model, so it works without Google Play services.

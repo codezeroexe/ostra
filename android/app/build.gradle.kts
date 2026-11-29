@@ -73,6 +73,10 @@ dependencies {
     // HTTPS to the computer with the pinned certificate.
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
-    // The system QR scanner (Google Play services), like VisionKit's DataScannerViewController.
-    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+    // QR scanning built into the app, like VisionKit's DataScannerViewController: CameraX for
+    // the camera and ML Kit's bundled barcode model, so it needs no Google Play services.
+    implementation("androidx.camera:camera-camera2:1.4.1")
+    implementation("androidx.camera:camera-lifecycle:1.4.1")
+    implementation("androidx.camera:camera-view:1.4.1")
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
 }

@@ -2,6 +2,8 @@ package app.ostra.mobile.ui
 
 import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import androidx.core.content.ContextCompat
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -62,9 +64,6 @@ import androidx.compose.ui.unit.dp
 import app.ostra.core.PairingCode
 import app.ostra.core.SyncError
 import app.ostra.mobile.data.Store
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.launch
 
 @Composable
@@ -79,7 +78,9 @@ fun OnboardingView(store: Store) {
     var password by rememberSaveable { mutableStateOf("") }
     var problem by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    // Set when the system scanner can't run here (no Google Play services, say).
+    // Scanning shows the camera in the frame; noScanner swaps it for a paste field
+    // when there is no camera or the camera permission was refused.
+    var scanning by rememberSaveable { mutableStateOf(false) }
     var noScanner by rememberSaveable { mutableStateOf(false) }
     var pasted by rememberSaveable { mutableStateOf("") }
 
@@ -87,6 +88,7 @@ fun OnboardingView(store: Store) {
 
     fun go(to: Int) {
         problem = null
+        scanning = false
         step = to.coerceIn(0, 3)
     }
 
@@ -100,21 +102,37 @@ fun OnboardingView(store: Store) {
         }
     }
 
+    fun cameraless(why: String) {
+        scanning = false
+        noScanner = true
+        problem = why
+    }
+
+    val askCamera = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) scanning = true else cameraless("Ostra can't use the camera. Paste the code instead.")
+    }
+
     fun scan() {
-        val options = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
-        GmsBarcodeScanning.getClient(context, options).startScan()
-            .addOnSuccessListener { barcode -> barcode.rawValue?.let(::read) }
-            .addOnFailureListener {
-                noScanner = true
-                problem = "The camera scanner is not available here. Paste the code instead."
-            }
+        problem = null
+        when {
+            !context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) ->
+                cameraless("This phone has no camera. Paste the code instead.")
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED ->
+                scanning = true
+            else -> askCamera.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    fun scanned(text: String) {
+        if (PairingCode.parse(text.trim()) != null) scanning = false
+        read(text)
     }
 
     fun next() {
         problem = null
         when (step) {
             0 -> go(1)
-            1 -> if (noScanner) read(pasted) else scan()
+            1 -> if (noScanner) read(pasted) else if (!scanning) scan()
             2 -> {
                 val chosen = code ?: return go(1)
                 busy = true
@@ -152,15 +170,19 @@ fun OnboardingView(store: Store) {
             label = "step",
         ) { shown ->
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Content(shown, password, { password = it }, noScanner, pasted, { pasted = it })
+                Content(
+                    shown, password, { password = it }, noScanner, pasted, { pasted = it },
+                    scanning, ::scanned, { cameraless("The camera didn't start. Paste the code instead.") },
+                )
             }
         }
         problem?.let { Text(it, style = Type.callout, color = colors.neg) }
-        ProminentButton(::next, enabled = !busy && !(step == 2 && password.isEmpty())) {
+        ProminentButton(::next, enabled = !busy && !(step == 2 && password.isEmpty()) && !(step == 1 && scanning)) {
             if (busy) {
                 CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
             } else {
-                Text(listOf("Get started", "Scan code", "Pair", "Allow reminders")[step])
+                val scanLabel = if (noScanner) "Use code" else if (scanning) "Point at the code" else "Scan code"
+                Text(listOf("Get started", scanLabel, "Pair", "Allow reminders")[step])
             }
         }
         if (step > 0) {
@@ -178,6 +200,7 @@ fun OnboardingView(store: Store) {
 private fun ColumnScope.Content(
     step: Int, password: String, onPassword: (String) -> Unit,
     noScanner: Boolean, pasted: String, onPasted: (String) -> Unit,
+    scanning: Boolean, onScanned: (String) -> Unit, onCameraError: () -> Unit,
 ) {
     val colors = Theme.colors
     when (step) {
@@ -196,8 +219,13 @@ private fun ColumnScope.Content(
         }
         1 -> {
             Title("Scan the code on your computer", "In Ostra on the computer, open Settings, then Pair a phone.")
-            Box(Modifier.fillMaxWidth().padding(vertical = 30.dp).rise(2), contentAlignment = Alignment.Center) { ScanFrame() }
-            if (noScanner) Field(pasted, onPasted, "Paste the code (no camera here)", bordered = true)
+            Box(Modifier.fillMaxWidth().padding(vertical = 30.dp).rise(2), contentAlignment = Alignment.Center) {
+                if (scanning) {
+                    QrCamera(onScanned, onCameraError, Modifier.size(210.dp).clip(RoundedCornerShape(24.dp)))
+                }
+                ScanFrame()
+            }
+            if (noScanner) Field(pasted, onPasted, "Paste the code", bordered = true)
         }
         2 -> {
             Title("Enter your Ostra password", "The one set on the computer. Asked once.")
