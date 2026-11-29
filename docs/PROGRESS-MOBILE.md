@@ -8,7 +8,7 @@ Mock-up: docs/mobile-mockup.html (approved 2026-11-28). iOS first, Android after
 - [x] Offline outbox, pairing, Wi-Fi sync (checked against a stand-in server on the simulator), local notifications
 - [x] Simulator screenshots in light and dark; waiting for Zero to confirm they match
 - [ ] Due and Settings screens (need a mock-up first)
-- [ ] Android port
+- [ ] Android port: started in android/ (2026-11-29), all six screens including Due and Settings. Shared logic tested; app not yet compiled or run on a phone. See android/README.md.
 
 Run: `cd ios/OstraMobile && xcodegen generate`, then build the OstraMobile scheme. Launch with `-demo` for the mock-up's sample figures.
 
