@@ -1,11 +1,12 @@
 name: android
 
-# Runs only when started by hand or when an android-v* tag is pushed,
-# so ordinary pushes and pull requests use no Actions minutes.
+# Runs only when started by hand or when a tag is pushed, so ordinary pushes
+# and pull requests use no Actions minutes. An android-v* tag publishes a
+# release; an android-check-* tag only builds.
 on:
   workflow_dispatch:
   push:
-    tags: ["android-v*"]
+    tags: ["android-v*", "android-check-*"]
 
 permissions:
   contents: write
@@ -35,7 +36,7 @@ jobs:
           name: ostra-android
           path: ${{ env.APK }}
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/android-v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" "$APK" --title "Ostra for Android ${GITHUB_REF_NAME#android-}" --generate-notes --prerelease
