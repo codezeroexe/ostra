@@ -98,4 +98,24 @@ final class CoreTests: XCTestCase {
         let planned = ReminderPlan.notifications(for: many, now: date("2026-11-28T06:00:00Z"), calendar: ist)
         XCTAssertEqual(planned.count, 60)
     }
+
+    func testDueGroups() {
+        let items = [
+            Snapshot.Reminder(id: "Receipt:2:2026-12-01", kind: "Receipt", title: "Rent in", dueDate: "2026-12-01", amountPaise: 1_500_000),
+            Snapshot.Reminder(id: "EMI:3:2026-12-05", kind: "EMI", title: "Home loan", dueDate: "2026-12-05", amountPaise: 2_150_000),
+            Snapshot.Reminder(id: "Card:1:2026-11-25", kind: "Card", title: "HDFC bill", dueDate: "2026-11-25", amountPaise: 2_431_000),
+            Snapshot.Reminder(id: "Reminder:1:2026-11-28", kind: "Reminder", title: "Licence", dueDate: "2026-11-28", amountPaise: nil),
+            Snapshot.Reminder(id: "Payment:4:2026-12-04", kind: "Payment", title: "Power", dueDate: "2026-12-04", amountPaise: 180_000),
+            Snapshot.Reminder(id: "bad", kind: "Reminder", title: "No date", dueDate: "soon", amountPaise: nil),
+        ]
+        // 28 Nov, 18:05 in India.
+        let groups = DueList.groups(items, now: date("2026-11-28T12:35:00Z"), calendar: ist)
+        XCTAssertEqual(groups.map(\.title), ["Overdue", "This week", "Later"])
+        XCTAssertEqual(groups[0].items.map(\.title), ["HDFC bill"])
+        XCTAssertEqual(groups[1].items.map(\.title), ["Licence", "Rent in", "Power"])
+        XCTAssertEqual(groups[1].outPaise, 180_000)
+        XCTAssertEqual(groups[2].items.map(\.title), ["Home loan"])
+        XCTAssertTrue(DueList.groups([], now: date("2026-11-28T12:35:00Z"), calendar: ist).isEmpty)
+        XCTAssertEqual(DueList.label("Card"), "Card bill")
+    }
 }
