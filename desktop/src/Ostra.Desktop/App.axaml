@@ -18,6 +18,8 @@
     <DataTemplate DataType="vm:ReportsViewModel"><views:ReportsView /></DataTemplate>
     <DataTemplate DataType="vm:PlannerViewModel"><views:PlannerView /></DataTemplate>
     <DataTemplate DataType="vm:BudgetsViewModel"><views:BudgetsView /></DataTemplate>
+    <DataTemplate DataType="vm:PhoneInboxViewModel"><views:PhoneInboxView /></DataTemplate>
+    <DataTemplate DataType="vm:PhoneViewModel"><views:PhoneView /></DataTemplate>
   </Application.DataTemplates>
   <!-- Theme: Linear-derived structure (docs: /mnt/project-files/design-reference). Colours live in Themes/Light.axaml and
        Themes/Dark.axaml with identical keys; views use the Va* keys only. No gradients. -->

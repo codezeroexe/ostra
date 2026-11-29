@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ostra.Core;
 using Ostra.Core.Domain;
+using Ostra.Core.Sync;
 
 namespace Ostra.ViewModels;
 
@@ -12,9 +13,12 @@ public sealed partial class MainViewModel : ObservableObject
 {
     private readonly Books _books;
 
-    public MainViewModel(Books books, string? livePath = null)
+    /// <param name="sync">Phone sync over Wi-Fi; null where it is not available (tests, read-only books).</param>
+    /// <param name="post">Runs an action on the UI thread; sync events arrive on other threads.</param>
+    public MainViewModel(Books books, string? livePath = null, IPhoneSync? sync = null, Action<Action>? post = null)
     {
         _books = books;
+        Action<Action> onUi = post ?? (a => a());
         Dashboard = new DashboardViewModel(books);
         Accounts = new AccountsViewModel(books);
         Groups = new GroupsViewModel(books);
@@ -33,6 +37,21 @@ public sealed partial class MainViewModel : ObservableObject
             _pendingOnPost = onPosted;
         });
         Budgets = new BudgetsViewModel(books);
+        PhoneInbox = new PhoneInboxViewModel(books);
+        Phone = new PhoneViewModel(books, sync, onUi);
+        PhoneInbox.Changed += (_, _) => Dashboard.Refresh();
+        if (sync is not null)
+        {
+            sync.EntryReceived += _ => onUi(() =>
+            {
+                PhoneInbox.Refresh();
+                if (SelectedPage == Dashboard)
+                {
+                    Dashboard.Refresh();
+                }
+            });
+        }
+
         Entry.Posted += (_, _) =>
         {
             Action? pending = _pendingOnPost;
@@ -40,9 +59,9 @@ public sealed partial class MainViewModel : ObservableObject
             pending?.Invoke();
         };
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ostra backups");
-        Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
-        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup };
-        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup };
+        Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder) { BeforeRestore = () => sync?.Stop() };
+        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, PhoneInbox, Accounts, Groups, Openings, YearEnd, Phone, Backup };
+        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Planner, Budgets, PhoneInbox, Accounts, Groups, Openings, YearEnd, Phone, Backup };
         _selectedPage = Dashboard;
         _behindPage = Dashboard;
         Palette = new CommandPaletteViewModel(BuildCommands);
@@ -135,6 +154,10 @@ public sealed partial class MainViewModel : ObservableObject
     public PlannerViewModel Planner { get; }
 
     public BudgetsViewModel Budgets { get; }
+
+    public PhoneInboxViewModel PhoneInbox { get; }
+
+    public PhoneViewModel Phone { get; }
 
     /// <summary>Set when the planner opens a draft: marks the bill paid once that draft is posted.</summary>
     private Action? _pendingOnPost;

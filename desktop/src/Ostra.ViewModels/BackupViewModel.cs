@@ -14,6 +14,9 @@ public sealed partial class BackupViewModel : PageViewModel
     private readonly string _livePath;
     private readonly Func<DateTime> _now;
 
+    /// <summary>Closes anything else that holds the books file open (phone sync) before a restore replaces it.</summary>
+    public Action? BeforeRestore { get; set; }
+
     public BackupViewModel(Books books, string livePath, string defaultFolder, Func<DateTime>? now = null)
         : base("Backup and restore")
     {
@@ -140,6 +143,7 @@ public sealed partial class BackupViewModel : PageViewModel
             return;
         }
 
+        BeforeRestore?.Invoke();
         _books.Dispose();
         try
         {

@@ -31,6 +31,7 @@ public sealed class SyncPairing
     public const string ServerIdKey = "sync_server_id";
     public const string PasswordKey = "sync_password";
     public const string PortKey = "sync_port";
+    public const string EnabledKey = "sync_enabled";
     public const int DefaultPort = 47823;
     public const int MinPasswordLength = 6;
 
@@ -68,6 +69,13 @@ public sealed class SyncPairing
     {
         get => int.TryParse(_settings.Get(PortKey), NumberStyles.None, CultureInfo.InvariantCulture, out int p) && p is > 1024 and < 65536 ? p : DefaultPort;
         set => _settings.Set(PortKey, value.ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Whether phone sync should start when Ostra opens.</summary>
+    public bool Enabled
+    {
+        get => _settings.Get(EnabledKey) == "1";
+        set => _settings.Set(EnabledKey, value ? "1" : null);
     }
 
     public bool HasPassword => _settings.Get(PasswordKey) is { Length: > 0 };

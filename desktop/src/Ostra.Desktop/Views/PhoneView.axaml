@@ -1,0 +1,85 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ostra.ViewModels"
+             xmlns:c="using:Ostra.Desktop.Controls"
+             x:Class="Ostra.Desktop.Views.PhoneView"
+             x:DataType="vm:PhoneViewModel"
+             x:Name="Root">
+  <!-- Settings page layout (reference §6), like Backup and restore. Sync runs only while Ostra is open here. -->
+  <ScrollViewer>
+    <StackPanel MaxWidth="576" HorizontalAlignment="Center" Margin="0,8,0,24">
+      <TextBlock Text="Phone" FontSize="24" FontWeight="Medium" />
+      <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"
+                 Text="Record spends on your phone and post them here. The phone and this computer sync over your home Wi-Fi while Ostra is open. Nothing goes through the internet." />
+
+      <TextBlock Classes="h2" Text="Sync password" />
+      <Border Classes="card">
+        <StackPanel>
+          <StackPanel Margin="0,10">
+            <TextBlock Classes="rowtitle" Text="Password" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding PasswordState}" />
+          </StackPanel>
+          <Border Classes="divider" />
+          <Grid ColumnDefinitions="*,*,Auto" Margin="0,10">
+            <TextBox PasswordChar="•" Text="{Binding NewPassword}" PlaceholderText="New password" AutomationProperties.Name="New password" Margin="0,0,8,0" />
+            <TextBox Grid.Column="1" PasswordChar="•" Text="{Binding ConfirmPassword}" PlaceholderText="Type it again" AutomationProperties.Name="Confirm password" Margin="0,0,8,0" />
+            <Button Grid.Column="2" Content="Save password" Command="{Binding SetPasswordCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="h2" Text="Phone sync" />
+      <Border Classes="card">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto" Margin="0,10">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+              <TextBlock Classes="rowtitle" Text="Sync over Wi-Fi" />
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding SyncState}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Turn on" Command="{Binding TurnOnCommand}" IsVisible="{Binding IsStopped}" />
+              <Button Content="Turn off" Command="{Binding TurnOffCommand}" IsVisible="{Binding IsRunning}" />
+            </StackPanel>
+          </Grid>
+          <Border Classes="divider" />
+          <Grid ColumnDefinitions="*,Auto" Margin="0,10">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+              <TextBlock Classes="rowtitle" Text="Pair a phone" />
+              <TextBlock Classes="caption" TextWrapping="Wrap" Text="Shows a code to scan with Ostra on the phone. Each code works once." />
+            </StackPanel>
+            <Button Grid.Column="1" Content="Show code" Command="{Binding ShowCodeCommand}" IsEnabled="{Binding CanShowCode}" IsVisible="{Binding !IsShowingCode}" />
+          </Grid>
+          <StackPanel IsVisible="{Binding IsShowingCode}" Spacing="8" Margin="0,0,0,12" HorizontalAlignment="Center">
+            <c:QrCodeView Payload="{Binding QrPayload}" Width="240" Height="240" AutomationProperties.Name="Pairing code" />
+            <TextBlock HorizontalAlignment="Center" FontFamily="{DynamicResource MonoFont}" FontSize="18" Text="{Binding CodeText}" />
+            <TextBlock HorizontalAlignment="Center" Classes="caption" Text="{Binding CodeExpires}" />
+            <Button HorizontalAlignment="Center" Content="Hide code" Command="{Binding HideCodeCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="h2" Text="Paired phones" />
+      <Border Classes="card">
+        <StackPanel>
+          <TextBlock Classes="caption" Margin="0,10" Text="No phones yet." IsVisible="{Binding !HasDevices}" />
+          <ItemsControl ItemsSource="{Binding Devices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PairedPhoneRow">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,10">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Classes="rowtitle" Text="{Binding Name}" />
+                    <TextBlock Classes="caption" Text="{Binding Detail}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="danger" Content="Remove"
+                          Command="{Binding #Root.((vm:PhoneViewModel)DataContext).RemoveDeviceCommand}" CommandParameter="{Binding}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Margin="0,12,0,0" Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

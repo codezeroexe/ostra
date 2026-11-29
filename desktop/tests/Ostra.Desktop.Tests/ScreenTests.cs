@@ -8,6 +8,7 @@ using Ostra.Core;
 using Ostra.Core.Data;
 using Ostra.Core.Domain;
 using Ostra.Core.Services;
+using Ostra.Core.Sync;
 using Ostra.ViewModels;
 
 [assembly: AvaloniaTestApplication(typeof(Ostra.Desktop.Tests.TestApp))]
@@ -71,7 +72,21 @@ public class ScreenTests
         books.Budgets.Set(fy, Id("5201"), null, null, Money.FromRupees(20000));
         books.Budgets.Set(fy, Id("5201"), null, 11, Money.FromRupees(1900));
 
-        var vm = new MainViewModel(books);
+        // A paired phone with one spend waiting, and phone sync on with the pairing code shown.
+        books.Pairing.SetPassword("garden42");
+        var codes = new PairingCodes();
+        books.Pairing.Pair(codes, codes.Create(), "garden42", "iphone-1", "Hari's iPhone", out _);
+        string phoneJson = "{\"created_at\":\"2026-11-26T09:30:00Z\",\"device_id\":\"iphone-1\",\"kind\":\"expense\"," +
+            "\"payload\":{\"account_code\":\"5102\",\"amount_paise\":45000,\"date\":\"2026-11-25\",\"narration\":\"Vegetables\"," +
+            "\"paid_from_code\":\"1001\",\"payment_mode\":\"cash\",\"ref\":\"\"},\"schema_version\":1,\"uuid\":\"" + Guid.NewGuid() + "\"}";
+        Assert.True(PhoneEntry.TryParse(phoneJson, out PhoneEntry? phoneEntry, out _));
+        books.Inbox.Receive(phoneEntry!, "iphone-1", phoneJson);
+        var sync = new ScreenSync();
+
+        var vm = new MainViewModel(books, null, sync);
+        vm.Phone.TurnOnCommand.Execute(null);
+        vm.Phone.ShowCodeCommand.Execute(null);
+        Assert.True(vm.Phone.IsShowingCode, vm.Phone.Status);
         var window = new MainWindow { DataContext = vm, Width = 1280, Height = 800 };
         window.Show();
 
@@ -127,7 +142,7 @@ public class ScreenTests
         vm.Palette.Close();
 
         Avalonia.Application.Current!.RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Dark;
-        foreach (PageViewModel page in new PageViewModel[] { vm.Dashboard, vm.VoucherList, vm.Reports, vm.Planner, vm.Budgets, vm.Accounts, vm.Groups, vm.Openings, vm.YearEnd, vm.Backup })
+        foreach (PageViewModel page in new PageViewModel[] { vm.Dashboard, vm.VoucherList, vm.Reports, vm.Planner, vm.Budgets, vm.PhoneInbox, vm.Accounts, vm.Groups, vm.Openings, vm.YearEnd, vm.Phone, vm.Backup })
         {
             vm.SelectedPage = page;
             Save(page.Title.Replace(' ', '-').ToLowerInvariant() + "-dark");
@@ -153,7 +168,21 @@ public class ScreenTests
     public void Voucher_entry_is_keyboard_only()
     {
         using Books books = Books.OpenInMemory(new FixedClock(new DateTime(2026, 11, 26, 10, 0, 0, DateTimeKind.Utc)));
-        var vm = new MainViewModel(books);
+        // A paired phone with one spend waiting, and phone sync on with the pairing code shown.
+        books.Pairing.SetPassword("garden42");
+        var codes = new PairingCodes();
+        books.Pairing.Pair(codes, codes.Create(), "garden42", "iphone-1", "Hari's iPhone", out _);
+        string phoneJson = "{\"created_at\":\"2026-11-26T09:30:00Z\",\"device_id\":\"iphone-1\",\"kind\":\"expense\"," +
+            "\"payload\":{\"account_code\":\"5102\",\"amount_paise\":45000,\"date\":\"2026-11-25\",\"narration\":\"Vegetables\"," +
+            "\"paid_from_code\":\"1001\",\"payment_mode\":\"cash\",\"ref\":\"\"},\"schema_version\":1,\"uuid\":\"" + Guid.NewGuid() + "\"}";
+        Assert.True(PhoneEntry.TryParse(phoneJson, out PhoneEntry? phoneEntry, out _));
+        books.Inbox.Receive(phoneEntry!, "iphone-1", phoneJson);
+        var sync = new ScreenSync();
+
+        var vm = new MainViewModel(books, null, sync);
+        vm.Phone.TurnOnCommand.Execute(null);
+        vm.Phone.ShowCodeCommand.Execute(null);
+        Assert.True(vm.Phone.IsShowingCode, vm.Phone.Status);
         var window = new MainWindow { DataContext = vm, Width = 1280, Height = 800 };
         window.Show();
         vm.SelectedPage = vm.Entry;
@@ -209,4 +238,30 @@ public class ScreenTests
         Assert.True(Avalonia.Media.FontManager.Current.TryGetGlyphTypeface(new Avalonia.Media.Typeface(family, weight: Avalonia.Media.FontWeight.SemiBold), out var semi));
         Assert.StartsWith("Geist Mono", semi!.FamilyName, StringComparison.Ordinal);
     }
+}
+
+/// <summary>Phone sync for screenshots: reports itself on at a fixed address without opening a port.</summary>
+internal sealed class ScreenSync : IPhoneSync
+{
+    public bool IsRunning { get; private set; }
+
+    public string? Problem => null;
+
+    public int Port => 47823;
+
+    public string CertificatePin => "3f9a1c0e7b2d4a6f8e1c3b5d7f9a2c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3f5a";
+
+    public bool IsAdvertised => false;
+
+    public PairingCodes Codes { get; } = new();
+
+    public IReadOnlyList<string> Addresses() => new[] { "192.168.1.20" };
+
+    public bool Start() => IsRunning = true;
+
+    public void Stop() => IsRunning = false;
+
+    public event Action<Guid>? EntryReceived { add { } remove { } }
+
+    public event Action<string>? DevicePaired { add { } remove { } }
 }

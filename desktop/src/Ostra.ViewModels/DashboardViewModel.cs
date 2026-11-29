@@ -100,6 +100,12 @@ public sealed partial class DashboardViewModel : PageViewModel
             rows.Add(new AttentionRow("Budget", b.Name, $"{b.Percent}% of {b.Budget.ToIndianString()} used this month", b.State == BudgetState.Over));
         }
 
+        int waiting = _books.Inbox.WaitingCount;
+        if (waiting > 0)
+        {
+            rows.Insert(0, new AttentionRow("Phone", waiting == 1 ? "1 entry from your phone" : $"{waiting} entries from your phone", "Waiting in Phone inbox to be posted", false));
+        }
+
         Attention = rows;
         OnPropertyChanged(nameof(Attention));
         OnPropertyChanged(nameof(HasAttention));

@@ -257,4 +257,34 @@ Round-2 changes:
 
 Default chart: an Indian household chart is seeded on first run (codes 1xxx assets, 2xxx liabilities, 3001 Capital, 4xxx income, 5xxx expenses). Capital is a system account: it cannot be deleted, deactivated or recoded. Accounts with history cannot be deleted, only deactivated; deactivated accounts cannot be posted to.
 
-Not in Phase 1 yet: login and roles (open question 1), year-end close (§8), reports and export (Phase 2), phone sync (§3–6).
+Not in Phase 1 yet: login and roles (open question 1), year-end close (§8), reports and export (Phase 2). Phone sync is in §11.
+
+---
+
+## 11. Phone sync over home Wi-Fi (replaces the Drive mailbox of §4–6)
+
+The iPhone app (PR 6) talks to the computer directly on the home Wi-Fi instead of through Google Drive. No internet service is involved. Sync works only while Ostra is open on the computer and both devices are on the same network. The entry file of §3 and the review step of §5 stay the same.
+
+**Settings on the computer (Phone page):** a sync password (PBKDF2-SHA256, 210,000 rounds, stored as a hash), sync on or off (remembered, started when Ostra opens), the pairing code, and the list of paired phones with Remove.
+
+**Identity:** a self-signed ECDSA P-256 certificate, created once and kept beside the books as `sync-identity.pfx` (owner-only permissions). The phone pins its SHA-256 (of the DER certificate) from the QR code, so no certificate authority is needed.
+
+**Pairing QR code** (JSON): `{v:1, server_id, name, hosts[], port, cert_sha256, pair_code}`. `hosts` lists the computer's private IPv4 addresses; `port` defaults to 47823. A pair code works once, for 10 minutes, and dies after 5 wrong passwords. It lives only in memory.
+
+**Discovery:** Bonjour `_ostra._tcp` with TXT `id=<server_id>` (macOS, through `dns-sd`). Elsewhere the phone uses the QR `hosts`.
+
+**HTTPS API** (HTTP/1.1 over TLS, one request per connection, JSON bodies up to 64 KB):
+
+| Call | Answer |
+|---|---|
+| `POST /v1/pair` `{pair_code, password, device_id, device_name}` | 200 `{token, server_id}`; 403 wrong password; 410 code gone or used |
+| `GET /v1/snapshot` (Bearer token) | 200 snapshot; 401 unknown token |
+| `POST /v1/entries` (Bearer token) body = §3 entry | 200 `{status: received or duplicate}`; 422 `{reason}`; 401 |
+
+Only a SHA-256 of each token is stored (`sync_devices`). Removing a phone revokes its token.
+
+**Entries:** checked on arrival (schema 1, expense or income only; transfer and note are refused for now; amount above zero and at most ₹1 crore; date `yyyy-MM-dd`). Accepted entries wait in `sync_inbox` (migration v4) and never touch the books until someone posts them on the Phone inbox page, where the accounts and date can be corrected. An expense posts as `PMT` (Dr spent-on, Cr paid-from), income as `RCT`. The voucher keeps the phone's uuid, so a resend is a duplicate. Rejecting needs a reason, which the phone shows; a rejection can be restored.
+
+**Snapshot** (snake_case JSON): `schema_version, generated_at, fy, accounts{code,name,group,nature,kind,uses}, balances{code,name,balance_paise,side}, month{period,income_paise,expense_paise}, budgets{name,period,budget_paise,actual_paise,state}, reminders{id,kind,title,due_date,amount_paise?}, inbox_status{uuid,status,number?,reason?}, history, expense_by_account{period,code,name,amount_paise}`. `inbox_status` covers that phone's entries from the last 120 days, so the phone can show "Posted as PMT/…" or the rejection reason.
+
+**Not verified yet:** a real iPhone against a real computer; the Windows firewall prompt; Bonjour on Windows (not built).

@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ostra.ViewModels"
+             xmlns:c="using:Ostra.Desktop.Controls"
+             x:Class="Ostra.Desktop.Views.PhoneInboxView"
+             x:DataType="vm:PhoneInboxViewModel"
+             x:Name="Root">
+  <!-- Entries from paired phones wait here; nothing reaches the books until it is posted. -->
+  <ScrollViewer>
+    <StackPanel MaxWidth="760" HorizontalAlignment="Center" Margin="0,8,0,24">
+      <TextBlock Text="Phone inbox" FontSize="24" FontWeight="Medium" />
+      <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding Summary}" />
+
+      <ItemsControl ItemsSource="{Binding Waiting}" Margin="0,16,0,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:InboxRowViewModel">
+            <Border Classes="card" Margin="0,0,0,12">
+              <StackPanel Margin="0,10" Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Classes="rowtitle" Text="{Binding Narration}" />
+                    <TextBlock Classes="caption" Text="{Binding Detail}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" FontFamily="{DynamicResource MonoFont}" FontSize="16" VerticalAlignment="Center" Text="{Binding Amount}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*,120" ColumnSpacing="8">
+                  <StackPanel Spacing="4">
+                    <TextBlock Classes="caption" Text="{Binding AccountLabel}" />
+                    <c:AccountPicker ItemsSource="{Binding Choices}" SelectedItem="{Binding Account}" AutomationProperties.Name="{Binding AccountLabel}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Classes="caption" Text="{Binding MoneyLabel}" />
+                    <c:AccountPicker ItemsSource="{Binding MoneyAccounts}" SelectedItem="{Binding PaidFrom}" AutomationProperties.Name="{Binding MoneyLabel}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="4">
+                    <TextBlock Classes="caption" Text="Date" />
+                    <TextBox Text="{Binding DateText}" FontFamily="{DynamicResource MonoFont}" AutomationProperties.Name="Date" />
+                  </StackPanel>
+                </Grid>
+                <StackPanel Spacing="4">
+                  <TextBlock Classes="caption" Text="Narration" />
+                  <TextBox Text="{Binding Narration}" AutomationProperties.Name="Narration" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !IsRejecting}">
+                  <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Post"
+                          Command="{Binding #Root.((vm:PhoneInboxViewModel)DataContext).PostCommand}" CommandParameter="{Binding}" />
+                  <Button Content="Reject…"
+                          Command="{Binding #Root.((vm:PhoneInboxViewModel)DataContext).AskRejectCommand}" CommandParameter="{Binding}" />
+                </StackPanel>
+                <Border Classes="confirm" IsVisible="{Binding IsRejecting}">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="Why? The phone shows this reason." />
+                    <TextBox Text="{Binding RejectReason}" PlaceholderText="For example: entered twice" AutomationProperties.Name="Reason" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Button Classes="danger" Content="Reject"
+                              Command="{Binding #Root.((vm:PhoneInboxViewModel)DataContext).ConfirmRejectCommand}" CommandParameter="{Binding}" />
+                      <Button Content="Cancel"
+                              Command="{Binding #Root.((vm:PhoneInboxViewModel)DataContext).CancelRejectCommand}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+
+      <TextBlock Classes="h2" Text="Last 30 days" IsVisible="{Binding HasRecent}" />
+      <Border Classes="card" IsVisible="{Binding HasRecent}">
+        <ItemsControl ItemsSource="{Binding Recent}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:InboxHistoryRow">
+              <Grid ColumnDefinitions="100,*,Auto,Auto" Margin="0,10">
+                <TextBlock FontFamily="{DynamicResource MonoFont}" VerticalAlignment="Center" Text="{Binding Date}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Narration}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="caption" Text="{Binding Outcome}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" FontFamily="{DynamicResource MonoFont}" VerticalAlignment="Center" Margin="10,0" Text="{Binding Amount}" />
+                <Button Grid.Column="3" Content="Restore" IsVisible="{Binding IsRejected}"
+                        Command="{Binding #Root.((vm:PhoneInboxViewModel)DataContext).RestoreCommand}" CommandParameter="{Binding}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

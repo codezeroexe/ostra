@@ -1,7 +1,9 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Ostra.Core;
+using Ostra.Core.Sync;
 using Ostra.ViewModels;
 
 namespace Ostra.Desktop;
@@ -17,9 +19,15 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             Books books = Books.Open(DatabasePath);
-            var vm = new MainViewModel(books, DatabasePath);
+            var sync = new PhoneSync(DatabasePath);
+            var vm = new MainViewModel(books, DatabasePath, sync, a => Dispatcher.UIThread.Post(a));
             desktop.MainWindow = new MainWindow { DataContext = vm };
-            desktop.Exit += (_, _) => books.Dispose();
+            vm.Phone.StartIfEnabled();
+            desktop.Exit += (_, _) =>
+            {
+                sync.Dispose();
+                books.Dispose();
+            };
         }
 
         base.OnFrameworkInitializationCompleted();
