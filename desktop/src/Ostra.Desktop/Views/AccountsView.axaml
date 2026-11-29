@@ -13,7 +13,7 @@
       <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add account" Command="{Binding OpenAddCommand}" CornerRadius="14" />
     </Grid>
 
-    <DataGrid Grid.Row="2" RowHeight="46" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+    <DataGrid SizeChanged="FitColumns" Grid.Row="2" RowHeight="46" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True" HorizontalScrollBarVisibility="Disabled">
       <DataGrid.Columns>
         <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="76" SortMemberPath="Code">
@@ -38,7 +38,7 @@
             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="12,0" />
           </DataTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="150" SortMemberPath="Group">
+        <DataGridTemplateColumn x:DataType="vm:AccountRow" Width="210" SortMemberPath="Group">
           <DataGridTemplateColumn.Header>
           <Grid ColumnDefinitions="Auto,Auto" VerticalAlignment="Center">
             <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.SectionFolder}" Stroke="{Binding $parent[DataGridColumnHeader].Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>

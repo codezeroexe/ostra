@@ -63,7 +63,7 @@
     <Border Grid.Row="3" BorderBrush="{DynamicResource VaLine}" BorderThickness="1" CornerRadius="12" ClipToBounds="True" IsVisible="{Binding HasFile}">
       <DockPanel>
         <Border DockPanel.Dock="Top" Classes="row">
-          <Grid ColumnDefinitions="40,90,90,70,90,110,70,70,*" ColumnSpacing="10">
+          <Grid ColumnDefinitions="40,90,90,70,90,110,70,80,*" ColumnSpacing="10">
           <TextBlock Grid.Column="0" Classes="caption" Text="Row" />
           <TextBlock Grid.Column="1" Classes="caption" Text="Date" />
           <TextBlock Grid.Column="2" Classes="caption" Text="Type" />
@@ -71,7 +71,7 @@
           <TextBlock Grid.Column="4" Classes="caption" Text="From / into" />
           <TextBlock Grid.Column="5" Classes="caption" Text="Amount" HorizontalAlignment="Right" />
           <TextBlock Grid.Column="6" Classes="caption" Text="Method" />
-          <TextBlock Grid.Column="7" Classes="caption" Text="Ref." />
+          <TextBlock Grid.Column="7" Classes="caption" Text="Reference" />
           <TextBlock Grid.Column="8" Classes="caption" Text="Note and result" />
           </Grid>
         </Border>
@@ -83,7 +83,7 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="core:ImportRow">
                 <Border Classes="row" Classes.bad="{Binding IsError}">
-                  <Grid ColumnDefinitions="40,90,90,70,90,110,70,70,*" ColumnSpacing="10">
+                  <Grid ColumnDefinitions="40,90,90,70,90,110,70,80,*" ColumnSpacing="10">
                     <TextBlock Grid.Column="0" Classes="muted" Text="{Binding Row}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="1" Classes="" Text="{Binding Date}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="2" Classes="" Text="{Binding Type}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
