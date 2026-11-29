@@ -21,6 +21,8 @@ public sealed partial class ImportViewModel : PageViewModel
     [ObservableProperty]
     private string _fileName = "No file chosen";
 
+    private bool _onlyBad;
+
     public ImportViewModel(Books books, Action back)
         : base("Import from Excel")
     {
@@ -48,20 +50,57 @@ public sealed partial class ImportViewModel : PageViewModel
     public void Load(string path)
     {
         Status = string.Empty;
-        if (!Try(() =>
+        Run(new BusyState($"Reading {Path.GetFileName(path)}", "This takes a few seconds.", "Importing…"), () =>
         {
-            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var copy = new MemoryStream();
-            stream.CopyTo(copy);
-            _file = copy.ToArray();
-            Read();
-        }))
+            try
+            {
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                using var copy = new MemoryStream();
+                stream.CopyTo(copy);
+                _file = copy.ToArray();
+                FileName = Path.GetFileName(path);
+                _onlyBad = false;
+                Read();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Clear();
+                Fail(new Problem("This file could not be read", "Save it as .xlsx and close it in Excel, then choose it again.", "Choose a file"), ex.Message);
+            }
+        });
+    }
+
+    private void ShowBadRows()
+    {
+        if (Preview is not { Errors: > 0 } preview)
         {
-            Clear();
+            Problem = null;
             return;
         }
 
-        FileName = Path.GetFileName(path);
+        int ready = preview.Entries.Sum(e => e.RowHashes.Count);
+        string rest = ready == 0
+            ? "No rows can be imported until these are fixed."
+            : ready == 1 ? "The other row can be imported now." : $"The other {ready} rows can be imported now.";
+        Problem = new Problem(
+            preview.Errors == 1 ? "1 row needs fixing" : $"{preview.Errors} rows need fixing",
+            rest + " Bad rows are marked below.",
+            _onlyBad ? "Show all rows" : "Show only bad rows",
+            () =>
+            {
+                _onlyBad = !_onlyBad;
+                FillRows();
+                ShowBadRows();
+            });
+    }
+
+    private void FillRows()
+    {
+        Rows.Clear();
+        foreach (ImportRow row in Preview?.Rows.Where(r => !_onlyBad || r.IsError) ?? Enumerable.Empty<ImportRow>())
+        {
+            Rows.Add(row);
+        }
     }
 
     public void SaveTemplate(string path)
@@ -93,6 +132,7 @@ public sealed partial class ImportViewModel : PageViewModel
         if (ok)
         {
             Ok($"Posted {Count(posted, "entry", "entries")}.");
+            ShowBadRows();
         }
     }
 
@@ -110,11 +150,9 @@ public sealed partial class ImportViewModel : PageViewModel
     {
         using var stream = new MemoryStream(_file!);
         Preview = _books.Import.Preview(stream);
-        Rows.Clear();
-        foreach (ImportRow row in Preview.Rows)
-        {
-            Rows.Add(row);
-        }
+        _onlyBad &= Preview.Errors > 0;
+        FillRows();
+        ShowBadRows();
     }
 
     private void Clear()
@@ -122,6 +160,7 @@ public sealed partial class ImportViewModel : PageViewModel
         _file = null;
         Preview = null;
         Rows.Clear();
+        _onlyBad = false;
         FileName = "No file chosen";
     }
 }

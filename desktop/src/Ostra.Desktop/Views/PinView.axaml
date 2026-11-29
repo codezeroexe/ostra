@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:vm="using:Ostra.ViewModels"
              xmlns:local="using:Ostra.Desktop"
              x:Class="Ostra.Desktop.Views.PinView"
@@ -30,6 +31,7 @@
             <TextBlock Classes="fieldlabel" Text="Repeat new PIN" />
             <TextBox Text="{Binding RepeatPin}" PasswordChar="•" MaxLength="8" AutomationProperties.Name="Repeat new PIN" />
           </StackPanel>
+          <c:ErrorBox />
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save PIN" Command="{Binding SaveCommand}" />
             <Button Classes="danger" Content="Remove PIN" Command="{Binding RemoveCommand}" IsVisible="{Binding HasPin}" />

@@ -135,9 +135,35 @@ public sealed partial class ConnectPhoneViewModel : PageViewModel
     private void ShowNewCode()
     {
         QrPng = null;
-        if (Server is null || !Try(Server.Start))
+        if (Server is null || _started)
         {
-            CodeText = "This computer could not start receiving. The reason is shown below.";
+            Receive();
+            return;
+        }
+
+        // Only the first start is slow enough to need the card.
+        CodeText = "Starting the connection.";
+        Run(new BusyState("Starting the connection", "The QR code appears when it is ready.", "Starting…"), Receive);
+    }
+
+    private bool _started;
+
+    private void Receive()
+    {
+        try
+        {
+            if (Server is null)
+            {
+                throw new InvalidOperationException("Receiving is not available.");
+            }
+
+            Server.Start();
+            _started = true;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Fail(new Problem("Phone connection could not start", "Check that Windows Firewall allows Ostra and that this computer is on Wi-Fi.", "Try again", ShowNewCode), ex.Message);
+            CodeText = "This computer could not start receiving.";
             return;
         }
 

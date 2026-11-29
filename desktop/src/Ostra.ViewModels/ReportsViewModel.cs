@@ -254,7 +254,9 @@ public sealed partial class ReportsViewModel : PageViewModel
 
         bool pdf = path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
         ReportDocument doc = Document;
-        if (Try(() =>
+        Run(new BusyState(pdf ? "Making the PDF" : "Making the Excel file", "This takes a few seconds.", "Exporting…"), () =>
+        {
+            try
             {
                 if (pdf)
                 {
@@ -264,9 +266,13 @@ public sealed partial class ReportsViewModel : PageViewModel
                 {
                     Exporters.ToExcel(doc, path);
                 }
-            }))
-        {
-            Ok($"Saved {Path.GetFileName(path)}.");
-        }
+
+                Ok($"Saved {Path.GetFileName(path)}.");
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Fail(new Problem("The file was not saved", "It may be open in another program. Close it and try again.", "Try again", () => Export(path)), ex.Message);
+            }
+        });
     }
 }

@@ -151,6 +151,9 @@ public sealed partial class YearEndViewModel : PageViewModel
         CanReopen = p.CanReopen;
         IsClosed = p.IsClosed;
         OnPropertyChanged(nameof(IsClosed));
+        OnPropertyChanged(nameof(IsBlank));
+        OnPropertyChanged(nameof(HasFigures));
+        OnPropertyChanged(nameof(EmptyBody));
         ConfirmText = string.Empty;
         _confirmingReopen = false;
         OnPropertyChanged(nameof(ConfirmButtonText));
@@ -188,6 +191,17 @@ public sealed partial class YearEndViewModel : PageViewModel
         bool reopen = _confirmingReopen;
         ConfirmText = string.Empty;
         string reason = ReopenReason;
+        if (reopen)
+        {
+            Apply(fy, reopen, reason);
+            return;
+        }
+
+        Run(new BusyState($"Closing {fy.Label}", $"Carrying balances to {fy.Next.Label}.", "Closing…"), () => Apply(fy, reopen, reason));
+    }
+
+    private void Apply(FiscalYear fy, bool reopen, string reason)
+    {
         bool ok = Try(() =>
         {
             if (reopen)

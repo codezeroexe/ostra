@@ -161,6 +161,7 @@ public sealed partial class AccountsViewModel : PageViewModel
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
+        OnPropertyChanged(nameof(IsBlank));
     }
 
     partial void OnSelectedChanged(AccountRow? value)

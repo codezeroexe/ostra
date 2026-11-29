@@ -135,7 +135,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
 
     /// <summary>The date typed, or what is wrong with it. Null when fine.</summary>
     public string? DateError => !TryReadDate(out DateOnly d)
-        ? "Not a date. Use dd/mm/yyyy, for example 25/11/2026."
+        ? DateMistakes.For(DateText)
         : _books.Years.Find(FiscalYear.For(d)) is { IsClosed: true } closed
             ? $"Financial year {closed.Label} is closed. Choose a date in an open year."
             : null;
@@ -540,7 +540,16 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
 
         if (Errors.Count > 0)
         {
-            Fail("The entry cannot be posted yet.");
+            const string Blocked = "The entry cannot be posted yet.";
+            if (Errors.Any(e => e.Contains("is closed.", StringComparison.Ordinal)))
+            {
+                Fail(new Problem($"{FiscalYear.For(date).Label} is closed", "The entry was not saved. Change the date, or reopen the year.", "Go to Close the year"), Blocked);
+            }
+            else
+            {
+                Fail(Blocked);
+            }
+
             return false;
         }
 

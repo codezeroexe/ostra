@@ -236,6 +236,7 @@ public sealed partial class PhoneInboxViewModel : PageViewModel
         }
 
         HasRows = Rows.Count > 0;
+        BlankChanged();
         Badge = HasRows ? Rows.Count.ToString(CultureInfo.InvariantCulture) : string.Empty;
         Selected = Rows.FirstOrDefault(r => r.Item.Id == keep) ?? Rows.FirstOrDefault();
         Subtitle = Describe();

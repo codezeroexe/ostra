@@ -15,7 +15,7 @@
       <StackPanel Orientation="Horizontal" Spacing="12">
         <StackPanel Spacing="4">
           <TextBlock Classes="fieldlabel" Margin="0" Text="Date" />
-          <TextBox x:Name="DateBox" PlaceholderText="dd/mm/yyyy" Text="{Binding DateText}" Width="130" AutomationProperties.Name="Entry date" />
+          <TextBox Classes.invalid="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" x:Name="DateBox" PlaceholderText="dd/mm/yyyy" c:Check.Date="True" Text="{Binding DateText}" Width="130" AutomationProperties.Name="Entry date" />
           <TextBlock Classes="error" Text="{Binding DateError}" IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" MaxWidth="200" TextWrapping="Wrap" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
@@ -60,14 +60,14 @@
                                  SelectedItem="{Binding Account}"
                                  AutomationProperties.Name="Account" />
                 <!-- Quick entry: one amount -->
-                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" Text="{Binding AmountText}"
+                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" c:Check.Amount="True" Text="{Binding AmountText}"
                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsQuick}"
                          Classes.invalid="{Binding HasAmountError}" AutomationProperties.Name="Amount" Tag="last" />
                 <!-- Full grid -->
-                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" Text="{Binding DebitText}"
+                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" c:Check.Amount="True" Text="{Binding DebitText}"
                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
                          Classes.invalid="{Binding HasDebitError}" AutomationProperties.Name="Debit amount" />
-                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" Text="{Binding CreditText}"
+                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" c:Check.Amount="True" Text="{Binding CreditText}"
                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
                          Classes.invalid="{Binding HasCreditError}" AutomationProperties.Name="Credit amount" />
                 <ComboBox Width="110" Margin="0,0,8,0" ItemsSource="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).PaymentModes}"
@@ -120,7 +120,10 @@
         <TextBlock Classes="fieldlabel" Margin="0" Text="Note" VerticalAlignment="Center" />
         <TextBox Grid.Column="1" x:Name="NarrationBox" Text="{Binding Narration}" PlaceholderText="What was this for?" AutomationProperties.Name="Note" />
       </Grid>
-      <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding Status.Length}" />
+      <StackPanel Spacing="8" >
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
       <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding !IsConfirming}">
         <ToggleButton Classes="chip" Content="Accounting grid  (F2)" IsChecked="{Binding UseFullGrid}" />
         <Button Grid.Column="1" Classes="ghost" Content="Clear" Command="{Binding ResetCommand}" />

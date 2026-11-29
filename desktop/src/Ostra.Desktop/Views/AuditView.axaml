@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:vm="using:Ostra.ViewModels"
              xmlns:svc="using:Ostra.Core.Services"
              xmlns:local="using:Ostra.Desktop"
@@ -41,11 +42,11 @@
     <WrapPanel Grid.Row="1" ItemSpacing="12" LineSpacing="8">
       <StackPanel Spacing="4">
         <TextBlock Classes="fieldlabel" Text="From" />
-        <TextBox Width="120" Text="{Binding FromText}" AutomationProperties.Name="From date" />
+        <TextBox Width="120" c:Check.Date="True" Text="{Binding FromText}" AutomationProperties.Name="From date" />
       </StackPanel>
       <StackPanel Spacing="4">
         <TextBlock Classes="fieldlabel" Text="To" />
-        <TextBox Width="120" Text="{Binding ToText}" AutomationProperties.Name="To date" />
+        <TextBox Width="120" c:Check.Date="True" Text="{Binding ToText}" AutomationProperties.Name="To date" />
       </StackPanel>
       <StackPanel Spacing="4">
         <TextBlock Classes="fieldlabel" Text="What" />
@@ -55,10 +56,11 @@
         <TextBlock Classes="fieldlabel" Text="Action" />
         <ComboBox Width="150" ItemsSource="{Binding Actions}" SelectedItem="{Binding Action}" AutomationProperties.Name="Action" />
       </StackPanel>
+      <c:ErrorBox />
     </WrapPanel>
 
     <Grid Grid.Row="2" ColumnDefinitions="*,300" ColumnSpacing="14">
-      <Border Classes="panel" Padding="4">
+      <Border Classes="panel" Padding="4" Classes.blank="{Binding IsBlank}">
         <Panel>
           <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" Background="Transparent">
             <ListBox.ItemTemplate>
@@ -71,8 +73,8 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <TextBlock Classes="muted" Text="Nothing changed in these dates." IsVisible="{Binding !HasRows}"
-                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <c:EmptyState IsVisible="{Binding IsBlank}" Icon="{x:Static local:NavIcons.EmptySearch}"
+    Title="No changes in these dates" Body="Try a wider date range." ActionText="Show last 30 days" Command="{Binding Last30DaysCommand}" />
         </Panel>
       </Border>
 

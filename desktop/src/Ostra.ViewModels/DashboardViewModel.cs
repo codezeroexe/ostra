@@ -210,6 +210,9 @@ public sealed partial class DashboardViewModel : PageViewModel
         OnPropertyChanged(nameof(TopExpensesTotal));
         OnPropertyChanged(nameof(HasData));
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(IsFirstRun));
+        OnPropertyChanged(nameof(IsEmptyYear));
+        OnPropertyChanged(nameof(EmptyYearTitle));
         OnPropertyChanged(nameof(ShownYear));
         OnPropertyChanged(nameof(ShowsOtherYear));
         OnPropertyChanged(nameof(Summary));

@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Ostra.ViewModels"
         xmlns:local="using:Ostra.Desktop"
+        xmlns:c="using:Ostra.Desktop.Controls"
         x:Class="Ostra.Desktop.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Ostra" Icon="avares://Ostra/Assets/ostra.ico"
@@ -183,6 +184,10 @@
             </Border>
             <Panel>
               <ContentControl Content="{Binding ContentPage}" Margin="24,16" ClipToBounds="False" />
+              <Border Background="{DynamicResource VaCard}" CornerRadius="12" IsVisible="{Binding ContentPage.LoadFailed}">
+                <c:EmptyState Icon="{x:Static local:NavIcons.Warning}" Title="This page could not be shown"
+                              Body="Your entries are safe. Try again, or restart Ostra." ActionText="Try again" Command="{Binding ContentPage.RetryCommand}" />
+              </Border>
               <Button x:Name="NewButton" Theme="{DynamicResource SolidButton}" Classes="Primary" HorizontalAlignment="Right" VerticalAlignment="Top"
                       Margin="0,16,24,0" Height="28" CornerRadius="14" IsVisible="{Binding ContentPage.ShowsNewEntry}"
                       Command="{Binding NewVoucherCommand}" ToolTip.Tip="New entry (Ctrl+N)" AutomationProperties.Name="New entry, Ctrl+N">
@@ -200,9 +205,8 @@
     <!-- Footer strip: status on the left, year and clock on the right. Errors carry a text cue as well as colour. -->
     <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="16,0">
       <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-        <TextBlock Text="Error:" FontSize="12" FontWeight="Medium" Classes="error" IsVisible="{Binding ContentPage.StatusIsError}" />
         <TextBlock Text="{Binding ContentPage.Status}" Classes.error="{Binding ContentPage.StatusIsError}" Classes.muted="{Binding !ContentPage.StatusIsError}"
-                   FontSize="12" TextTrimming="CharacterEllipsis" />
+                   FontSize="12" TextTrimming="CharacterEllipsis"  IsVisible="{Binding !ContentPage.StatusIsError}" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
         <TextBlock Classes="muted" FontSize="12" Text="{Binding Clock}" />
@@ -254,6 +258,8 @@
             <Border Grid.Column="1" Classes="keycap" VerticalAlignment="Center"><TextBlock Classes="caption" Text="Esc" /></Border>
           </Grid>
           <Border Classes="divider" Height="1" BorderThickness="0,1,0,0" />
+          <c:EmptyState IsVisible="{Binding Palette.IsBlank}" Icon="{x:Static local:NavIcons.EmptySearch}" Title="{Binding Palette.EmptyTitle}"
+                        Body="Try a page name such as Reports, or &quot;New entry&quot;." />
           <ListBox x:Name="PaletteList" ItemsSource="{Binding Palette.Items}" SelectedItem="{Binding Palette.Selected}"
                    Background="Transparent" Margin="4" MaxHeight="300">
             <ListBox.ItemTemplate>
@@ -269,6 +275,24 @@
       </Border>
     </Grid>
   </Grid>
+
+    <!-- A slow job: the card holds the window until it finishes. -->
+    <Grid Grid.RowSpan="2" IsVisible="{Binding ContentPage.Busy, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource VaDim}" />
+      <Border Width="340" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource VaCard}" BorderBrush="{DynamicResource VaLine}"
+              BorderThickness="1" CornerRadius="12" Padding="20" AutomationProperties.LiveSetting="Polite">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{Binding ContentPage.Busy.Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <Border Height="6" CornerRadius="3" Background="{DynamicResource VaAccentSoft}">
+            <Border Width="165" Height="6" CornerRadius="3" HorizontalAlignment="Left" Background="{DynamicResource VaAccent}" />
+          </Border>
+          <TextBlock Classes="muted" Text="{Binding ContentPage.Busy.Body}" TextWrapping="Wrap" />
+          <Border HorizontalAlignment="Left" Height="32" CornerRadius="16" Padding="16,0" Background="{DynamicResource VaAccentSoft}">
+            <TextBlock Text="{Binding ContentPage.Busy.Button}" Foreground="{DynamicResource VaOnAccentSoft}" VerticalAlignment="Center" />
+          </Border>
+        </StackPanel>
+      </Border>
+    </Grid>
 
     <!-- PIN screen. The app above is hidden, not covered, so nothing shows through or takes focus. -->
     <StackPanel x:Name="LockPanel" Classes="lockpanel" Classes.shown="{Binding IsLocked}" IsVisible="{Binding IsLocked}"

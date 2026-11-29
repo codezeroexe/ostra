@@ -24,11 +24,11 @@
       <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
         <StackPanel Spacing="4" IsVisible="{Binding ShowsFrom}">
           <TextBlock Classes="fieldlabel" Text="From" />
-          <TextBox Text="{Binding FromText}" Width="120" PlaceholderText="dd/mm/yyyy" AutomationProperties.Name="From date" />
+          <TextBox c:Check.Date="True" Text="{Binding FromText}" Width="120" PlaceholderText="dd/mm/yyyy" AutomationProperties.Name="From date" />
         </StackPanel>
         <StackPanel Spacing="4">
           <TextBlock Classes="fieldlabel" Text="{Binding ToLabel}" />
-          <TextBox Text="{Binding ToText}" Width="120" PlaceholderText="dd/mm/yyyy" AutomationProperties.Name="To date" />
+          <TextBox c:Check.Date="True" Text="{Binding ToText}" Width="120" PlaceholderText="dd/mm/yyyy" AutomationProperties.Name="To date" />
         </StackPanel>
         <StackPanel Spacing="4">
           <TextBlock Classes="fieldlabel" Text="Quick period" />
@@ -70,13 +70,16 @@
             <TextBlock Classes="caption" Text="{Binding Document.Period, FallbackValue=''}" />
           </StackPanel>
         </Border>
-        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+        <c:EmptyState IsVisible="{Binding IsBlank}" Icon="{x:Static local:NavIcons.EmptyChart}"
+    Title="Nothing to report" Body="{Binding EmptyBody}" Grid.Row="1" ActionText="Show the whole year" Command="{Binding WholeYearCommand}" />
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !IsBlank}">
           <StackPanel x:Name="Table" Margin="8,4,8,8" />
         </ScrollViewer>
       </Grid>
     </Border>
 
     <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+      <c:ErrorBox Grid.Column="1" MaxWidth="460" />
       <TextBlock Classes="muted" Text="{Binding Hint}" VerticalAlignment="Center" />
     </Grid>
   </Grid>

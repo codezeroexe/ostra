@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:vm="using:Ostra.ViewModels"
              xmlns:local="using:Ostra.Desktop"
              x:Class="Ostra.Desktop.Views.BudgetsView"
@@ -28,6 +29,9 @@
     </StackPanel>
 
     <Border Grid.Row="2" Classes="card" Padding="0">
+      <Panel>
+<c:EmptyState IsVisible="{Binding IsBlank}" Icon="{x:Static local:NavIcons.EmptyChart}"
+    Title="{Binding EmptyTitle}" Body="Set a limit to see how much is left each month." ActionText="Copy last year" Command="{Binding CopyLastYearCommand}" />
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="8,4">
           <Grid ColumnDefinitions="*,110,110,110,160" Margin="8,8" IsVisible="{Binding HasRows}">
@@ -61,9 +65,13 @@
           </ItemsControl>
         </StackPanel>
       </ScrollViewer>
+      </Panel>
     </Border>
 
-    <TextBlock Grid.Row="3" Margin="0,12,0,0" Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+    <StackPanel Spacing="8" Grid.Row="3" Margin="0,12,0,0">
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
   </Grid>
   <Border Grid.Column="1" Classes="sidepanel" IsVisible="{Binding IsPanelOpen}">
     <DockPanel>
@@ -86,7 +94,7 @@
           </StackPanel>
           <StackPanel Spacing="4">
             <TextBlock Classes="fieldlabel" Text="Amount (0 removes it)" />
-            <TextBox Text="{Binding FormAmount}" AutomationProperties.Name="Budget amount" />
+            <TextBox c:Check.Amount="True" Text="{Binding FormAmount}" AutomationProperties.Name="Budget amount" />
           </StackPanel>
         </StackPanel>
       </ScrollViewer>

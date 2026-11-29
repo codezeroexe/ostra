@@ -467,6 +467,7 @@ public sealed partial class PlannerViewModel : PageViewModel
 
         OnPropertyChanged(nameof(HasRows));
         OnPropertyChanged(nameof(EmptyText));
+        BlankChanged();
     }
 
     private IEnumerable<PlannerRow> DueRows(DateOnly today)

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:vm="using:Ostra.ViewModels"
              xmlns:local="using:Ostra.Desktop"
              x:Class="Ostra.Desktop.Views.GroupsView"
@@ -13,7 +14,10 @@
       </StackPanel>
       <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add category" Command="{Binding OpenAddCommand}" Click="ClearPick" />
     </Grid>
-    <TextBlock Grid.Row="1" Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" Margin="0,0,0,8" IsVisible="{Binding Status.Length}" />
+    <StackPanel Spacing="8" Grid.Row="1" Margin="0,0,0,8">
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
     <!-- One tree: top-level category, sub-categories and accounts, with connector lines. -->
     <Border Grid.Row="2" Classes="card" Padding="8">
       <ListBox x:Name="TreeList" ItemsSource="{Binding Tree}" Background="Transparent" Padding="0" SelectionMode="Single" SelectionChanged="NodePicked">
@@ -64,6 +68,8 @@
             <TextBlock Classes="fieldlabel" Text="Category name" />
             <TextBox Text="{Binding Name}" AutomationProperties.Name="Category name" />
           </StackPanel>
+<c:EmptyState IsVisible="{Binding ShowsNoAccounts}" Icon="{x:Static local:NavIcons.EmptyBook}"
+    Title="No accounts in this category" Body="Accounts you put in it are listed here." ActionText="Add account" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAccountsCommand}" />
           <StackPanel Spacing="12" IsVisible="{Binding IsNewCategory}">
             <StackPanel Spacing="4">
               <TextBlock Classes="fieldlabel" Text="Inside" />

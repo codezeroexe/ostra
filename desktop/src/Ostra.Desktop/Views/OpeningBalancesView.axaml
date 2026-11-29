@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:local="using:Ostra.Desktop"
              xmlns:vm="using:Ostra.ViewModels"
              x:Class="Ostra.Desktop.Views.OpeningBalancesView" ClipToBounds="False"
@@ -26,6 +27,15 @@
                      AutomationProperties.Name="Books start on, dd/mm/yyyy. Press Enter to apply." />
           </StackPanel>
         </WrapPanel>
+        <Border Classes="card" Padding="12,8" IsVisible="{Binding IsBlank}">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Viewbox Width="20" Height="20" VerticalAlignment="Center"><Canvas Width="24" Height="24"><Path Data="{x:Static local:NavIcons.EmptyBook}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.4" StrokeLineCap="Round" StrokeJoin="Round" /></Canvas></Viewbox>
+            <StackPanel Spacing="2">
+              <TextBlock Text="Nothing entered yet" FontWeight="SemiBold" />
+              <TextBlock Classes="muted" Text="{Binding EmptyBody}" TextWrapping="Wrap" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
         <Border Classes="confirm" Padding="12,8" IsVisible="{Binding IsCarriedForward}">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
             <TextBlock Text="{Binding VoucherInfo}" TextWrapping="Wrap" VerticalAlignment="Center" />
@@ -96,7 +106,10 @@
                     IsVisible="{Binding !IsCarriedForward}" />
             <TextBlock Classes="caption muted" Text="{Binding PostHint}" TextWrapping="Wrap" IsVisible="{Binding PostHint.Length}" />
             <TextBlock Classes="caption muted" Text="{Binding VoucherInfo}" TextWrapping="Wrap" IsVisible="{Binding !IsCarriedForward}" />
-            <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding Status.Length}" />
+            <StackPanel Spacing="8" >
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
           </StackPanel>
         </Border>
       </Grid>

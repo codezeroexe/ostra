@@ -126,4 +126,7 @@
   <SolidColorBrush x:Key="VaWarningBadge" Color="#F59E0B" />
   <SolidColorBrush x:Key="VaWarningFill" Color="#FFF4D6" />
   <SolidColorBrush x:Key="VaWarningLine" Color="#C9A227" />
+  <SolidColorBrush x:Key="VaErrorBox" Color="#FFECEA" />
+  <SolidColorBrush x:Key="VaErrorTitle" Color="#8E0F07" />
+  <SolidColorBrush x:Key="VaOnAccentSoft" Color="#182BA0" />
 </ResourceDictionary>

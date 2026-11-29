@@ -143,6 +143,8 @@ public sealed partial class BudgetsViewModel : PageViewModel
                 ? "Everything is within budget."
                 : string.Join(", ", new[] { over > 0 ? $"{over} over budget" : null, near > 0 ? $"{near} near the limit" : null }.Where(s => s is not null)) + ".";
         OnPropertyChanged(nameof(HasRows));
+        OnPropertyChanged(nameof(IsBlank));
+        OnPropertyChanged(nameof(EmptyTitle));
     }
 
     /// <summary>Budgets over or near the limit this month, for the dashboard.</summary>

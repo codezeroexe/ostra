@@ -299,11 +299,34 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsSettings));
         OnPropertyChanged(nameof(SettingsSelection));
         LoadBookYears();
-        value.Refresh();
+        value.TryRefresh();
     }
 
     [RelayCommand]
     private void OpenImport() => SelectedPage = Import;
+
+    [RelayCommand]
+    private void OpenOpenings() => SelectedPage = Openings;
+
+    [RelayCommand]
+    private void OpenBackup() => SelectedPage = Backup;
+
+    [RelayCommand]
+    private void OpenAccounts()
+    {
+        SelectedPage = Accounts;
+        Accounts.OpenAddCommand.Execute(null);
+    }
+
+    [RelayCommand]
+    private void OpenYearEnd()
+    {
+        CloseEntry();
+        SelectedPage = YearEnd;
+    }
+
+    [RelayCommand]
+    private void GoToThisYear() => SelectedYear = FiscalYear.For(_books.Clock.Today);
 
     public PhoneInboxViewModel PhoneInbox { get; }
 
@@ -333,6 +356,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 PhoneInbox.Status = "Cannot receive from the phone: " + ex.Message;
                 PhoneInbox.StatusIsError = true;
+                PhoneInbox.Problem = new Problem("Phone connection could not start", "Check that Windows Firewall allows Ostra and that this computer is on Wi-Fi.");
             }
         }
 

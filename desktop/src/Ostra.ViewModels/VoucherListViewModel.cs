@@ -266,6 +266,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
+        BlankChanged();
     }
 
     internal static VoucherRow ToRow(Voucher v, IReadOnlyDictionary<long, string> names, ISet<long> closedYears)

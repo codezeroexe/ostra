@@ -312,6 +312,7 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
             (Voucher v, true) => $"Last posted as {v.Number}. Changes since then are not posted yet.",
             (Voucher v, false) => $"Posted as {v.Number} dated {DateInput.ToDisplay(v.Date)}.",
         };
+        OnPropertyChanged(nameof(EmptyBody));
         UpdateSubtotals();
     }
 }

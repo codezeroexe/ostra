@@ -27,8 +27,13 @@
 
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
       <Border Classes="card" Padding="0" VerticalAlignment="Top">
-        <Grid>
-          <TextBlock Classes="muted" Text="{Binding EmptyText}" Margin="16" IsVisible="{Binding !HasRows}" />
+        <Grid MinHeight="220">
+          <Panel IsVisible="{Binding !HasRows}">
+<c:EmptyState IsVisible="{Binding !ShowsAddInEmpty}" Icon="{x:Static local:NavIcons.EmptyTick}"
+    Title="{Binding EmptyTitle}" Body="{Binding EmptyBody}" />
+<c:EmptyState IsVisible="{Binding ShowsAddInEmpty}" Icon="{x:Static local:NavIcons.EmptyBell}"
+    Title="{Binding EmptyTitle}" Body="{Binding EmptyBody}" ActionText="{Binding AddLabel}" Command="{Binding OpenAddCommand}" />
+          </Panel>
           <ScrollViewer HorizontalScrollBarVisibility="Disabled">
             <ItemsControl ItemsSource="{Binding Rows}" Margin="8,4">
               <ItemsControl.ItemTemplate>
@@ -97,11 +102,11 @@
             </StackPanel>
             <StackPanel Spacing="4" IsVisible="{Binding ShowsAmount}">
               <TextBlock Classes="fieldlabel" Text="{Binding AmountLabel}" />
-              <TextBox Text="{Binding FormAmount}" AutomationProperties.Name="Amount" />
+              <TextBox c:Check.Amount="True" Text="{Binding FormAmount}" AutomationProperties.Name="Amount" />
             </StackPanel>
             <StackPanel Spacing="4" IsVisible="{Binding ShowsSecondAmount}">
               <TextBlock Classes="fieldlabel" Text="{Binding SecondAmountLabel}" />
-              <TextBox Text="{Binding FormSecondAmount}" AutomationProperties.Name="Second amount" />
+              <TextBox c:Check.Amount="True" Text="{Binding FormSecondAmount}" AutomationProperties.Name="Second amount" />
             </StackPanel>
             <StackPanel Spacing="4" IsVisible="{Binding ShowsRate}">
               <TextBlock Classes="fieldlabel" Text="Interest rate, % a year (optional)" />
@@ -147,7 +152,10 @@
       </Border>
     </Grid>
 
-    <TextBlock Grid.Row="3" Margin="0,12,0,0" Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+    <StackPanel Spacing="8" Grid.Row="3" Margin="0,12,0,0">
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
   </Grid>
   <Panel Classes="modal" IsVisible="{Binding IsPaying}">
     <Border Classes="dim" />
@@ -156,17 +164,17 @@
         <TextBlock Classes="panelname" Text="{Binding PayTitle}" />
         <StackPanel Spacing="4">
           <TextBlock Classes="fieldlabel" Text="Amount" />
-          <TextBox Text="{Binding PayAmountText}" PlaceholderText="Full amount" AutomationProperties.Name="Amount paid" />
+          <TextBox c:Check.Amount="True" Text="{Binding PayAmountText}" PlaceholderText="Full amount" AutomationProperties.Name="Amount paid" />
         </StackPanel>
         <StackPanel Spacing="4">
           <TextBlock Classes="fieldlabel" Text="Date" />
-          <TextBox Text="{Binding PayDateText}" PlaceholderText="dd/mm/yyyy" AutomationProperties.Name="Date paid" />
+          <TextBox c:Check.Date="True" Text="{Binding PayDateText}" PlaceholderText="dd/mm/yyyy" AutomationProperties.Name="Date paid" />
         </StackPanel>
         <StackPanel Spacing="4">
           <TextBlock Classes="fieldlabel" Text="Bank or cash account (for the entry)" />
           <c:AccountPicker ItemsSource="{Binding MoneyAccounts}" SelectedItem="{Binding PayFrom}" HorizontalAlignment="Stretch" AutomationProperties.Name="Bank or cash account" />
         </StackPanel>
-        <TextBlock Classes="error" Text="{Binding Status}" IsVisible="{Binding StatusIsError}" TextWrapping="Wrap" />
+        <c:ErrorBox />
         <TextBlock Classes="caption" Text="Make entry records it in the books. Mark only does not." TextWrapping="Wrap" />
         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
           <Button Classes="ghost" Content="Cancel" Command="{Binding ClosePayCommand}" />

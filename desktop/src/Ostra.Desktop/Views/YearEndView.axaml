@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:vm="using:Ostra.ViewModels"
              xmlns:local="using:Ostra.Desktop"
              x:Class="Ostra.Desktop.Views.YearEndView" ClipToBounds="False"
@@ -19,7 +20,8 @@
                     SelectionChanged="YearPicked" AutomationProperties.Name="Year to close" />
         </Grid>
 
-        <Border Classes="card" Padding="24">
+        <c:EmptyState IsVisible="{Binding IsBlank}" Margin="0,60,0,0" Icon="{x:Static local:NavIcons.EmptyTick}" Title="Nothing to close" Body="{Binding EmptyBody}" />
+        <Border Classes="card" Padding="24" IsVisible="{Binding HasFigures}">
           <StackPanel Spacing="12">
             <TextBlock Classes="caption muted" Text="{Binding Heading}" />
             <TextBlock FontSize="26" FontWeight="SemiBold" Text="{Binding Headline}" TextWrapping="Wrap" IsVisible="{Binding HasHeadline}" />
@@ -45,7 +47,10 @@
               </Grid>
             </StackPanel>
 
-            <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding Status.Length}" />
+            <StackPanel Spacing="8" >
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
           </StackPanel>
         </Border>
 

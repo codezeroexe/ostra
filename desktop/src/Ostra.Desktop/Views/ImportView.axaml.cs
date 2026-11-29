@@ -14,6 +14,7 @@ public partial class ImportView : UserControl
     public ImportView()
     {
         InitializeComponent();
+        AddHandler(Controls.ErrorBox.ActionRequestedEvent, (_, e) => ChooseFile(this, e));
         Border zone = this.FindControl<Border>("DropZone")!;
         zone.AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {

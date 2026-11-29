@@ -187,6 +187,7 @@ public sealed partial class GroupsViewModel : PageViewModel
 
     partial void OnSelectedChanged(GroupRow? value)
     {
+        OnPropertyChanged(nameof(ShowsNoAccounts));
         if (value is not null)
         {
             Name = value.Name;

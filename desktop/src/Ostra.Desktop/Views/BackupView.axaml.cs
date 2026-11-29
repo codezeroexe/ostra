@@ -11,7 +11,22 @@ public partial class BackupView : UserControl
 {
     private static readonly FilePickerFileType Ledger = new("Ostra books") { Patterns = new[] { "*.db" } };
 
-    public BackupView() => InitializeComponent();
+    public BackupView()
+    {
+        InitializeComponent();
+        // "Choose another place" for a failed backup, "Choose another file" for a wrong restore file.
+        AddHandler(Controls.ErrorBox.ActionRequestedEvent, (_, e) =>
+        {
+            if (DataContext is ViewModels.BackupViewModel { Problem.ActionText: "Choose another place" })
+            {
+                ChooseBackup(this, e);
+            }
+            else
+            {
+                ChooseRestore(this, e);
+            }
+        });
+    }
 
     private async void ChooseBackup(object? sender, RoutedEventArgs e)
     {

@@ -1,5 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
+             xmlns:local="using:Ostra.Desktop"
              xmlns:vm="using:Ostra.ViewModels"
              xmlns:core="using:Ostra.Core.Services"
              x:Class="Ostra.Desktop.Views.ImportView"
@@ -54,10 +56,13 @@
       </Panel>
     </Border>
 
-    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasFile}">
+    <StackPanel Grid.Row="2" Spacing="8">
+    <c:ErrorBox />
+    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasFile}">
       <Border Classes="count ready"><TextBlock Text="{Binding ReadyText}" /></Border>
       <Border Classes="count bad" IsVisible="{Binding HasErrors}"><TextBlock Text="{Binding ErrorText}" /></Border>
       <Border Classes="count old" IsVisible="{Binding HasImported}"><TextBlock Text="{Binding ImportedText}" /></Border>
+    </StackPanel>
     </StackPanel>
 
     <Border Grid.Row="3" BorderBrush="{DynamicResource VaLine}" BorderThickness="1" CornerRadius="12" ClipToBounds="True" IsVisible="{Binding HasFile}">

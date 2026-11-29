@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:vm="using:Ostra.ViewModels"
              xmlns:local="using:Ostra.Desktop"
              x:Class="Ostra.Desktop.Views.PhoneInboxView"
@@ -23,13 +24,14 @@
           <TextBlock Classes="h1" Margin="0" Text="Phone inbox" VerticalAlignment="Center" />
         </StackPanel>
         <TextBlock Classes="muted" Text="{Binding Subtitle}" TextWrapping="Wrap" />
+        <c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
       </StackPanel>
       <Button Grid.Column="1" Content="Connect a phone" VerticalAlignment="Center"
               Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenConnectPhoneCommand}" />
     </Grid>
 
     <Grid Grid.Row="1" ColumnDefinitions="*,340" ColumnSpacing="14">
-      <Border Classes="panel" Padding="4">
+      <Border Classes="panel" Padding="4" Classes.blank="{Binding !HasRows}">
         <Panel>
           <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" Background="Transparent">
             <ListBox.ItemTemplate>
@@ -45,8 +47,10 @@
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
-          <TextBlock Classes="muted" Text="Nothing waiting. Entries from the phone appear here." IsVisible="{Binding !HasRows}"
-                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <c:EmptyState IsVisible="{Binding ShowsNothingWaiting}" Icon="{x:Static local:NavIcons.EmptyTick}"
+    Title="Nothing waiting" Body="Entries sent from your phone appear here for you to check." />
+          <c:EmptyState IsVisible="{Binding ShowsNoPhone}" Icon="{x:Static local:NavIcons.EmptyPhone}"
+    Title="No phone connected" Body="Connect your phone to write entries on the go." ActionText="Connect a phone" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenConnectPhoneCommand}" />
         </Panel>
       </Border>
 
@@ -56,7 +60,7 @@
             <TextBlock Classes="h2" Margin="0" Text="Check and post" />
             <StackPanel Spacing="4">
               <TextBlock Classes="fieldlabel" Text="Date" />
-              <TextBox Text="{Binding DateText}" AutomationProperties.Name="Date" />
+              <TextBox c:Check.Date="True" Text="{Binding DateText}" AutomationProperties.Name="Date" />
             </StackPanel>
             <StackPanel Spacing="4">
               <TextBlock Classes="fieldlabel" Text="Type" />
@@ -74,7 +78,7 @@
             </StackPanel>
             <StackPanel Spacing="4">
               <TextBlock Classes="fieldlabel" Text="Amount" />
-              <TextBox Text="{Binding AmountText}" AutomationProperties.Name="Amount" />
+              <TextBox c:Check.Amount="True" Text="{Binding AmountText}" AutomationProperties.Name="Amount" />
             </StackPanel>
             <StackPanel Spacing="4">
               <TextBlock Classes="fieldlabel" Text="Note" />

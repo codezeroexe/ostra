@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:vm="using:Ostra.ViewModels"
              xmlns:local="using:Ostra.Desktop"
              x:Class="Ostra.Desktop.Views.BackupView" ClipToBounds="False"
@@ -19,7 +20,10 @@
         <Border Classes="card" Padding="24" IsVisible="{Binding NeedsRestart}">
           <StackPanel Spacing="12">
             <TextBlock FontSize="22" FontWeight="SemiBold" Text="Close Ostra and open it again" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
+            <StackPanel Spacing="8" >
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
             <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Close Ostra" Click="CloseApp" HorizontalAlignment="Left" />
           </StackPanel>
         </Border>
@@ -56,7 +60,10 @@
 
         <!-- Below restore, so a message about either card is next to the action that raised it. -->
         <Border IsVisible="{Binding CanUse}">
-          <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding Status.Length}" />
+          <StackPanel Spacing="8" >
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
         </Border>
 
         <Expander Header="Where your books are kept" HorizontalAlignment="Stretch" IsVisible="{Binding CanUse}">

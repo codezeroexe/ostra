@@ -1,5 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
+             xmlns:local="using:Ostra.Desktop"
              xmlns:vm="using:Ostra.ViewModels"
              x:Class="Ostra.Desktop.Views.ConnectPhoneView"
              x:Name="Root"
@@ -64,6 +66,7 @@
               </Border>
             </Panel>
             <TextBlock Classes="muted" Text="{Binding CodeText}" TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
+            <c:ErrorBox />
             <Button HorizontalAlignment="Center" Content="New code" Command="{Binding NewCodeCommand}" />
           </StackPanel>
         </Border>
