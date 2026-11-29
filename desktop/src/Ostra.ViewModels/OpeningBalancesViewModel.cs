@@ -17,15 +17,48 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
 {
     private readonly Books _books;
 
-    public OpeningBalancesViewModel(Books books)
+    private readonly Action? _openYearEnd;
+
+    public OpeningBalancesViewModel(Books books, Action? openYearEnd = null)
         : base("Starting balances")
     {
         _books = books;
+        _openYearEnd = openYearEnd;
         _yearLabel = FiscalYear.For(books.Clock.Today).Label;
         _booksBeginText = DateInput.ToDisplay(books.Openings.OpeningDate(FiscalYear.For(books.Clock.Today)));
     }
 
     public ObservableCollection<OpeningGroupViewModel> Groups { get; } = new();
+
+    /// <summary>The years offered in the picker: the last ten, this one, and the next.</summary>
+    public IReadOnlyList<string> Years
+    {
+        get
+        {
+            int now = FiscalYear.For(_books.Clock.Today).StartYear;
+            return Enumerable.Range(now - 10, 12).Select(y => new FiscalYear(y).Label).ToList();
+        }
+    }
+
+    /// <summary>Carried forward balances come from closing the year before, so they cannot be typed over.</summary>
+    [ObservableProperty]
+    private bool _isCarriedForward;
+
+    /// <summary>Why Post is greyed out, or empty.</summary>
+    [ObservableProperty]
+    private string _postHint = string.Empty;
+
+    [RelayCommand]
+    private void OpenYearEnd() => _openYearEnd?.Invoke();
+
+    /// <summary>The date box applies when it loses focus, so an unchanged date must do nothing.</summary>
+    public void ApplyBooksBegin()
+    {
+        if (TryYear(out FiscalYear fy) && BooksBeginText.Trim() != DateInput.ToDisplay(_books.Openings.OpeningDate(fy)))
+        {
+            SetBooksBeginCommand.Execute(null);
+        }
+    }
 
     public IReadOnlyList<Option<Side>> Sides => Options.OpeningSides;
 
@@ -255,6 +288,8 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         bool carried = TryYear(out FiscalYear year) && _books.Openings.Summary(year).CarriedForward;
         CanPost = !carried && (Groups.SelectMany(g => g.Rows).Any(r => r.IsDirty)
             || (TryYear(out FiscalYear fy) && _books.Openings.Summary(fy).HasUnpostedChanges));
+        IsCarriedForward = carried;
+        PostHint = CanPost || carried ? string.Empty : "Nothing new to post. Type or change an amount first.";
     }
 
     private void ShowSummary(OpeningSummary s)
@@ -335,6 +370,10 @@ public sealed partial class OpeningRowViewModel : ObservableObject
     public string AutomationName => $"Opening balance of {Name}";
 
     public string SideAutomationName => $"Balance side for {Name}";
+
+    /// <summary>The side follows the account; this is the override, for an overdraft and the like.</summary>
+    [RelayCommand]
+    private void FlipSide() => Side = Options.OpeningSides.First(s => s.Value != Side.Value);
 
     public bool IsDirty => AmountText.Trim() != _savedText.Trim() || Side.Value != _savedSide;
 

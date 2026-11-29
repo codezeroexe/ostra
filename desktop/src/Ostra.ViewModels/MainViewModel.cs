@@ -22,7 +22,7 @@ public sealed partial class MainViewModel : ObservableObject
         _isLocked = _hasPin;
         Accounts = new AccountsViewModel(books);
         Groups = new GroupsViewModel(books);
-        Openings = new OpeningBalancesViewModel(books);
+        Openings = new OpeningBalancesViewModel(books, () => SelectedPage = YearEnd!);
         Entry = new VoucherEntryViewModel(books);
         PhoneInbox = new PhoneInboxViewModel(books);
         ConnectPhone = new ConnectPhoneViewModel(books);
