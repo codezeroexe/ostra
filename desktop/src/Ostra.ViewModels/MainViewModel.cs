@@ -348,16 +348,7 @@ public sealed partial class MainViewModel : ObservableObject
         ConnectPhone.Server = server;
         if (_books.Phones.HasPassword)
         {
-            try
-            {
-                server.Start();
-            }
-            catch (Exception ex) when (ex is not OutOfMemoryException)
-            {
-                PhoneInbox.Status = "Cannot receive from the phone: " + ex.Message;
-                PhoneInbox.StatusIsError = true;
-                PhoneInbox.Problem = new Problem("Phone connection could not start", "Check that Windows Firewall allows Ostra and that this computer is on Wi-Fi.");
-            }
+            PhoneInbox.StartServer();
         }
 
         PhoneInbox.Refresh();

@@ -86,10 +86,30 @@ public sealed partial class PhoneInboxViewModel : PageViewModel
 
     public string PostText => HasWarnings ? "Post anyway" : "Post";
 
+    private Problem? _serverProblem;
+
+    /// <summary>Starts receiving from the phone. A failure stays on the page until a try works.</summary>
+    public void StartServer()
+    {
+        try
+        {
+            Server?.Start();
+            _serverProblem = null;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _serverProblem = new Problem("Phone connection could not start",
+                "Check that Windows Firewall allows Ostra and that this computer is on Wi-Fi.", "Try again", StartServer);
+        }
+
+        Problem = _serverProblem;
+    }
+
     public override void Refresh()
     {
         Status = string.Empty;
         StatusIsError = false;
+        Problem = _serverProblem;
         _shown = null;
         Load();
     }

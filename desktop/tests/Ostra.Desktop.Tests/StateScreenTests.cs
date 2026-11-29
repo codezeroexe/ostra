@@ -26,6 +26,22 @@ public class StateScreenTests
         }
     }
 
+    private sealed class DeadServer : IPhoneServer
+    {
+        public bool IsListening => false;
+        public int Port => 0;
+        public string Fingerprint => string.Empty;
+        public IReadOnlyList<string> Hosts => [];
+        public void Start() => throw new InvalidOperationException("port in use");
+    }
+
+    [Fact]
+    public void Impossible_dates_are_named_and_other_typos_are_not()
+    {
+        Assert.Equal("There is no 31 February. Use dd/mm/yyyy.", DateMistakes.For("31/02/2026"));
+        Assert.Equal("That is not a date. Use dd/mm/yyyy.", DateMistakes.For("31/12/20x6"));
+    }
+
     [AvaloniaFact]
     public void New_books_show_an_empty_state_on_every_screen_and_errors_show_a_box()
     {
@@ -44,7 +60,7 @@ public class StateScreenTests
 
         vm.SelectedPage = vm.Dashboard;
         Assert.True(vm.Dashboard.IsFirstRun);
-        vm.SelectedYear = new FiscalYear(2023);
+        vm.SelectedYear = new FiscalYear(2023); // not in the drop-down, so this shot has a blank year box
         Assert.True(vm.Dashboard.IsEmptyYear);
         Shot(window, "past-year");
         vm.GoToThisYearCommand.Execute(null);
@@ -89,6 +105,12 @@ public class StateScreenTests
         vm.Backup.Busy = new BusyState("Saving the backup", "Do not remove the drive.", "Saving…");
         Shot(window, "busy");
         vm.Backup.Busy = null;
+
+        vm.PhoneInbox.Server = new DeadServer();
+        vm.PhoneInbox.StartServer();
+        vm.SelectedPage = vm.PhoneInbox;
+        Assert.Equal("Phone connection could not start", vm.PhoneInbox.Problem?.Title);
+        Shot(window, "phone-server-failed");
 
         vm.Palette.Open();
         vm.Palette.Query = "xyz";
