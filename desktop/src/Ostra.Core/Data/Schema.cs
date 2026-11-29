@@ -290,5 +290,41 @@ internal static class Schema
         );
         CREATE UNIQUE INDEX ux_budgets ON budgets(fy_label, COALESCE(account_id, 0), COALESCE(group_id, 0), COALESCE(month, 0));
         """,
+
+        // v4: phone sync over home Wi-Fi (SPEC §3–6). Paired phones keep only a hash of their token here.
+        // Entries from a phone wait in sync_inbox until someone reviews and posts them; the uuid makes a resend harmless.
+        """
+        CREATE TABLE sync_devices (
+            id            INTEGER PRIMARY KEY,
+            device_id     TEXT NOT NULL UNIQUE,
+            name          TEXT NOT NULL,
+            token_hash    TEXT NOT NULL UNIQUE,
+            paired_at     TEXT NOT NULL,
+            last_seen_at  TEXT
+        );
+
+        CREATE TABLE sync_inbox (
+            id              INTEGER PRIMARY KEY,
+            uuid            TEXT NOT NULL UNIQUE,
+            device_id       TEXT NOT NULL,
+            kind            TEXT NOT NULL CHECK (kind IN ('expense','income')),
+            entry_date      TEXT NOT NULL,
+            amount          INTEGER NOT NULL CHECK (amount > 0),
+            account_code    TEXT NOT NULL DEFAULT '',
+            paid_from_code  TEXT NOT NULL DEFAULT '',
+            payment_mode    TEXT CHECK (payment_mode IS NULL OR payment_mode IN ('cash','upi','card','bank','cheque')),
+            ref             TEXT NOT NULL DEFAULT '',
+            narration       TEXT NOT NULL DEFAULT '',
+            phone_created   TEXT NOT NULL,
+            json            TEXT NOT NULL,
+            status          TEXT NOT NULL DEFAULT 'waiting' CHECK (status IN ('waiting','posted','rejected')),
+            voucher_id      INTEGER REFERENCES vouchers(id),
+            reason          TEXT,
+            received_at     TEXT NOT NULL,
+            updated_at      TEXT NOT NULL,
+            CHECK ((status = 'posted') = (voucher_id IS NOT NULL))
+        );
+        CREATE INDEX ix_sync_inbox_status ON sync_inbox(status, entry_date);
+        """,
     };
 }

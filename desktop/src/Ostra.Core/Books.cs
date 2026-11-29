@@ -21,6 +21,8 @@ public sealed class Books : IDisposable
         Reports = new Reports(db, Accounts, Years);
         Trackers = new Trackers(db, Audit);
         Budgets = new Budgets(db, Accounts, Audit);
+        Inbox = new Sync.SyncInbox(db, Accounts, Vouchers, Audit);
+        Pairing = new Sync.SyncPairing(db, Settings, Audit);
         Accounts.SeedDefaults();
     }
 
@@ -49,6 +51,12 @@ public sealed class Books : IDisposable
     public Trackers Trackers { get; }
 
     public Budgets Budgets { get; }
+
+    /// <summary>Entries sent by paired phones, waiting to be reviewed and posted.</summary>
+    public Sync.SyncInbox Inbox { get; }
+
+    /// <summary>Paired phones and the sync password.</summary>
+    public Sync.SyncPairing Pairing { get; }
 
     public IClock Clock => Database.Clock;
 
