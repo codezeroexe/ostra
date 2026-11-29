@@ -45,16 +45,14 @@
       </Setter>
     </Style>
   </Window.Styles>
-  <DockPanel>
-  <!-- The title bar is part of the app, so it takes the light or dark window colour. The system keeps its window buttons. -->
-  <Border x:Name="TitleBar" DockPanel.Dock="Top" Height="32" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar">
-    <TextBlock x:Name="TitleText" Classes="caption" Text="Ostra" VerticalAlignment="Center" Margin="14,0" />
-  </Border>
+  <Panel>
+  <!-- No separate title bar: the app runs to the top edge. This strip sits behind everything, so only empty space up there drags the window. -->
+  <Border x:Name="TitleBar" Height="40" VerticalAlignment="Top" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
   <Panel>
   <Grid RowDefinitions="*,32" IsVisible="{Binding !IsLocked}">
     <Grid ColumnDefinitions="Auto,*">
       <!-- Sidebar (reference §2): 24px rows, 15px thin icons, selected = grey fill. -->
-      <DockPanel Width="220" Margin="10,0,6,0" IsVisible="{Binding IsSidebarOpen}">
+      <DockPanel x:Name="Sidebar" Width="220" Margin="10,0,6,0" IsVisible="{Binding IsSidebarOpen}">
         <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="2,0,2,10" Height="44">
           <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" Margin="4,0,0,0"
                       AutomationProperties.Name="Ostra">
@@ -156,7 +154,7 @@
       </DockPanel>
 
       <!-- Content card -->
-      <Border Grid.Column="1" Background="{DynamicResource VaCard}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
+      <Border x:Name="ContentCard" Grid.Column="1" Background="{DynamicResource VaCard}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
               CornerRadius="12" Margin="0,0,8,0">
         <Grid ColumnDefinitions="Auto,*">
           <Button Classes="ghost" Width="28" Height="28" Padding="0" CornerRadius="14" VerticalAlignment="Top"
@@ -213,8 +211,8 @@
 
     <!-- New voucher dialog (reference §12): over the current page, light dim, one primary action. -->
     <Grid Grid.RowSpan="2" IsVisible="{Binding IsEntryOpen}">
-      <Border Background="{DynamicResource VaDim}" Margin="0,-32,0,0" PointerPressed="DimPressed" />
-      <Border Classes="dialog" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,24,0,16" MaxWidth="980" Padding="22,14">
+      <Border Background="{DynamicResource VaDim}" PointerPressed="DimPressed" />
+      <Border Classes="dialog" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,32,0,8" MaxWidth="980" Padding="22,14">
         <Panel>
           <ContentControl Content="{Binding Entry}" />
           <Button Classes="ghost" Width="28" Height="28" Padding="0" CornerRadius="14" HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -242,12 +240,12 @@
     </Canvas>
 
     <!-- Behind an open drop-down menu. The menu closes itself on an outside click. -->
-    <Border x:Name="MenuDim" Grid.RowSpan="2" Margin="0,-32,0,0" Background="{DynamicResource VaDim}" IsHitTestVisible="False" IsVisible="False" />
+    <Border x:Name="MenuDim" Grid.RowSpan="2" Background="{DynamicResource VaDim}" IsHitTestVisible="False" IsVisible="False" />
 
     <!-- Command palette (reference §11): upper third, over a dim. -->
     <Grid Grid.RowSpan="2" IsVisible="{Binding Palette.IsOpen}">
-      <Border Background="{DynamicResource VaDim}" Margin="0,-32,0,0" PointerPressed="PaletteDimPressed" />
-      <Border Classes="popover" Width="520" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,110,0,0">
+      <Border Background="{DynamicResource VaDim}" PointerPressed="PaletteDimPressed" />
+      <Border Classes="popover" Width="520" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,140,0,0">
         <StackPanel>
           <Grid ColumnDefinitions="*,Auto" Margin="14,0">
             <TextBox x:Name="PaletteBox" Text="{Binding Palette.Query}" PlaceholderText="Type a command or page name"
@@ -300,5 +298,5 @@
       <TextBlock Classes="error" Text="Wrong PIN. Try again." Opacity="1" IsVisible="{Binding IsPinWrong}" HorizontalAlignment="Center" />
     </StackPanel>
   </Panel>
-  </DockPanel>
+  </Panel>
 </Window>

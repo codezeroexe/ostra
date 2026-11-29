@@ -25,11 +25,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        if (OperatingSystem.IsMacOS())
-        {
-            // The close, minimise and zoom buttons sit at the left on a Mac.
-            this.FindControl<TextBlock>("TitleText")!.Margin = new Thickness(78, 0, 14, 0);
-        }
+        FitWindowButtons(sidebarOpen: true);
 
         _clock.Tick += (_, _) => (DataContext as MainViewModel)?.Tick();
         Opened += (_, _) =>
@@ -67,6 +63,11 @@ public partial class MainWindow : Window
                 PlaceHintSoon();
             }
 
+            if (e.PropertyName == nameof(MainViewModel.IsSidebarOpen))
+            {
+                FitWindowButtons(vm.IsSidebarOpen);
+            }
+
             if (e.PropertyName == nameof(MainViewModel.IsLocked))
             {
                 FocusPin();
@@ -79,6 +80,14 @@ public partial class MainWindow : Window
                 Dispatcher.UIThread.Post(() => this.FindControl<TextBox>("PaletteBox")?.Focus(), DispatcherPriority.Background);
             }
         };
+    }
+
+    // A Mac's window buttons sit top left, over the sidebar; Windows puts them top right, over the content.
+    private void FitWindowButtons(bool sidebarOpen)
+    {
+        bool mac = OperatingSystem.IsMacOS();
+        this.FindControl<DockPanel>("Sidebar")!.Margin = new Thickness(10, mac ? 32 : 8, 6, 0);
+        this.FindControl<Border>("ContentCard")!.Margin = new Thickness(sidebarOpen ? 0 : 8, mac && sidebarOpen ? 8 : 32, 8, 0);
     }
 
     private void FocusPin()
