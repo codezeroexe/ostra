@@ -33,7 +33,17 @@ enum Demo {
             "budgets": [["name": "Groceries", "period": "month", "budget_paise": 1_720_000, "actual_paise": 1_780_000, "state": "over"],
                         ["name": "Fuel", "period": "month", "budget_paise": 1_034_000, "actual_paise": 890_000, "state": "near"]],
             "reminders": [["id": "EMI:3:2026-12-05", "kind": "EMI", "title": "Home loan EMI",
-                           "due_date": "2026-12-05", "amount_paise": 2_345_600]],
+                           "due_date": "2026-12-05", "amount_paise": 2_345_600],
+                          ["id": "Card:1:2026-11-25", "kind": "Card", "title": "HDFC Regalia bill",
+                           "due_date": "2026-11-25", "amount_paise": 2_431_000],
+                          ["id": "Reminder:2:2026-11-30", "kind": "Reminder", "title": "Renew car insurance",
+                           "due_date": "2026-11-30", "amount_paise": 1_420_000],
+                          ["id": "Payment:4:2026-12-01", "kind": "Payment", "title": "Electricity",
+                           "due_date": "2026-12-01", "amount_paise": 180_000],
+                          ["id": "Receipt:5:2026-12-01", "kind": "Receipt", "title": "Pension",
+                           "due_date": "2026-12-01", "amount_paise": 4_200_000],
+                          ["id": "Reminder:3:2026-12-20", "kind": "Reminder", "title": "Renew driving licence",
+                           "due_date": "2026-12-20"]],
             "inbox_status": [[String: Any]](), "history": history, "expense_by_account": spend,
         ]
         return (try? JSONSerialization.data(withJSONObject: json)).flatMap { try? Snapshot.decode($0) }
