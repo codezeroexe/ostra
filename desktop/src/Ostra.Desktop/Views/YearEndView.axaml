@@ -65,7 +65,7 @@
                     <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="8" MinHeight="28">
                       <TextBlock Classes="caption muted" Text="{Binding Code}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                      <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Amount}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Amount}" VerticalAlignment="Center" />
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -78,7 +78,7 @@
                     <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="8" MinHeight="28">
                       <TextBlock Classes="caption muted" Text="{Binding Code}" VerticalAlignment="Center" />
                       <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                      <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Amount}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Amount}" VerticalAlignment="Center" />
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>

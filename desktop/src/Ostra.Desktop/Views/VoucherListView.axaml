@@ -93,7 +93,7 @@
         </StackPanel>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <StackPanel Spacing="4" Margin="0,0,4,8">
-            <TextBlock Classes="mono" FontSize="20" Text="{Binding Selected.Signed}" Classes.positive="{Binding Selected.IsIn}" Classes.negative="{Binding Selected.IsOut}" />
+            <TextBlock Classes="amount" FontSize="20" Text="{Binding Selected.Signed}" Classes.positive="{Binding Selected.IsIn}" Classes.negative="{Binding Selected.IsOut}" />
             <TextBlock Text="{Binding Selected.Narration}" TextWrapping="Wrap" />
             <TextBlock Classes="fieldlabel" Text="{Binding FromLabel}" Margin="0,12,0,0" />
             <ItemsControl ItemsSource="{Binding FromLines}">
