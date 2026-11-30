@@ -101,7 +101,7 @@ private fun Hero(s: Snapshot, store: Store) {
 
 private fun amountLine(label: String, paise: Long) = buildAnnotatedString {
     append(label)
-    withStyle(SpanStyle(fontFamily = GeistMono, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)) {
+    withStyle(SpanStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, fontFeatureSettings = "tnum")) {
         append(Money.format(paise, decimals = false))
     }
 }

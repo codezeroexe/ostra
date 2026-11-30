@@ -5,22 +5,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -39,16 +37,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.ostra.mobile.data.Store
 
 enum class AppTab(val title: String, val icon: ImageVector) {
-    HOME("Home", Icons.Filled.Home),
-    INSIGHTS("Insights", Icons.Filled.BarChart),
-    DUE("Due", Icons.Filled.CalendarMonth),
-    SETTINGS("Settings", Icons.Filled.Settings),
+    HOME("Home", Icons.Rounded.Home),
+    INSIGHTS("Insights", Icons.Rounded.BarChart),
+    DUE("Due", Icons.Rounded.CalendarMonth),
+    SETTINGS("Settings", Icons.Rounded.Settings),
 }
 
 @Composable
@@ -85,53 +84,60 @@ fun RootView(store: Store, startAdding: Boolean) {
     if (adding) AddExpenseSheet(store, onDismiss = { adding = false })
 }
 
-/** The bar above the tabs keeps the one main action under the thumb, then the floating tab bar. */
+/**
+ * One floating row at the bottom, as in iOS 26: the tab capsule, and beside it a round Add button
+ * under the right thumb. It takes one row instead of two, so each screen shows more content.
+ */
 @Composable
 private fun Bars(tab: AppTab, onTab: (AppTab) -> Unit, onAdd: () -> Unit) {
     val colors = Theme.colors
-    Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 6.dp)) {
+    val lift = Modifier.shadow(12.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.2f), spotColor = Color.Black.copy(alpha = 0.2f))
+    Row(
+        Modifier.navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Row(
             Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .clip(CircleShape)
-                .background(colors.tint)
-                .clickable(role = Role.Button, onClick = onAdd),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Filled.AddCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Add expense", style = Type.headline, color = Color.White)
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .height(62.dp)
-                .shadow(12.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.2f), spotColor = Color.Black.copy(alpha = 0.2f))
+                .weight(1f)
+                .heightIn(min = 62.dp)
+                .then(lift)
                 .clip(CircleShape)
                 .background(colors.card)
-                .padding(horizontal = 6.dp),
+                .padding(horizontal = 6.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             for (item in AppTab.entries) {
                 val chosen = item == tab
-                val color = if (chosen) colors.tint else colors.fg
+                val color = if (chosen) colors.tint else colors.muted
                 Column(
                     Modifier
                         .weight(1f)
+                        .heightIn(min = 52.dp)
                         .clip(CircleShape)
                         .background(if (chosen) colors.fill else Color.Transparent)
                         .clickable(role = Role.Tab) { onTab(item) }
                         .semantics { selected = chosen }
-                        .padding(vertical = 7.dp),
+                        .padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
                 ) {
                     Icon(item.icon, contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
-                    Text(item.title, style = Type.tab, color = color)
+                    Text(item.title, style = Type.tab, color = color, maxLines = 1)
                 }
             }
+        }
+        Box(
+            Modifier
+                .size(62.dp)
+                .then(lift)
+                .clip(CircleShape)
+                .background(colors.tint)
+                .clickable(role = Role.Button, onClickLabel = "Add expense", onClick = onAdd)
+                .semantics { contentDescription = "Add expense" },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Add, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
         }
     }
 }

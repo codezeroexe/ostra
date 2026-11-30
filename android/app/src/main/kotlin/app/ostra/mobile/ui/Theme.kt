@@ -8,6 +8,15 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.material3.Typography
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DrawModifierNode
+import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -85,14 +94,26 @@ object Theme {
     val colors: OstraColors @Composable get() = LocalColors.current
 }
 
-/** Geist Mono, for numbers and codes only. */
+/** Geist Mono, for codes only (account codes, pairing codes). */
 val GeistMono = FontFamily(
     Font(R.font.geistmono_medium, FontWeight.Medium),
     Font(R.font.geistmono_semibold, FontWeight.SemiBold),
 )
 
+/**
+ * Inter (OFL, res/font), the desktop app's UI face and the closest open match to Apple's SF Pro.
+ * Every piece of text uses it, so the phone reads like the iPhone app rather than stock Android.
+ */
+val Inter = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
+)
+
+/** Money and counts: Inter with tabular figures, as SF's monospacedDigit, so digits line up and don't jump. */
 fun num(size: Int, semibold: Boolean = false) = TextStyle(
-    fontFamily = GeistMono,
+    fontFamily = Inter,
     fontWeight = if (semibold) FontWeight.SemiBold else FontWeight.Medium,
     fontSize = size.sp,
     fontFeatureSettings = "tnum",
@@ -100,15 +121,29 @@ fun num(size: Int, semibold: Boolean = false) = TextStyle(
 
 /** The iPhone's default text sizes. */
 object Type {
-    val body = TextStyle(fontSize = 17.sp, lineHeight = 22.sp)
+    // Inter runs a little wider than SF, so large sizes get SF-like negative tracking.
+    val body = TextStyle(fontFamily = Inter, fontSize = 17.sp, lineHeight = 22.sp, letterSpacing = (-0.2).sp)
     val headline = body.copy(fontWeight = FontWeight.SemiBold)
-    val callout = TextStyle(fontSize = 16.sp, lineHeight = 21.sp)
-    val subheadline = TextStyle(fontSize = 15.sp, lineHeight = 20.sp)
-    val footnote = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
-    val caption = TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
-    val tab = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Medium)
-    val title = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold)
-    val largeTitle = TextStyle(fontSize = 34.sp, lineHeight = 41.sp, fontWeight = FontWeight.Bold)
+    val callout = TextStyle(fontFamily = Inter, fontSize = 16.sp, lineHeight = 21.sp, letterSpacing = (-0.15).sp)
+    val subheadline = TextStyle(fontFamily = Inter, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = (-0.1).sp)
+    val footnote = TextStyle(fontFamily = Inter, fontSize = 13.sp, lineHeight = 18.sp)
+    val caption = TextStyle(fontFamily = Inter, fontSize = 12.sp, lineHeight = 16.sp)
+    val tab = TextStyle(fontFamily = Inter, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Medium)
+    val title = TextStyle(fontFamily = Inter, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
+    val largeTitle = TextStyle(fontFamily = Inter, fontSize = 34.sp, lineHeight = 41.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.8).sp)
+}
+
+/** Material's own text styles (menus, sheets) in Inter too. */
+private fun interTypography(): Typography {
+    val t = Typography()
+    fun TextStyle.inter() = copy(fontFamily = Inter)
+    return Typography(
+        displayLarge = t.displayLarge.inter(), displayMedium = t.displayMedium.inter(), displaySmall = t.displaySmall.inter(),
+        headlineLarge = t.headlineLarge.inter(), headlineMedium = t.headlineMedium.inter(), headlineSmall = t.headlineSmall.inter(),
+        titleLarge = t.titleLarge.inter(), titleMedium = t.titleMedium.inter(), titleSmall = t.titleSmall.inter(),
+        bodyLarge = t.bodyLarge.inter(), bodyMedium = t.bodyMedium.inter(), bodySmall = t.bodySmall.inter(),
+        labelLarge = t.labelLarge.inter(), labelMedium = t.labelMedium.inter(), labelSmall = t.labelSmall.inter(),
+    )
 }
 
 @Composable
@@ -121,9 +156,12 @@ fun OstraTheme(content: @Composable () -> Unit) {
         surfaceContainer = colors.card, surfaceContainerLow = colors.card, surfaceContainerHigh = colors.card,
         outline = colors.separator, outlineVariant = colors.separator, error = colors.neg,
     )
-    MaterialTheme(colorScheme = scheme) {
+    val dark = isSystemInDarkTheme()
+    MaterialTheme(colorScheme = scheme, typography = interTypography()) {
         CompositionLocalProvider(
             LocalColors provides colors,
+            // Pressed rows and buttons dim like iOS cells, instead of Material's ripple.
+            LocalIndication provides PressHighlight(if (dark) Color.White.copy(alpha = 0.10f) else Color.Black.copy(alpha = 0.07f)),
             LocalContentColor provides colors.fg,
             LocalTextStyle provides Type.body,
             content = content,
@@ -159,7 +197,7 @@ fun LogoMark(size: Dp, modifier: Modifier = Modifier) {
 fun Brand() {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         LogoMark(42.dp)
-        Text("Ostra", style = TextStyle(fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp))
+        Text("Ostra", style = TextStyle(fontFamily = Inter, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.5).sp))
     }
 }
 
@@ -205,3 +243,38 @@ fun rememberHaptics(): Haptics {
 }
 
 fun shortDate(day: String): String = Day.date(day)?.let(Reminders::dayLabel) ?: day
+
+/**
+ * The iPhone's tap feedback: the pressed row or button is shaded while the finger is down, with no ripple.
+ * Drawn inside whatever clip the clickable sits in, so capsules and rounded cards keep their shape.
+ */
+data class PressHighlight(val color: Color) : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = PressHighlightNode(interactionSource, color)
+}
+
+private class PressHighlightNode(private val source: InteractionSource, private val color: Color) : Modifier.Node(), DrawModifierNode {
+    private var pressed = false
+
+    override fun onAttach() {
+        coroutineScope.launch {
+            val down = mutableSetOf<PressInteraction.Press>()
+            source.interactions.collect { interaction ->
+                when (interaction) {
+                    is PressInteraction.Press -> down += interaction
+                    is PressInteraction.Release -> down -= interaction.press
+                    is PressInteraction.Cancel -> down -= interaction.press
+                }
+                val now = down.isNotEmpty()
+                if (now != pressed) {
+                    pressed = now
+                    invalidateDraw()
+                }
+            }
+        }
+    }
+
+    override fun ContentDrawScope.draw() {
+        drawContent()
+        if (pressed) drawRect(color)
+    }
+}
