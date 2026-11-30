@@ -21,10 +21,10 @@
       </Border>
       <!-- Bills, EMIs and reminders due this week, and budgets near or over the limit. -->
       <Border Classes="card" IsVisible="{Binding HasAttention}">
-        <StackPanel Spacing="6">
-          <StackPanel Orientation="Horizontal" Spacing="8">
+        <StackPanel Spacing="6" Margin="0,12,0,10">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
             <Viewbox Width="14" Height="14"><Path Data="{x:Static local:NavIcons.PageBills}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-            <TextBlock Classes="h2" Text="Needs attention" />
+            <TextBlock Classes="h2" Text="Needs attention" Margin="0" VerticalAlignment="Center" />
           </StackPanel>
           <ItemsControl ItemsSource="{Binding Attention}">
             <ItemsControl.ItemTemplate>
@@ -131,7 +131,7 @@
           <StackPanel Spacing="6">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Viewbox Width="14" Height="14"><Path Data="{x:Static local:NavIcons.SectionBars}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-              <TextBlock Classes="section" Margin="0" Text="INCOME AND EXPENSES BY MONTH" VerticalAlignment="Center" />
+              <TextBlock Classes="section" Margin="0" Text="Income and expenses by month" VerticalAlignment="Center" />
             </StackPanel>
             <lvc:CartesianChart x:Name="MonthlyChart" Height="280" LegendPosition="Bottom"
                                 AutomationProperties.Name="Income and expenses by month" />
@@ -141,7 +141,7 @@
           <StackPanel Spacing="6">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <Viewbox Width="14" Height="14"><Path Data="{x:Static local:NavIcons.SectionPie}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-              <TextBlock Classes="section" Margin="0" Text="WHERE THE MONEY WENT" VerticalAlignment="Center" />
+              <TextBlock Classes="section" Margin="0" Text="Where the money went" VerticalAlignment="Center" />
             </StackPanel>
             <Grid Height="190">
               <lvc:PieChart x:Name="ExpenseChart" AutomationProperties.Name="Share of expenses by account" />
@@ -159,7 +159,7 @@
       <StackPanel Spacing="4" IsVisible="{Binding HasData}">
         <StackPanel Orientation="Horizontal" Spacing="6">
               <Viewbox Width="14" Height="14"><Path Data="{x:Static local:NavIcons.SectionRecent}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-              <TextBlock Classes="section" Margin="0" Text="RECENT ENTRIES" VerticalAlignment="Center" />
+              <TextBlock Classes="section" Margin="0" Text="Recent entries" VerticalAlignment="Center" />
             </StackPanel>
         <DataGrid HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Recent}" IsReadOnly="True" CanUserSortColumns="False" RowHeight="54" Focusable="False">
           <DataGrid.Columns>

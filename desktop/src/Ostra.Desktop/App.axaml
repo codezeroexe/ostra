@@ -140,7 +140,7 @@
     </Style>
     <Style Selector="TextBlock.h2">
       <Setter Property="FontSize" Value="15" />
-      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Margin" Value="0,28,0,8" />
     </Style>
     <Style Selector="TextBlock.rowtitle">
@@ -322,16 +322,18 @@
       <Setter Property="CornerRadius" Value="14" />
       <Setter Property="BoxShadow" Value="0 12 32 0 #26000000" />
     </Style>
+    <!-- Page title: macOS Title 1 scale (22, semibold, slightly tight) so each page has one clear anchor. -->
     <Style Selector="TextBlock.h1">
-      <Setter Property="FontSize" Value="16" />
-      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="-0.3" />
       <Setter Property="Foreground" Value="{DynamicResource VaText}" />
       <Setter Property="Margin" Value="0,0,0,12" />
     </Style>
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="FontWeight" Value="Medium" />
-      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource VaText}" />
       <Setter Property="Margin" Value="0,12,0,4" />
     </Style>
     <Style Selector="Button">

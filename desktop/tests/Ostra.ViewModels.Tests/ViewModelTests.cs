@@ -652,7 +652,7 @@ public class DashboardTests
         Assert.Contains("Nothing posted in 2027-28 yet", vm.Summary, StringComparison.Ordinal);
         Assert.Contains("closing position of 2026-27", vm.Summary, StringComparison.Ordinal);
         Assert.Contains(vm.CashAndBank, r => r.Name == "Cash in hand" && r.Balance == "₹1,00,000.00 Debit");
-        Assert.Equal("CASH AND BANK  ·  2 ACCOUNTS", vm.CashHeading);
+        Assert.Equal("Cash and bank  ·  2 accounts", vm.CashHeading);
         Assert.False(vm.HasMoreCash);
     }
 }
