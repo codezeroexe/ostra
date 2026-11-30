@@ -347,6 +347,28 @@
     <Style Selector="TextBlock.warning">
       <Setter Property="Foreground" Value="{DynamicResource VaWarningText}" />
     </Style>
+    <!-- Keyboard focus: an accent ring around the focused control, shown only for keyboard (Tab) focus. -->
+    <Style Selector="CheckBox, ComboBox, CalendarDatePicker, Button.confirmfill">
+      <Setter Property="FocusAdorner">
+        <FocusAdornerTemplate>
+          <Border BorderBrush="{DynamicResource VaAccent}" BorderThickness="2" CornerRadius="10" Margin="-2" />
+        </FocusAdornerTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button:not(.confirmfill), ToggleButton">
+      <Setter Property="FocusAdorner">
+        <FocusAdornerTemplate>
+          <Border BorderBrush="{DynamicResource VaAccent}" BorderThickness="2" CornerRadius="16" Margin="-2" />
+        </FocusAdornerTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="FocusAdorner">
+        <FocusAdornerTemplate>
+          <Border BorderBrush="{DynamicResource VaAccent}" BorderThickness="2" CornerRadius="8" />
+        </FocusAdornerTemplate>
+      </Setter>
+    </Style>
     <Style Selector="TextBox.invalid">
       <Setter Property="BorderBrush" Value="{DynamicResource VaNegative}" />
       <Setter Property="BorderThickness" Value="2" />

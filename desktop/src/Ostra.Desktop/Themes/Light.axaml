@@ -95,21 +95,21 @@
   <SolidColorBrush x:Key="ButtonDefaultPrimaryForeground" Color="#2A47E0" />
   <SolidColorBrush x:Key="TextBoxDefaultBackground" Color="#FFFFFF" />
   <SolidColorBrush x:Key="CalendarDatePickerBorderedDefaultBackground" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="CalendarDatePickerBorderedDefaultBorderBrush" Color="#E6E6E9" />
+  <SolidColorBrush x:Key="CalendarDatePickerBorderedDefaultBorderBrush" Color="#C7C7CC" />
   <SolidColorBrush x:Key="CalendarDatePickerBorderedPointeroverBackground" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="CalendarDatePickerBorderedPointeroverBorderBrush" Color="#E6E6E9" />
+  <SolidColorBrush x:Key="CalendarDatePickerBorderedPointeroverBorderBrush" Color="#C7C7CC" />
   <SolidColorBrush x:Key="CalendarDatePickerBackground" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="CalendarDatePickerBorderBrush" Color="#E6E6E9" />
-  <SolidColorBrush x:Key="TextBoxDefaultBorderBrush" Color="#E6E6E9" />
+  <SolidColorBrush x:Key="CalendarDatePickerBorderBrush" Color="#C7C7CC" />
+  <SolidColorBrush x:Key="TextBoxDefaultBorderBrush" Color="#C7C7CC" />
   <SolidColorBrush x:Key="TextBoxPointeroverBackground" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="TextBoxPointeroverBorderBrush" Color="#E6E6E9" />
+  <SolidColorBrush x:Key="TextBoxPointeroverBorderBrush" Color="#C7C7CC" />
   <SolidColorBrush x:Key="TextBoxFocusBorderBrush" Color="#2A47E0" />
   <SolidColorBrush x:Key="TextBoxSelectionBackground" Color="#E4E9FF" />
   <SolidColorBrush x:Key="TextBoxPlaceholderForeground" Color="#6C6C70" />
   <SolidColorBrush x:Key="ComboBoxSelectorBackground" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="ComboBoxSelectorBorderBrush" Color="#E6E6E9" />
+  <SolidColorBrush x:Key="ComboBoxSelectorBorderBrush" Color="#C7C7CC" />
   <SolidColorBrush x:Key="ComboBoxSelectorPointeroverBackground" Color="#FFFFFF" />
-  <SolidColorBrush x:Key="ComboBoxSelectorPointeroverBorderBrush" Color="#E6E6E9" />
+  <SolidColorBrush x:Key="ComboBoxSelectorPointeroverBorderBrush" Color="#C7C7CC" />
   <SolidColorBrush x:Key="ComboBoxSelectorFocusBackground" Color="#FFFFFF" />
   <SolidColorBrush x:Key="ComboBoxSelectorFocusBorderBrush" Color="#2A47E0" />
   <SolidColorBrush x:Key="ComboBoxItemSelectedBackground" Color="#E3E3E6" />
@@ -124,4 +124,6 @@
   <SolidColorBrush x:Key="VaWarningBadge" Color="#F59E0B" />
   <SolidColorBrush x:Key="VaWarningFill" Color="#FFF4D6" />
   <SolidColorBrush x:Key="VaWarningLine" Color="#C9A227" />
+  <!-- Text fields, pickers and dropdowns: a firmer edge than card hairlines so fields read as fields. -->
+  <SolidColorBrush x:Key="VaInputLine" Color="#C7C7CC" />
 </ResourceDictionary>

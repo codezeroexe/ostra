@@ -80,7 +80,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DuplicateCommand), nameof(EditCommand), nameof(AskVoidCommand))]
-    [NotifyPropertyChangedFor(nameof(SelectedDetail), nameof(SelectedLines), nameof(SelectedTitle), nameof(SelectedMeta), nameof(SelectedVoidNote), nameof(HasSelection), nameof(ReplacedByNumber), nameof(ReplacesNumber), nameof(HasReplacedBy), nameof(HasReplaces), nameof(ChangeBlockedReason), nameof(HasChangeBlockedReason))]
+    [NotifyPropertyChangedFor(nameof(SelectedDetail), nameof(SelectedLines), nameof(SelectedTitle), nameof(SelectedMeta), nameof(SelectedVoidNote), nameof(IsDetailShown), nameof(ReplacedByNumber), nameof(ReplacesNumber), nameof(HasReplacedBy), nameof(HasReplaces), nameof(ChangeBlockedReason), nameof(HasChangeBlockedReason))]
     private VoucherRow? _selected;
 
     [ObservableProperty]
@@ -124,7 +124,8 @@ public sealed partial class VoucherListViewModel : PageViewModel
         }
     }
 
-    public bool HasSelection => Selected is not null;
+    /// <summary>True while an entry is selected, so the detail card shows.</summary>
+    public bool IsDetailShown => Selected is not null;
 
     /// <summary>The selected voucher's lines as rows: account, debit, credit, and method or reference.</summary>
     public IReadOnlyList<DetailLine> SelectedLines

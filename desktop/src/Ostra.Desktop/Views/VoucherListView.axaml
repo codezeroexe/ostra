@@ -108,7 +108,7 @@
     </DataGrid>
     <StackPanel Grid.Row="3" Spacing="12" Margin="0,12,0,0">
       <!-- The selected entry as a small card: what it was, then each line as account / debit / credit / method. -->
-      <Border Classes="card" Padding="16,12" IsVisible="{Binding HasSelection}">
+      <Border Classes="card" Padding="16,12" IsVisible="{Binding IsDetailShown}">
         <StackPanel Spacing="8">
           <StackPanel Spacing="2">
             <TextBlock Text="{Binding SelectedTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
