@@ -230,7 +230,7 @@ fun ProgressBar(value: Float, color: Color, modifier: Modifier = Modifier) {
 /** The iPhone's segmented Picker. */
 @Composable
 fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().height(32.dp).clip(CircleShape).background(Theme.colors.fill).padding(2.dp)) {
+    Row(modifier.fillMaxWidth().height(36.dp).clip(CircleShape).background(Theme.colors.fill).padding(2.dp)) {
         for (option in options) {
             val chosen = option == selected
             Box(
