@@ -55,7 +55,7 @@ fun TrendChart(
 ) {
     val measurer = rememberTextMeasurer()
     val colors = Theme.colors
-    val labelStyle = TextStyle(fontSize = 11.sp, color = colors.muted, textAlign = TextAlign.Center)
+    val labelStyle = TextStyle(fontFamily = Inter, fontSize = 11.sp, color = colors.muted, textAlign = TextAlign.Center)
     val count = labels.size
     Canvas(
         modifier

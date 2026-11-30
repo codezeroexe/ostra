@@ -243,7 +243,7 @@ fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, onSelect:
                     .semantics { this.selected = chosen },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label(option), style = TextStyle(fontSize = 13.sp, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium))
+                Text(label(option), style = TextStyle(fontFamily = Inter, fontSize = 13.sp, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium))
             }
         }
     }
