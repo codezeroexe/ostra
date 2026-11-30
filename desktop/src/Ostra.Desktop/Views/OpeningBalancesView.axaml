@@ -77,7 +77,7 @@
                         <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="76,*,160,116" ColumnSpacing="12">
                           <TextBlock Classes="mono muted" Text="{Binding Code}" VerticalAlignment="Center" />
                           <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                          <TextBox Grid.Column="2" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right"
+                          <TextBox Grid.Column="2" HorizontalContentAlignment="Right"
                                    PlaceholderText="0.00" Text="{Binding AmountText}" Classes.invalid="{Binding HasAmountError}"
                                    AutomationProperties.Name="{Binding AutomationName}" />
                           <ComboBox Grid.Column="3" ItemsSource="{Binding #Root.((vm:OpeningBalancesViewModel)DataContext).Sides}"

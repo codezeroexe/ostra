@@ -21,7 +21,7 @@
                     <TextBlock Classes="rowtitle" Text="{Binding Narration}" />
                     <TextBlock Classes="caption" Text="{Binding Detail}" />
                   </StackPanel>
-                  <TextBlock Grid.Column="1" FontFamily="{DynamicResource MonoFont}" FontSize="16" VerticalAlignment="Center" Text="{Binding Amount}" />
+                  <TextBlock Grid.Column="1" FontSize="16" VerticalAlignment="Center" Text="{Binding Amount}" />
                 </Grid>
                 <Grid ColumnDefinitions="*,*,120" ColumnSpacing="8">
                   <StackPanel Spacing="4">
@@ -78,7 +78,7 @@
                   <TextBlock Text="{Binding Narration}" TextTrimming="CharacterEllipsis" />
                   <TextBlock Classes="caption" Text="{Binding Outcome}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
-                <TextBlock Grid.Column="2" FontFamily="{DynamicResource MonoFont}" VerticalAlignment="Center" Margin="10,0" Text="{Binding Amount}" />
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" Margin="10,0" Text="{Binding Amount}" />
                 <Button Grid.Column="3" Content="Restore" IsVisible="{Binding IsRejected}"
                         Command="{Binding #Root.((vm:PhoneInboxViewModel)DataContext).RestoreCommand}" CommandParameter="{Binding}" />
               </Grid>

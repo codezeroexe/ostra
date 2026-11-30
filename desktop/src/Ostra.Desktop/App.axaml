@@ -144,7 +144,9 @@
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
     </Style>
-    <Style Selector="TextBlock.mono, TextBlock.amount">
+    <!-- Codes and voucher numbers stay in Geist Mono. Money uses the UI face with tabular figures (as Apple's
+         SF does), so amounts read as text, not as code, and digits still line up in columns. -->
+    <Style Selector="TextBlock.mono">
       <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
     </Style>
     <!-- Small status chip (Active, Dr, Cr...): neutral by default, green when "positive". -->
@@ -357,8 +359,9 @@
       <Setter Property="Padding" Value="12" />
     </Style>
     <Style Selector="TextBlock.kpi">
-      <Setter Property="FontSize" Value="25" />
+      <Setter Property="FontSize" Value="26" />
       <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="-0.5" />
     </Style>
     <!-- Big KPI cards: neutral by default, tinted green (money in) or red (money out). -->
     <Style Selector="Border.kpicard">
