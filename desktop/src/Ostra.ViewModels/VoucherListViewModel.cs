@@ -7,6 +7,9 @@ using Ostra.Core.Services;
 
 namespace Ostra.ViewModels;
 
+/// <summary>One line of the selected voucher, for the detail card under the list.</summary>
+public sealed record DetailLine(string Code, string Account, string Debit, string Credit, string Note);
+
 public sealed record VoucherRow(
     long Id,
     string Number,
@@ -77,7 +80,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DuplicateCommand), nameof(EditCommand), nameof(AskVoidCommand))]
-    [NotifyPropertyChangedFor(nameof(SelectedDetail), nameof(ReplacedByNumber), nameof(ReplacesNumber), nameof(HasReplacedBy), nameof(HasReplaces), nameof(ChangeBlockedReason), nameof(HasChangeBlockedReason))]
+    [NotifyPropertyChangedFor(nameof(SelectedDetail), nameof(SelectedLines), nameof(SelectedTitle), nameof(SelectedMeta), nameof(SelectedVoidNote), nameof(HasSelection), nameof(ReplacedByNumber), nameof(ReplacesNumber), nameof(HasReplacedBy), nameof(HasReplaces), nameof(ChangeBlockedReason), nameof(HasChangeBlockedReason))]
     private VoucherRow? _selected;
 
     [ObservableProperty]
@@ -120,6 +123,69 @@ public sealed partial class VoucherListViewModel : PageViewModel
             return head + "\n" + string.Join("\n", lines) + tail;
         }
     }
+
+    public bool HasSelection => Selected is not null;
+
+    /// <summary>The selected voucher's lines as rows: account, debit, credit, and method or reference.</summary>
+    public IReadOnlyList<DetailLine> SelectedLines
+    {
+        get
+        {
+            if (Selected is null)
+            {
+                return Array.Empty<DetailLine>();
+            }
+
+            Voucher v = _books.Vouchers.Get(Selected.Id);
+            var accounts = _books.Accounts.ListAccounts().ToDictionary(a => a.Id);
+            return v.Lines.Select(l => new DetailLine(
+                accounts[l.AccountId].Code,
+                accounts[l.AccountId].Name,
+                l.Debit.IsZero ? string.Empty : l.Debit.ToIndianString(),
+                l.Credit.IsZero ? string.Empty : l.Credit.ToIndianString(),
+                Describe(l))).ToList();
+        }
+    }
+
+    /// <summary>The selected voucher's narration, or its number when it has none.</summary>
+    public string SelectedTitle
+    {
+        get
+        {
+            if (Selected is null)
+            {
+                return string.Empty;
+            }
+
+            Voucher v = _books.Vouchers.Get(Selected.Id);
+            return string.IsNullOrWhiteSpace(v.Narration) ? v.Number : v.Narration;
+        }
+    }
+
+    /// <summary>Number, date and when it was recorded, on one quiet line.</summary>
+    public string SelectedMeta
+    {
+        get
+        {
+            if (Selected is null)
+            {
+                return string.Empty;
+            }
+
+            Voucher v = _books.Vouchers.Get(Selected.Id);
+            string meta = $"{v.Number}  ·  {DateInput.ToDisplay(v.Date)}";
+            if (v.CreatedUtc != default)
+            {
+                meta += $"  ·  recorded {DateInput.ToDisplay(DateOnly.FromDateTime(v.CreatedLocal))} {v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)}";
+            }
+
+            return meta;
+        }
+    }
+
+    /// <summary>"Void: reason" for a voided voucher, otherwise empty.</summary>
+    public string SelectedVoidNote =>
+        Selected is not null && _books.Vouchers.Get(Selected.Id) is { Status: VoucherStatus.Void } v ? $"Void: {v.VoidReason}" : string.Empty;
 
     private static string Describe(VoucherLine l) =>
         string.Join("  ", new[] { l.PaymentMode is PaymentMode m ? Options.PaymentModes.First(p => p.Value == m).Label : null, l.Reference }.Where(x => !string.IsNullOrEmpty(x)));

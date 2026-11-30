@@ -107,8 +107,35 @@
       </DataGrid.Columns>
     </DataGrid>
     <StackPanel Grid.Row="3" Spacing="12" Margin="0,12,0,0">
-      <Border Classes="divider" Height="1" BorderThickness="0,1,0,0" />
-      <TextBlock Text="{Binding SelectedDetail}" FontFamily="{DynamicResource MonoFont}" FontSize="12" LineHeight="20" />
+      <!-- The selected entry as a small card: what it was, then each line as account / debit / credit / method. -->
+      <Border Classes="card" Padding="16,12" IsVisible="{Binding HasSelection}">
+        <StackPanel Spacing="8">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding SelectedTitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="caption" Text="{Binding SelectedMeta}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="caption negative" Text="{Binding SelectedVoidNote}" IsVisible="{Binding SelectedVoidNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+          <Grid ColumnDefinitions="56,*,120,120,140" ColumnSpacing="12" Margin="0,4,0,0">
+            <TextBlock Grid.Column="1" Classes="caption" Text="Account" />
+            <TextBlock Grid.Column="2" Classes="caption" Text="Debit" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="3" Classes="caption" Text="Credit" HorizontalAlignment="Right" />
+            <TextBlock Grid.Column="4" Classes="caption" Text="Method" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding SelectedLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DetailLine">
+                <Grid ColumnDefinitions="56,*,120,120,140" ColumnSpacing="12" Margin="0,3">
+                  <TextBlock Classes="mono caption" Text="{Binding Code}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Account}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Debit}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Classes="amount" Text="{Binding Credit}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="4" Classes="muted" Text="{Binding Note}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
       <TextBlock Text="{Binding ChangeBlockedReason}" Classes="muted" IsVisible="{Binding HasChangeBlockedReason}" TextWrapping="Wrap" />
       <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
       <StackPanel Orientation="Horizontal" Spacing="8">
@@ -123,8 +150,8 @@
         <StackPanel Spacing="8">
           <TextBlock Text="{Binding ConfirmVoidText}" />
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Content="Yes, void" Command="{Binding ConfirmVoidCommand}" />
             <Button Content="Cancel" Command="{Binding CancelVoidCommand}" />
+            <Button Classes="confirmfill" Content="Yes, void" Command="{Binding ConfirmVoidCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>

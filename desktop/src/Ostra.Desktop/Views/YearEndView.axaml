@@ -69,8 +69,8 @@
         <StackPanel Spacing="8">
           <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" />
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmActionCommand}" />
             <Button Content="Cancel" Command="{Binding CancelConfirmCommand}" />
+            <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmActionCommand}" />
           </StackPanel>
         </StackPanel>
       </Border>
