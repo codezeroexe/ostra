@@ -30,6 +30,9 @@ jobs:
       - name: Build the app for the simulator (unsigned)
         working-directory: ios/OstraMobile
         run: |
-          xcodebuild -project OstraMobile.xcodeproj -target OstraMobile -sdk iphonesimulator \
+          xcodebuild -list -project OstraMobile.xcodeproj
+          # A scheme (not -target) so Xcode resolves the local OstraCore package.
+          xcodebuild -project OstraMobile.xcodeproj -scheme OstraMobile \
+            -destination 'generic/platform=iOS Simulator' \
             -configuration Debug CODE_SIGNING_ALLOWED=NO build | tail -n 200
           exit "${PIPESTATUS[0]}"
