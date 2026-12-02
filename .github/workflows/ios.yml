@@ -1,0 +1,35 @@
+name: ios
+
+# Compiles the iPhone app and runs the OstraCore tests on GitHub's Mac runners, so an iOS
+# pull request is never reviewed without knowing it builds. Mac runner minutes count ten
+# times against the private repo's Actions allowance, so this runs only for pull requests
+# that touch ios/ and by hand from the Actions tab.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test OstraCore
+        working-directory: ios/OstraMobile/OstraCore
+        run: swift test
+      - name: Generate the Xcode project
+        working-directory: ios/OstraMobile
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build the app for the simulator (unsigned)
+        working-directory: ios/OstraMobile
+        run: |
+          xcodebuild -project OstraMobile.xcodeproj -target OstraMobile -sdk iphonesimulator \
+            -configuration Debug CODE_SIGNING_ALLOWED=NO build | tail -n 200
+          exit "${PIPESTATUS[0]}"
