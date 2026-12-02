@@ -34,10 +34,27 @@ Add expense.
 
 ## Release
 
-`.github/workflows/android.yml` builds the APK on every push to `feat/android-app`
-that touches `android/`, and keeps it as a run artifact. Publishing a GitHub release
-(for example tag `android-v0.1` on that branch) runs it again and attaches the APK
-to the release.
+`.github/workflows/android.yml` builds the APK and runs the `core` tests on every pull
+request that touches `android/`, on every push to `feat/android-app`, and by hand from the
+Actions tab, and keeps the APK as a run artifact. Publishing a GitHub release (for example
+tag `android-v0.1`) runs it again and attaches the APK to the release. Each build's
+`versionCode` is the workflow run number, so a newer APK installs as an update.
+
+### Release key (one-time, on your own computer)
+
+Without a release key the APK is signed with that run's debug key, which changes every run,
+so Android refuses to install a newer APK over an older one. To sign every build with one key:
+
+1. Make a key with the JDK's keytool (keep the file and both passwords somewhere safe; losing
+   them means the installed app can never be updated, only uninstalled and reinstalled):
+   `keytool -genkeypair -v -keystore ostra-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias ostra`
+2. In the repo on GitHub, Settings → Secrets and variables → Actions, add four secrets:
+   `ANDROID_KEYSTORE_BASE64` (the output of `base64 -i ostra-release.jks`),
+   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`ostra`) and `ANDROID_KEY_PASSWORD`.
+3. Never commit the `.jks` file.
+
+The first APK signed with the release key will not install over a debug-signed one:
+uninstall the old app once (entries not yet sent to the computer are lost, so sync first).
 
 ## Status
 
