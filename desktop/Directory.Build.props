@@ -6,9 +6,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>
     <Deterministic>true</Deterministic>
-    <!-- Targets .NET 8. Avalonia 12's analyzers need the .NET 10 SDK to compile (see global.json);
-         RollForward lets dotnet run / dotnet test use the .NET 10 runtime when 8 is not installed.
-         The published Windows exe is self-contained and needs neither. -->
+    <!-- Targets .NET 10 (LTS). .NET 8 support ended on 10 November 2026, so a .NET 8 build would ship a runtime
+         that no longer gets security fixes. RollForward lets dotnet run / dotnet test use a newer runtime if
+         10 is not installed. The published Windows exe and Mac app are self-contained and need neither. -->
     <RollForward>Major</RollForward>
   </PropertyGroup>
 </Project>

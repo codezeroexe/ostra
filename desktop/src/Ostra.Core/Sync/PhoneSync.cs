@@ -90,6 +90,7 @@ public sealed class PhoneSync : IPhoneSync, IDisposable
             api.EntryReceived += uuid => EntryReceived?.Invoke(uuid);
             api.DevicePaired += name => DevicePaired?.Invoke(name);
             var server = new SyncServer(api, Certificate, Port);
+            server.Error += message => Diagnostics.ErrorLog.Current?.Write("Phone sync", message);
             server.Start();
             _server = server;
             _advertiser.Start(_serverBooks.Pairing.ServerId, Port);
@@ -102,6 +103,7 @@ public sealed class PhoneSync : IPhoneSync, IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.Cryptography.CryptographicException)
         {
             Problem = "Phone sync could not start: " + ex.Message;
+            Diagnostics.ErrorLog.Current?.Write("Phone sync start", ex);
         }
 
         _serverBooks?.Dispose();

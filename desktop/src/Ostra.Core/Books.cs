@@ -205,7 +205,7 @@ public sealed class Books : IDisposable
         {
             string stamp = now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
             safety = Path.Combine(Path.GetDirectoryName(live)!, $"ostra-before-restore-{stamp}.db");
-            File.Copy(live, safety, overwrite: false);
+            CopyWithJournal(live, safety);
         }
 
         foreach (string extra in new[] { live + "-wal", live + "-shm" })
@@ -218,6 +218,83 @@ public sealed class Books : IDisposable
 
         File.Copy(backupPath, live, overwrite: true);
         return safety;
+    }
+
+    /// <summary>The folder automatic backups go in: a Backups folder beside the books.</summary>
+    public static string AutoBackupFolder(string booksPath) =>
+        Path.Combine(Path.GetDirectoryName(Path.GetFullPath(booksPath)) ?? ".", "Backups");
+
+    /// <summary>
+    /// Makes today's automatic backup in <paramref name="folder"/> (ostra-auto-yyyy-MM-dd.db) if there is none yet,
+    /// and deletes all but the newest <paramref name="keep"/> automatic backups. Backups the person made by hand are
+    /// never touched. Returns the new file, or null when today's already existed.
+    /// </summary>
+    public string? AutoBackup(string folder, int keep = 14)
+    {
+        if (keep < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(keep));
+        }
+
+        Directory.CreateDirectory(folder);
+        string day = Clock.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        string path = Path.Combine(folder, $"{AutoBackupPrefix}{day}.db");
+        string? made = null;
+        if (!File.Exists(path))
+        {
+            // Written under a temporary name first, so a crash never leaves a half-written file that looks like a backup.
+            string temp = path + ".tmp";
+            if (File.Exists(temp))
+            {
+                File.Delete(temp);
+            }
+
+            Database.Execute("VACUUM INTO $p", null, ("$p", temp));
+            File.Move(temp, path);
+            made = path;
+        }
+
+        foreach (string old in Directory.GetFiles(folder, AutoBackupPrefix + "????-??-??.db")
+                     .OrderByDescending(f => Path.GetFileName(f), StringComparer.Ordinal)
+                     .Skip(keep))
+        {
+            File.Delete(old);
+        }
+
+        return made;
+    }
+
+    private const string AutoBackupPrefix = "ostra-auto-";
+
+    /// <summary>
+    /// Copies a books file including anything still in its -wal journal (for example after a crash), by asking SQLite
+    /// for a clean copy. If SQLite cannot open the file, the file and its journal are copied as they are.
+    /// </summary>
+    private static void CopyWithJournal(string source, string target)
+    {
+        try
+        {
+            var cs = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = source, Mode = Microsoft.Data.Sqlite.SqliteOpenMode.ReadWrite, Pooling = false };
+            using var connection = new Microsoft.Data.Sqlite.SqliteConnection(cs.ToString());
+            connection.Open();
+            using Microsoft.Data.Sqlite.SqliteCommand cmd = connection.CreateCommand();
+            cmd.CommandText = "VACUUM INTO $p";
+            cmd.Parameters.AddWithValue("$p", target);
+            cmd.ExecuteNonQuery();
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException)
+        {
+            if (File.Exists(target))
+            {
+                File.Delete(target);
+            }
+
+            File.Copy(source, target, overwrite: false);
+            if (File.Exists(source + "-wal"))
+            {
+                File.Copy(source + "-wal", target + "-wal", overwrite: false);
+            }
+        }
     }
 
     public void Dispose() => Database.Dispose();

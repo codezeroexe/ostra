@@ -31,26 +31,54 @@ public sealed class OstraDatabase : IDisposable
         }
 
         var cs = new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = false };
-        return OpenConnection(cs.ToString(), clock, wal: true);
+        return OpenConnection(cs.ToString(), clock, wal: true, upgradeCopyFolder: dir);
     }
 
     /// <summary>A private in-memory database, for tests.</summary>
     public static OstraDatabase OpenInMemory(IClock? clock = null) =>
         OpenConnection("Data Source=:memory:", clock, wal: false);
 
-    private static OstraDatabase OpenConnection(string connectionString, IClock? clock, bool wal)
+    private static OstraDatabase OpenConnection(string connectionString, IClock? clock, bool wal, string? upgradeCopyFolder = null)
     {
         var connection = new SqliteConnection(connectionString);
         connection.Open();
         var db = new OstraDatabase(connection, clock ?? SystemClock.Instance);
-        db.Execute("PRAGMA foreign_keys = ON;");
-        if (wal)
+        try
         {
-            db.Execute("PRAGMA journal_mode = WAL;");
-        }
+            db.Execute("PRAGMA foreign_keys = ON;");
+            if (wal)
+            {
+                db.Execute("PRAGMA journal_mode = WAL;");
+            }
 
-        db.Migrate();
-        return db;
+            int version = db.SchemaVersion;
+            if (upgradeCopyFolder is not null && version > 0 && version < Schema.Migrations.Length)
+            {
+                db.CopyBeforeUpgrade(upgradeCopyFolder, version);
+            }
+
+            db.Migrate();
+            return db;
+        }
+        catch
+        {
+            db.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Keeps a copy of books made by an older version before their schema is upgraded, as
+    /// ostra-before-upgrade-v{version}-{yyyyMMdd-HHmmss}.db beside them, so a failed or unwanted upgrade can be undone.
+    /// </summary>
+    private void CopyBeforeUpgrade(string folder, int version)
+    {
+        string stamp = Clock.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+        string path = Path.Combine(folder, string.Create(CultureInfo.InvariantCulture, $"ostra-before-upgrade-v{version}-{stamp}.db"));
+        if (!File.Exists(path))
+        {
+            Execute("VACUUM INTO $p", null, ("$p", path));
+        }
     }
 
     public int SchemaVersion => Convert.ToInt32(Scalar("PRAGMA user_version;"), CultureInfo.InvariantCulture);

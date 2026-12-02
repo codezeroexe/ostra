@@ -2,16 +2,16 @@
 
 A personal double-entry accounting app.
 
-- `desktop/` — the ledger app for the PC: C# targeting .NET 8, Avalonia 12.1 with the Semi.Avalonia theme and Semi DataGrid (compiled bindings only, nullable on, warnings as errors), SQLite via Microsoft.Data.Sqlite, ClosedXML for Excel and QuestPDF for PDFs (from Phase 2). Runs on macOS for development, ships as a Windows `.exe`.
+- `desktop/` — the ledger app for the PC: C# targeting .NET 10, Avalonia 12.1 with the Semi.Avalonia theme and Semi DataGrid (compiled bindings only, nullable on, warnings as errors), SQLite via Microsoft.Data.Sqlite, ClosedXML for Excel and QuestPDF for PDFs (from Phase 2). Runs on macOS for development, ships as a Windows `.exe`.
 - `android/` — the capture app: Kotlin, Jetpack Compose, Room. Sideloaded APK, not on any store.
 - `docs/` — the spec. Start with [docs/SPEC.md](docs/SPEC.md).
 - `assets/logo/` — logo files.
 
-Sync runs through Google Sign-In and the Google Drive `appDataFolder`. The phone only adds entries; the PC owns the ledger.
+Phones sync with the computer directly over the home Wi-Fi while Ostra is open (docs/SPEC.md §11; this replaced the Google Drive mailbox of §4–6). The phone only adds entries; the PC owns the ledger.
 
 ## Desktop app
 
-Needs the .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0 (macOS Arm64 installer on an Apple Silicon Mac). The code targets .NET 8, but Avalonia 12's build tools need the newer compiler; `desktop/global.json` pins the SDK.
+Needs the .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0 (macOS Arm64 installer on an Apple Silicon Mac). `desktop/global.json` pins the SDK.
 
 ```sh
 cd desktop
@@ -50,10 +50,16 @@ Screenshots of every screen: `OSTRA_SCREENSHOTS=/tmp/shots dotnet test tests/Ost
 
 The ledger file lives at `%LOCALAPPDATA%\Ostra\ostra.db` on Windows and `~/Library/Application Support/Ostra/ostra.db` on a Mac. Books kept under the app's earlier name (`Varavu/varavu.db`) are moved there the first time the app starts.
 
+Safety nets beside the ledger file:
+
+- `Backups/ostra-auto-yyyy-MM-dd.db`: one automatic backup a day when Ostra opens; the newest 14 are kept. Restore one from the Backup page.
+- `ostra-before-upgrade-v{N}-….db`: a copy made before a newer Ostra upgrades books made by an older one.
+- `logs/ostra-yyyy-MM-dd.log`: crashes and phone sync errors, the last 30 days. No amounts or passwords are written there.
+
 ## Status
 
 Phase 1 (accounting foundation): chart of accounts, opening balances, voucher entry with debit = credit check, numbering, edit / delete / duplicate, ledger balances, year-end close, backup and restore.
 
 Phase 2: reports (trial balance, ledger extract, ledger enquiry across accounts and years, income and expenditure with last year's figures, assets and liabilities), each exportable to PDF and Excel; bills and reminders (reminders, loan EMIs, recurring payments and receipts, credit-card statements), each of which can be marked paid or turned into a voucher; monthly and yearly budgets with over and near-limit warnings; a Needs attention panel on the dashboard.
 
-Not built yet: Excel import, login and roles, an audit trail screen, Google Drive backup, and the Android app (see spec).
+Not built yet: Excel import, login and roles, an audit trail screen and an off-computer backup (see spec). The iPhone and Android apps are on their own branches (PRs 6 and 7).

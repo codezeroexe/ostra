@@ -68,6 +68,6 @@ public static class SyncCertificate
     /// </summary>
     private static X509Certificate2 Import(byte[] pfx) =>
         OperatingSystem.IsLinux()
-            ? new X509Certificate2(pfx, (string?)null, X509KeyStorageFlags.EphemeralKeySet)
-            : new X509Certificate2(pfx, (string?)null, X509KeyStorageFlags.Exportable);
+            ? X509CertificateLoader.LoadPkcs12(pfx, null, X509KeyStorageFlags.EphemeralKeySet)
+            : X509CertificateLoader.LoadPkcs12(pfx, null, X509KeyStorageFlags.Exportable);
 }
