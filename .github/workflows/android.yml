@@ -8,8 +8,17 @@ on:
   push:
     branches: [feat/android-app]
     paths: ["android/**", ".github/workflows/android.yml"]
+  # Every pull request that touches the Android app is compiled and its tests run,
+  # so a PR is never reviewed without knowing it builds.
+  pull_request:
+    paths: ["android/**", ".github/workflows/android.yml"]
   release:
     types: [published]
+
+# A newer push to the same branch or PR cancels the older run, which saves Actions minutes.
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -26,8 +35,23 @@ jobs:
       - name: Test shared logic
         working-directory: android
         run: ./gradlew -p core test
+      - name: Use the release key, if one is set up
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "Signing with the release key."
+          else
+            echo "No ANDROID_KEYSTORE_BASE64 secret: signing with this run's debug key."
+          fi
       - name: Build APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease
       - name: Name the APK
         run: |

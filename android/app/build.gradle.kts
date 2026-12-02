@@ -15,15 +15,30 @@ android {
         applicationId = "app.ostra.mobile"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        // Each GitHub Actions build counts up, so a newer APK always installs as an update.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
         versionName = "0.1"
+    }
+
+    signingConfigs {
+        // The real release key, when ANDROID_KEYSTORE_PATH and the three passwords/alias are set
+        // (the android workflow sets them from GitHub secrets). Without it the release APK is signed
+        // with the debug key, which is different on every CI run, so a new APK will not install over
+        // an older one: Android refuses an update signed by another key.
+        val keystore = System.getenv("ANDROID_KEYSTORE_PATH")
+        if (keystore != null && file(keystore).exists()) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            // Signed with the debug key for now, so the APK installs from a GitHub
-            // release. Swap in a real release key before any store upload.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
