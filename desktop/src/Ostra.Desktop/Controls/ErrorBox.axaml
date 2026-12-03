@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Ostra.ViewModels"
+             x:Class="Ostra.Desktop.Controls.ErrorBox" x:DataType="vm:PageViewModel">
+  <Border Background="{DynamicResource VaErrorBox}" CornerRadius="10" Padding="12" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+          AutomationProperties.LiveSetting="Assertive">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+      <Viewbox Width="20" Height="20" VerticalAlignment="Top">
+        <Canvas Width="24" Height="24">
+          <Path Data="M12,3 L22,21 H2 Z M12,10 V15 M12,18 V18.5" Stroke="{DynamicResource VaNegative}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" />
+        </Canvas>
+      </Viewbox>
+      <StackPanel Grid.Column="1">
+        <TextBlock Text="{Binding Problem.Title}" FontWeight="SemiBold" Foreground="{DynamicResource VaErrorTitle}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Problem.Body}" TextWrapping="Wrap" Margin="0,4,0,0" />
+        <Button Content="{Binding Problem.ActionText}" Click="Act" IsVisible="{Binding Problem.HasAction, FallbackValue=False}"
+                HorizontalAlignment="Left" Margin="0,8,0,0" Height="28" CornerRadius="14" Padding="14,0"
+                Background="{DynamicResource VaRaised}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1" />
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

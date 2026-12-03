@@ -1,0 +1,327 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:domain="clr-namespace:Ostra.Core.Domain;assembly=Ostra.Core"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Ostra.ViewModels"
+        xmlns:local="using:Ostra.Desktop"
+        xmlns:c="using:Ostra.Desktop.Controls"
+        x:Class="Ostra.Desktop.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Ostra" Icon="avares://Ostra/Assets/ostra.ico"
+        Width="1280" Height="800" MinWidth="1090" MinHeight="600"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="32">
+  <!-- Frame (reference §1): window, sidebar and footer share one grey; content floats on a lighter card. -->
+  <Window.Styles>
+    <Style Selector="Button.foot">
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="FontSize" Value="{Binding $parent[Window].FontSize}" />
+    </Style>
+    <Style Selector="Button.foot.on /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VaRaised}" />
+    </Style>
+    <Style Selector="Border.spot">
+      <Setter Property="BorderBrush" Value="{DynamicResource VaBrand}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="BoxShadow" Value="0 0 0 3000 #80000000" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Canvas.Left" Duration="0:0:0.25" Easing="CubicEaseInOut" />
+          <DoubleTransition Property="Canvas.Top" Duration="0:0:0.25" Easing="CubicEaseInOut" />
+          <DoubleTransition Property="Width" Duration="0:0:0.25" Easing="CubicEaseInOut" />
+          <DoubleTransition Property="Height" Duration="0:0:0.25" Easing="CubicEaseInOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.hintcard">
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Canvas.Left" Duration="0:0:0.25" Easing="CubicEaseInOut" />
+          <DoubleTransition Property="Canvas.Top" Duration="0:0:0.25" Easing="CubicEaseInOut" />
+        </Transitions>
+      </Setter>
+    </Style>
+  </Window.Styles>
+  <Panel>
+  <!-- No separate title bar: the app runs to the top edge. This strip sits behind everything, so only empty space up there drags the window. -->
+  <Border x:Name="TitleBar" Height="40" VerticalAlignment="Top" Background="Transparent" WindowDecorationProperties.ElementRole="TitleBar" />
+  <Panel>
+  <Grid RowDefinitions="*,32" IsVisible="{Binding !IsLocked}">
+    <Grid ColumnDefinitions="Auto,*">
+      <!-- Sidebar (reference §2): 24px rows, 15px thin icons, selected = grey fill. -->
+      <DockPanel x:Name="Sidebar" Width="220" Margin="10,0,6,0" IsVisible="{Binding IsSidebarOpen}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="2,0,2,10" Height="44">
+          <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center" Margin="4,0,0,0"
+                      AutomationProperties.Name="Ostra">
+            <Viewbox Width="30" Height="30" VerticalAlignment="Center">
+              <Path Data="{x:Static local:NavIcons.Mark}" Stroke="{DynamicResource VaBrand}" StrokeThickness="6"
+                    StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="64" Height="64" />
+            </Viewbox>
+            <TextBlock Text="ostra" FontSize="22" FontWeight="Bold" LetterSpacing="-0.66" Foreground="{DynamicResource VaBrand}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="ghost" Width="28" Height="28" Padding="0" CornerRadius="14" Margin="0,0,2,0"
+                  Click="OpenPalette" ToolTip.Tip="Search and commands (Ctrl+K)" AutomationProperties.Name="Search and commands, Ctrl+K">
+            <Viewbox Width="15" Height="15">
+              <Path Data="M11,18 A7,7 0 1 0 11,4 A7,7 0 0 0 11,18 Z M20,20 L16,16" Stroke="{DynamicResource VaMuted}"
+                    StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+            </Viewbox>
+          </Button>
+        </Grid>
+        <ComboBox x:Name="YearBox" DockPanel.Dock="Top" Margin="0,8,0,12" HorizontalAlignment="Stretch" ItemsSource="{Binding BookYears}"
+                  SelectedItem="{Binding SelectedYear}" ToolTip.Tip="Financial year to look at" AutomationProperties.Name="Financial year">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="domain:FiscalYear">
+              <TextBlock Text="{Binding Label, StringFormat='FY {0}'}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <!-- Settings and light or dark sit at the foot of the sidebar. -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource VaLine}" BorderThickness="0,1,0,0" Padding="0,8,0,2">
+          <StackPanel Spacing="2">
+            <Button x:Name="GearButton" Classes="ghost foot" Classes.on="{Binding IsSettings}" Command="{Binding OpenSettingsCommand}"
+                    ToolTip.Tip="Settings" AutomationProperties.Name="Settings">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Viewbox Width="15" Height="15">
+                <Path Data="{x:Static local:NavIcons.Gear}" Stroke="{DynamicResource VaText}" StrokeThickness="1.6"
+                      StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+              </Viewbox>
+                <TextBlock Text="Settings" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="ThemeButton" Classes="ghost foot" Command="{Binding SwitchThemeCommand}"
+                    ToolTip.Tip="Light or dark" AutomationProperties.Name="Switch between light and dark">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Viewbox Width="15" Height="15">
+                <Panel Width="24" Height="24">
+                  <Path Data="{x:Static local:NavIcons.Sun}" IsVisible="{Binding IsDark}" Stroke="{DynamicResource VaText}"
+                        StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+                  <Path Data="{x:Static local:NavIcons.Moon}" IsVisible="{Binding !IsDark}" Stroke="{DynamicResource VaText}"
+                        StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+                </Panel>
+              </Viewbox>
+                <TextBlock Text="Light mode" IsVisible="{Binding IsDark}" VerticalAlignment="Center" />
+                <TextBlock Text="Dark mode" IsVisible="{Binding !IsDark}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Content="Lock" Command="{Binding LockCommand}" IsVisible="{Binding HasPin}" CornerRadius="14"
+                    VerticalAlignment="Center" ToolTip.Tip="Lock Ostra" />
+          </StackPanel>
+        </Border>
+        <ScrollViewer>
+          <StackPanel>
+            <ListBox x:Name="NavList" Classes="nav" ItemsSource="{Binding NavPages}" SelectedItem="{Binding NavSelection}" Background="Transparent" Padding="0">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PageViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                      <Path Data="{Binding Title, Converter={x:Static local:NavIcons.ForTitle}}"
+                            Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.6" Opacity="0.85"
+                            StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+                    </Viewbox>
+                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource VaRaised}" CornerRadius="8" Padding="6,0" VerticalAlignment="Center"
+                            IsVisible="{Binding Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <TextBlock Classes="mono" FontSize="11" Text="{Binding Badge}" />
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Classes="caption muted" Text="Books" Margin="10,12,0,4" />
+            <ListBox x:Name="BookList" Classes="nav" ItemsSource="{Binding BookPages}" SelectedItem="{Binding BookSelection}" Background="Transparent" Padding="0">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PageViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                      <Path Data="{Binding Title, Converter={x:Static local:NavIcons.ForTitle}}"
+                            Stroke="{Binding $parent[ListBoxItem].Foreground}" StrokeThickness="1.6" Opacity="0.85"
+                            StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" />
+                    </Viewbox>
+                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource VaRaised}" CornerRadius="8" Padding="6,0" VerticalAlignment="Center"
+                            IsVisible="{Binding Badge, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                      <TextBlock Classes="mono" FontSize="11" Text="{Binding Badge}" />
+                    </Border>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+
+      <!-- Content card -->
+      <Border x:Name="ContentCard" Grid.Column="1" Background="{DynamicResource VaCard}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
+              CornerRadius="12" Margin="0,0,8,0">
+        <Grid ColumnDefinitions="Auto,*">
+          <Button Classes="ghost" Width="28" Height="28" Padding="0" CornerRadius="14" VerticalAlignment="Top"
+                  Margin="8,12,0,0" IsVisible="{Binding IsSidebarHidden}" Command="{Binding ToggleSidebarCommand}"
+                  ToolTip.Tip="Show sidebar (Ctrl+B)" AutomationProperties.Name="Show sidebar, Ctrl+B" Content="›" />
+          <DockPanel Grid.Column="1">
+            <Border DockPanel.Dock="Left" Width="170" Classes="divider settings" BorderThickness="0,0,1,0" Padding="8,16"
+                    IsVisible="{Binding IsSettings}">
+              <ScrollViewer>
+                <StackPanel Spacing="2">
+                  <TextBlock Text="Settings" FontSize="17" FontWeight="SemiBold" Margin="10,0,0,6" />
+                  <TextBlock Classes="caption" Text="App" Margin="10,10,0,2" />
+                  <Button Classes="ghost" Content="Show hints" Command="{Binding ShowHintsCommand}" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Left" Padding="12,0" Height="28" CornerRadius="8"
+                          FontWeight="Normal" FontSize="{Binding $parent[Window].FontSize}" />
+                  <TextBlock Classes="caption" Text="Safety" Margin="10,10,0,2" />
+                  <ListBox Classes="nav" ItemsSource="{Binding SafetySettings}" SelectedItem="{Binding SettingsSelection}" Background="Transparent" Padding="0">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm:PageViewModel">
+                        <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <TextBlock Classes="caption" Text="{x:Static vm:MainViewModel.VersionText}" Margin="10,16,0,0" />
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+            <Panel>
+              <ContentControl Content="{Binding ContentPage}" Margin="24,16" ClipToBounds="False" />
+              <Border Background="{DynamicResource VaCard}" CornerRadius="12" IsVisible="{Binding ContentPage.LoadFailed}">
+                <c:EmptyState Icon="{x:Static local:NavIcons.Warning}" Title="This page could not be shown"
+                              Body="Try again, or restart Ostra." ActionText="Try again" Command="{Binding ContentPage.RetryCommand}" />
+              </Border>
+              <Button x:Name="NewButton" Theme="{DynamicResource SolidButton}" Classes="Primary" HorizontalAlignment="Right" VerticalAlignment="Top"
+                      Margin="0,16,24,0" Height="28" CornerRadius="14" IsVisible="{Binding ContentPage.ShowsNewEntry}"
+                      Command="{Binding NewVoucherCommand}" ToolTip.Tip="New entry (Ctrl+N)" AutomationProperties.Name="New entry, Ctrl+N">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="New entry" Foreground="White" />
+                  <TextBlock Text="Ctrl+N" Foreground="White" Opacity="0.8" />
+                </StackPanel>
+              </Button>
+            </Panel>
+          </DockPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Footer strip: status on the left, year and clock on the right. Errors carry a text cue as well as colour. -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="16,0">
+      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+        <TextBlock Text="{Binding ContentPage.Status}" Classes.error="{Binding ContentPage.StatusIsError}" Classes.muted="{Binding !ContentPage.StatusIsError}"
+                   FontSize="12" TextTrimming="CharacterEllipsis"  IsVisible="{Binding !ContentPage.StatusIsError}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+        <TextBlock Classes="muted" FontSize="12" Text="{Binding Clock}" />
+      </StackPanel>
+    </Grid>
+
+    <!-- New voucher dialog (reference §12): over the current page, light dim, one primary action. -->
+    <Grid Grid.RowSpan="2" IsVisible="{Binding IsEntryOpen}">
+      <Border Background="{DynamicResource VaDim}" PointerPressed="DimPressed" />
+      <Border Classes="dialog" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,32,0,8" MaxWidth="980" Padding="22,14">
+        <Panel>
+          <ContentControl Content="{Binding Entry}" />
+          <Button Classes="ghost" Width="28" Height="28" Padding="0" CornerRadius="14" HorizontalAlignment="Right" VerticalAlignment="Top"
+                  Command="{Binding CloseEntryCommand}" ToolTip.Tip="Close (Esc)" AutomationProperties.Name="Close the entry dialog" Content="✕" />
+        </Panel>
+      </Border>
+    </Grid>
+
+    <!-- Hints: everything dims except the control being explained. The window places both. -->
+    <Canvas x:Name="HintLayer" Grid.RowSpan="2" Background="Transparent" IsVisible="{Binding IsHinting}">
+      <Border x:Name="HintSpot" Classes="spot" IsHitTestVisible="False" />
+      <Border x:Name="HintCard" KeyboardNavigation.TabNavigation="Cycle" Classes="popover hintcard" Width="280" Padding="16,14">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding CurrentHint.Title}" FontWeight="SemiBold" />
+          <TextBlock Classes="muted" Text="{Binding CurrentHint.Text}" TextWrapping="Wrap" />
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,4,0,0">
+            <TextBlock Classes="caption" Text="{Binding HintCount}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="ghost" Content="Skip" Command="{Binding EndHintsCommand}" CornerRadius="14" />
+            <Button Grid.Column="2" Content="Back" Command="{Binding PreviousHintCommand}" IsVisible="{Binding CanGoBack}" CornerRadius="14" Margin="4,0,0,0" />
+            <Button x:Name="HintNext" Grid.Column="3" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding NextLabel}"
+                    Command="{Binding NextHintCommand}" CornerRadius="14" Margin="4,0,0,0" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Canvas>
+
+    <!-- Behind an open drop-down menu. The menu closes itself on an outside click. -->
+    <Border x:Name="MenuDim" Grid.RowSpan="2" Background="{DynamicResource VaDim}" IsHitTestVisible="False" IsVisible="False" />
+
+    <!-- Command palette (reference §11): upper third, over a dim. -->
+    <Grid Grid.RowSpan="2" IsVisible="{Binding Palette.IsOpen}">
+      <Border Background="{DynamicResource VaDim}" PointerPressed="PaletteDimPressed" />
+      <Border Classes="popover" Width="520" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,140,0,0">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto" Margin="14,0">
+            <TextBox x:Name="PaletteBox" Text="{Binding Palette.Query}" PlaceholderText="Type a command or page name"
+                     BorderThickness="0" Background="Transparent" Height="44" VerticalContentAlignment="Center"
+                     AutomationProperties.Name="Command palette search" />
+            <Border Grid.Column="1" Classes="keycap" VerticalAlignment="Center"><TextBlock Classes="caption" Text="Esc" /></Border>
+          </Grid>
+          <Border Classes="divider" Height="1" BorderThickness="0,1,0,0" />
+          <c:EmptyState IsVisible="{Binding Palette.IsBlank}" Icon="{x:Static local:NavIcons.EmptySearch}" Title="{Binding Palette.EmptyTitle}"
+                        Body="Try a page name such as Reports, or &quot;New entry&quot;." />
+          <ListBox x:Name="PaletteList" ItemsSource="{Binding Palette.Items}" SelectedItem="{Binding Palette.Selected}"
+                   Background="Transparent" Margin="4" MaxHeight="300">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:PaletteCommand">
+                <Grid ColumnDefinitions="*,Auto" Height="22">
+                  <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="caption" Text="{Binding Hint}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+
+    <!-- A slow job: the card holds the window until it finishes. -->
+    <Grid Grid.RowSpan="2" IsVisible="{Binding ContentPage.Busy, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Background="{DynamicResource VaDim}" />
+      <Border Width="340" HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource VaCard}" BorderBrush="{DynamicResource VaLine}"
+              BorderThickness="1" CornerRadius="12" Padding="20" AutomationProperties.LiveSetting="Polite">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{Binding ContentPage.Busy.Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <Border Height="6" CornerRadius="3" Background="{DynamicResource VaAccentSoft}">
+            <Border Width="165" Height="6" CornerRadius="3" HorizontalAlignment="Left" Background="{DynamicResource VaAccent}" />
+          </Border>
+          <TextBlock Classes="muted" Text="{Binding ContentPage.Busy.Body}" TextWrapping="Wrap" />
+          <Border HorizontalAlignment="Left" Height="32" CornerRadius="16" Padding="16,0" Background="{DynamicResource VaAccentSoft}">
+            <TextBlock Text="{Binding ContentPage.Busy.Button}" Foreground="{DynamicResource VaOnAccentSoft}" VerticalAlignment="Center" />
+          </Border>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- PIN screen. The app above is hidden, not covered, so nothing shows through or takes focus. -->
+    <StackPanel x:Name="LockPanel" Classes="lockpanel" Classes.shown="{Binding IsLocked}" IsVisible="{Binding IsLocked}"
+                HorizontalAlignment="Center" VerticalAlignment="Center" Width="290" Spacing="22">
+      <StackPanel.Styles>
+        <Style Selector="StackPanel.lockpanel.shown">
+          <Style.Animations>
+            <Animation Duration="0:0:0.22" FillMode="Forward">
+              <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+              <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+            </Animation>
+          </Style.Animations>
+        </Style>
+      </StackPanel.Styles>
+      <Viewbox Width="56" Height="56" AutomationProperties.Name="Ostra">
+        <Path Data="{x:Static local:NavIcons.Mark}" Stroke="{DynamicResource VaBrand}" StrokeThickness="4.5"
+              StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="64" Height="64" />
+      </Viewbox>
+      <TextBlock Text="Enter your PIN" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+      <StackPanel Spacing="6">
+        <TextBlock Classes="fieldlabel" Text="PIN" />
+        <TextBox x:Name="PinBox" Text="{Binding UnlockPin}" PasswordChar="•" MaxLength="8" Height="40" FontSize="20"
+                 LetterSpacing="6" VerticalContentAlignment="Center" AutomationProperties.Name="PIN" />
+      </StackPanel>
+      <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Unlock" Command="{Binding UnlockCommand}" IsDefault="{Binding IsLocked}"
+              HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="36" CornerRadius="18" />
+      <TextBlock Classes="error" Text="{Binding PinMessage}" Opacity="1" IsVisible="{Binding IsPinWrong}" HorizontalAlignment="Center" />
+    </StackPanel>
+  </Panel>
+  </Panel>
+</Window>
