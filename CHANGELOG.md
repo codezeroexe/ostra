@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0 (not released)
+## 1.0.0 (2026-12-03, pre-release)
 
 - Windows installer, per user. Uninstalling keeps the books.
 - .NET 10.
