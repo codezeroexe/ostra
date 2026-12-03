@@ -7,6 +7,11 @@ on:
   pull_request:
     paths: ["desktop/**", ".github/workflows/desktop.yml"]
 
+# A newer push to the same branch or PR cancels the older run.
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,7 +20,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - run: dotnet test desktop/Varavu.sln
+      - run: dotnet test desktop/Ostra.sln
 
   windows-exe:
     needs: test
@@ -25,8 +30,8 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - run: dotnet publish desktop/src/Varavu.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - run: dotnet publish desktop/src/Ostra.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
       - uses: actions/upload-artifact@v4
         with:
-          name: Varavu-win-x64
-          path: publish/Varavu.exe
+          name: Ostra-win-x64
+          path: publish/Ostra.exe

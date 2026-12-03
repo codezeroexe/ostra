@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
+             xmlns:vm="using:Ostra.ViewModels"
+             xmlns:local="using:Ostra.Desktop"
+             x:Class="Ostra.Desktop.Views.GroupsView"
+             x:DataType="vm:GroupsViewModel">
+  <Grid ColumnDefinitions="*,Auto">
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageCategories}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+        <TextBlock Classes="h1" Text="Categories" Margin="0" VerticalAlignment="Center" />
+      </StackPanel>
+      <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add category" Command="{Binding OpenAddCommand}" Click="ClearPick" />
+    </Grid>
+    <StackPanel Spacing="8" Grid.Row="1" Margin="0,0,0,8">
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
+    <!-- One tree: top-level category, sub-categories and accounts, with connector lines. -->
+    <Border Grid.Row="2" Classes="card" Padding="8">
+      <ListBox x:Name="TreeList" ItemsSource="{Binding Tree}" Background="Transparent" Padding="0" SelectionMode="Single" SelectionChanged="NodePicked">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem"><Setter Property="Padding" Value="6,0" /><Setter Property="MinHeight" Value="0" /></Style>
+          <Style Selector="Grid.root"><Setter Property="Margin" Value="0,12,0,0" /></Style>
+        </ListBox.Styles>
+        <ListBox.ItemContainerTheme>
+          <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}" />
+        </ListBox.ItemContainerTheme>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:TreeNode">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" Height="30" Classes.root="{Binding IsRoot}">
+              <ItemsControl Grid.Column="0" ItemsSource="{Binding Guides}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:Boolean">
+                    <Border Width="22" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Border Grid.Column="1" Width="22" IsVisible="{Binding HasElbow}" />
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Viewbox Width="15" Height="15" IsVisible="{Binding IsRoot}"><Path Data="{Binding Nature, Converter={x:Static local:NavIcons.ForNature}}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                <TextBlock Classes="mono caption" Text="{Binding Code}" IsVisible="{Binding HasCode}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Title}" Classes.rowtitle="{Binding IsGroup}" Classes.muted="{Binding !IsActive}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <Border Grid.Column="3" Classes="chip" IsVisible="{Binding HasCount}"><TextBlock Text="{Binding CountText}" Foreground="{DynamicResource VaMuted}" /></Border>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </Grid>
+  <Border Grid.Column="1" Classes="sidepanel" IsVisible="{Binding IsPanelOpen}">
+    <DockPanel>
+      <Border DockPanel.Dock="Bottom" Classes="sheetfoot">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Cancel" Command="{Binding ClosePanelCommand}" Click="ClearPick" />
+          <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add category" Command="{Binding AddCommand}" IsVisible="{Binding IsNewCategory}" />
+          <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save name" Command="{Binding RenameCommand}" IsVisible="{Binding IsEditing}" />
+        </StackPanel>
+      </Border>
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="panelname" Text="{Binding PanelTitle}" TextWrapping="Wrap" />
+          <StackPanel Spacing="4">
+            <TextBlock Classes="fieldlabel" Text="Category name" />
+            <TextBox Text="{Binding Name}" AutomationProperties.Name="Category name" />
+          </StackPanel>
+<c:EmptyState IsVisible="{Binding ShowsNoAccounts}" Icon="{x:Static local:NavIcons.EmptyBook}"
+    Title="No accounts in this category" Body="Accounts you put in it are listed here." ActionText="Add account" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAccountsCommand}" />
+          <StackPanel Spacing="12" IsVisible="{Binding IsNewCategory}">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldlabel" Text="Inside" />
+              <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}" HorizontalAlignment="Stretch" AutomationProperties.Name="Inside category" />
+            </StackPanel>
+            <StackPanel Spacing="4">
+              <TextBlock Classes="fieldlabel" Text="Kind" />
+              <ComboBox ItemsSource="{Binding Natures}" SelectedItem="{Binding Nature}" HorizontalAlignment="Stretch" IsEnabled="{Binding !NatureIsFixed}" AutomationProperties.Name="Kind" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+  </Grid>
+</UserControl>

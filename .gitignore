@@ -12,3 +12,4 @@ local.properties
 *.jks
 *.db
 desktop/publish/
+desktop/installer/*.exe
