@@ -1,6 +1,6 @@
 # Releasing the Windows app
 
-Needs the .NET 10 SDK (the app targets .NET 8, but Avalonia's analyzers need SDK 10; see `desktop/global.json`) and `makensis` (`brew install makensis`).
+Needs the .NET 10 SDK (see `desktop/global.json`) and `makensis` (`brew install makensis`).
 
 1. Set the version in `desktop/Directory.Build.props` and `VERSION` in `desktop/installer/ostra.nsi`. Update `CHANGELOG.md`.
 2. In `desktop/`:

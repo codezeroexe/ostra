@@ -3,6 +3,9 @@
 ## 1.0.0 (not released)
 
 - Windows installer, per user. Uninstalling keeps the books.
+- .NET 10.
+- The books are copied before an upgrade changes them. The copy made before a restore keeps writes still in the journal.
+- 22pt page titles, money in the interface font, neutral summary cards, keyboard focus ring.
 - Automatic dated backup on start and exit; the newest 14 are kept.
 - Errors are logged in `%LOCALAPPDATA%\Ostra\logs`; the newest 10 days are kept. Phone sync errors are logged too.
 - PIN: a wait after three wrong tries; optional lock when not used.
