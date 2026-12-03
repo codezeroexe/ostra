@@ -240,11 +240,11 @@ public sealed record BalanceRow(string Code, string Name, string Balance, string
     /// <summary>"1101 · Cash and bank": the code, and the group when it is worth saying.</summary>
     public string Caption => Group.Length == 0 ? Code : $"{Code}  ·  {Group}";
 
-    /// <summary>The balance without the Dr/Cr suffix: a normal balance is just the amount, a reversed one says so.</summary>
+    /// <summary>The balance without the Debit/Credit suffix: a normal balance is just the amount, a reversed one says so.</summary>
     public string Display { get; init; } = string.Empty;
 
     public static BalanceRow From(AccountBalance b, string group = "") =>
-        new(b.Account.Code, b.Account.Name, b.Closing.ToDisplayString() + " " + b.ClosingSide, group)
+        new(b.Account.Code, b.Account.Name, b.Closing.ToDisplayString() + " " + Core.Export.Reporting.Word(b.ClosingSide), group)
         {
             Display = b.Closing.IsZero ? b.Closing.ToDisplayString() : b.ClosingSide == b.Account.NormalSide ? b.Closing.ToDisplayString() : b.Closing.ToDisplayString() + " reversed",
         };

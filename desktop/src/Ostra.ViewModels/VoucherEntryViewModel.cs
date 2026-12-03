@@ -258,7 +258,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
             UseFullGrid = true;
             _rebuilding = false;
             toQuick = false;
-            Ok("This entry has lines on both sides, so the full Dr/Cr grid is shown.");
+            Ok("This entry has lines on both sides, so the accounting grid is shown.");
         }
 
         _rebuilding = true;

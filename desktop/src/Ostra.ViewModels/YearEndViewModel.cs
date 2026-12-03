@@ -118,13 +118,13 @@ public sealed partial class YearEndViewModel : PageViewModel
         IncomeAndExpense.Clear();
         foreach (YearEndLine l in p.IncomeAndExpense)
         {
-            IncomeAndExpense.Add(new YearEndRow(l.Account.Code, l.Account.Name, $"{l.Amount.ToDisplayString()} {l.Side}"));
+            IncomeAndExpense.Add(new YearEndRow(l.Account.Code, l.Account.Name, $"{l.Amount.ToDisplayString()} {Core.Export.Reporting.Word(l.Side)}"));
         }
 
         CarryForward.Clear();
         foreach (YearEndLine l in p.CarryForward)
         {
-            CarryForward.Add(new YearEndRow(l.Account.Code, l.Account.Name, $"{l.Amount.ToDisplayString()} {l.Side}"));
+            CarryForward.Add(new YearEndRow(l.Account.Code, l.Account.Name, $"{l.Amount.ToDisplayString()} {Core.Export.Reporting.Word(l.Side)}"));
         }
 
         OnPropertyChanged(nameof(HasIncomeAndExpense));
@@ -132,7 +132,7 @@ public sealed partial class YearEndViewModel : PageViewModel
         ResultText = p.IsClosed || !p.CanClose
             ? string.Empty
             : $"{(p.IsDeficit ? "Deficit" : "Surplus")} {p.Surplus.Abs().ToDisplayString()}. " +
-              $"Capital goes from {p.CapitalBefore.ToDisplayString()} {p.CapitalBeforeSide} to {p.CapitalAfter.ToDisplayString()} {p.CapitalAfterSide}.";
+              $"Capital goes from {p.CapitalBefore.ToDisplayString()} {Core.Export.Reporting.Word(p.CapitalBeforeSide)} to {p.CapitalAfter.ToDisplayString()} {Core.Export.Reporting.Word(p.CapitalAfterSide)}.";
         Headline = p.IsClosed || !p.CanClose
             ? string.Empty
             : p.IsDeficit

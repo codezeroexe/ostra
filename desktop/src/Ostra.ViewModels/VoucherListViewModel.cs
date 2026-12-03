@@ -149,7 +149,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
             Voucher v = _books.Vouchers.Get(Selected.Id);
             var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => $"{a.Code} {a.Name}");
             IEnumerable<string> lines = v.Lines.Select(l =>
-                $"{names[l.AccountId],-32} {(l.Debit.IsZero ? string.Empty : "Dr " + l.Debit.ToIndianString()),16} {(l.Credit.IsZero ? string.Empty : "Cr " + l.Credit.ToIndianString()),16}  {Describe(l)}");
+                $"{names[l.AccountId],-32} {(l.Debit.IsZero ? string.Empty : "Debit " + l.Debit.ToIndianString()),19} {(l.Credit.IsZero ? string.Empty : "Credit " + l.Credit.ToIndianString()),19}  {Describe(l)}");
             string recorded = v.CreatedUtc == default ? string.Empty : $"   (recorded {DateInput.ToDisplay(DateOnly.FromDateTime(v.CreatedLocal))} {v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)})";
             string head = $"{v.Number}   {DateInput.ToDisplay(v.Date)}   {v.Narration}{recorded}";
             string tail = v.Status == VoucherStatus.Void ? $"\nCancelled: {v.VoidReason}" : string.Empty;
@@ -293,7 +293,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
         string.Join(", ", v.Lines.Where(l => l.PaymentMode is not null).Select(l => l.PaymentMode!.Value).Distinct()
             .Select(m => Options.PaymentModes.First(p => p.Value == m).Label));
 
-    /// <summary>"Dr Groceries, Electricity · Cr Cash in hand": what the entry was, at a glance.</summary>
+    /// <summary>"Cash in hand → Groceries, Electricity": what the entry was, at a glance.</summary>
     private static string Particulars(Voucher v, IReadOnlyDictionary<long, string> names)
     {
         static string Side(string label, IEnumerable<string> accounts)

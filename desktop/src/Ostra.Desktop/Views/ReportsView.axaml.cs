@@ -47,6 +47,7 @@ public partial class ReportsView : UserControl
     {
         StackPanel table = this.FindControl<StackPanel>("Table")!;
         table.Children.Clear();
+        Grid.SetIsSharedSizeScope(table, true);
         if (_vm?.Document is not ReportDocument doc)
         {
             return;
@@ -64,12 +65,16 @@ public partial class ReportsView : UserControl
         var grid = new Grid { MinHeight = header ? 32 : 30 };
         for (int c = 0; c < doc.Columns.Count; c++)
         {
-            grid.ColumnDefinitions.Add(new ColumnDefinition(doc.Columns[c].Width, GridUnitType.Star));
+            // Amounts, codes and dates are never cut short: they take the width of their longest value, and names get the rest.
+            bool whole = doc.Columns[c].IsNumber || doc.Columns[c].Header is "Code" or "Date";
+            grid.ColumnDefinitions.Add(whole
+                ? new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = "c" + c }
+                : new ColumnDefinition(doc.Columns[c].Width, GridUnitType.Star));
             var text = new TextBlock
             {
                 Text = c < cells.Count ? cells[c].Text : string.Empty,
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Avalonia.Thickness(8, 0),
+                Margin = new Avalonia.Thickness(6, 0),
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 HorizontalAlignment = doc.Columns[c].IsNumber ? HorizontalAlignment.Right : HorizontalAlignment.Left,
                 FontWeight = style == RowStyle.Normal ? FontWeight.Normal : FontWeight.SemiBold,
@@ -82,6 +87,11 @@ public partial class ReportsView : UserControl
             if (doc.Columns[c].IsNumber)
             {
                 text.Classes.Add("amount");
+                text.FontSize = 12;
+            }
+            else
+            {
+                ToolTip.SetTip(text, text.Text);
             }
 
             Grid.SetColumn(text, c);

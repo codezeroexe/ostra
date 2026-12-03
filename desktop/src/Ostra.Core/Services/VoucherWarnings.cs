@@ -76,7 +76,7 @@ public sealed class VoucherWarnings
             Money after = draft.Lines.Where(l => l.AccountId == a.Id).Aggregate(before, (s, l) => s + l.Debit - l.Credit);
             if (after.IsNegative && !before.IsNegative)
             {
-                warnings.Add($"{a.Name} would go into credit: {after.Abs().ToDisplayString()} Cr. Check the account, or a receipt may be missing.");
+                warnings.Add($"{a.Name} would go into credit: {after.Abs().ToDisplayString()}. Check the account, or a receipt may be missing.");
             }
         }
 
