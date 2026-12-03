@@ -65,7 +65,7 @@
           <ListBox ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" Background="Transparent">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="svc:AuditItem">
-                <Grid ColumnDefinitions="128,68,*" ColumnSpacing="6" MinHeight="26" ToolTip.Tip="{Binding What}">
+                <Grid ColumnDefinitions="140,68,*" ColumnSpacing="6" MinHeight="26" ToolTip.Tip="{Binding What}">
                   <TextBlock Classes="mono muted" FontSize="12" Text="{Binding When}" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="1" Text="{Binding Action}" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="2" Text="{Binding What}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
