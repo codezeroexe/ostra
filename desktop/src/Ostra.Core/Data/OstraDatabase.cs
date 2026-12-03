@@ -31,14 +31,14 @@ public sealed class OstraDatabase : IDisposable
         }
 
         var cs = new SqliteConnectionStringBuilder { DataSource = path, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = false };
-        return OpenConnection(cs.ToString(), clock, wal: true);
+        return OpenConnection(cs.ToString(), clock, wal: true, Path.GetDirectoryName(Path.GetFullPath(path)));
     }
 
     /// <summary>A private in-memory database, for tests.</summary>
     public static OstraDatabase OpenInMemory(IClock? clock = null) =>
-        OpenConnection("Data Source=:memory:", clock, wal: false);
+        OpenConnection("Data Source=:memory:", clock, wal: false, upgradeCopyFolder: null);
 
-    private static OstraDatabase OpenConnection(string connectionString, IClock? clock, bool wal)
+    private static OstraDatabase OpenConnection(string connectionString, IClock? clock, bool wal, string? upgradeCopyFolder)
     {
         var connection = new SqliteConnection(connectionString);
         connection.Open();
@@ -49,11 +49,28 @@ public sealed class OstraDatabase : IDisposable
             db.Execute("PRAGMA journal_mode = WAL;");
         }
 
+        int version = db.SchemaVersion;
+        if (upgradeCopyFolder is not null && version > 0 && version < Schema.Migrations.Length)
+        {
+            db.CopyBeforeUpgrade(upgradeCopyFolder, version);
+        }
+
         db.Migrate();
         return db;
     }
 
     public int SchemaVersion => Convert.ToInt32(Scalar("PRAGMA user_version;"), CultureInfo.InvariantCulture);
+
+    // Books made by an older version, as they were: ostra-before-upgrade-v{version}-{time}.db beside them.
+    private void CopyBeforeUpgrade(string folder, int version)
+    {
+        string stamp = Clock.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+        string path = Path.Combine(folder, string.Create(CultureInfo.InvariantCulture, $"ostra-before-upgrade-v{version}-{stamp}.db"));
+        if (!File.Exists(path))
+        {
+            Execute("VACUUM INTO $p", null, ("$p", path));
+        }
+    }
 
     private void Migrate()
     {

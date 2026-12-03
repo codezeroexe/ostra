@@ -70,7 +70,7 @@ Open **Backup and restore** and press **Back up now**. **Change…** picks where
 
 Ostra also makes its own copy when it starts and when it closes, in `%LOCALAPPDATA%\Ostra\backups`, named `ostra-auto-<date>.db`. There is one per day and the newest 14 are kept. These are on the same drive as the books, so they do not help if the drive fails.
 
-To go back, choose **Choose a backup file…**, then **Restore…**. This replaces everything with the backup. A safety copy of the current books is kept first. Ostra then needs to be closed and opened again.
+To go back, choose **Choose a backup file…**, then **Restore…**. This replaces everything with the backup. A safety copy of the current books is kept first. When a newer Ostra changes how the books are stored, it first keeps a copy named `ostra-before-upgrade-<version and time>.db`. Ostra then needs to be closed and opened again.
 
 Backup files are not encrypted. Anyone with the file can read it.
 

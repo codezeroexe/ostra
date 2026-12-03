@@ -218,7 +218,7 @@ public sealed class SyncServer(Func<string, string, string?, string, Task<SyncRe
             OwnerOnly(path);
         }
 
-        return new X509Certificate2(path);
+        return X509CertificateLoader.LoadPkcs12FromFile(path, null);
     }
 
     // The file holds the private key. A failure is logged; phone sync still starts.
