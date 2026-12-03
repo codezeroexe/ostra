@@ -246,7 +246,7 @@ Steps:
 
 ## 10. Desktop app: decisions made in Phase 1
 
-UI framework: **Avalonia 12.1** instead of WinUI 3, because WinUI only builds and runs on Windows and the UI is designed on a Mac. Theme: **Semi.Avalonia** with **Semi.Avalonia.DataGrid** for tables. Build needs the .NET 10 SDK (Avalonia 12 analyzers); the projects still target .NET 8. Compiled bindings only (`AvaloniaUseCompiledBindingsByDefault`, `x:DataType` on every view and template). Nullable on, warnings as errors, for every project.
+UI framework: **Avalonia 12.1** instead of WinUI 3, because WinUI only builds and runs on Windows and the UI is designed on a Mac. Theme: **Semi.Avalonia** with **Semi.Avalonia.DataGrid** for tables. Projects target .NET 10 and build with the .NET 10 SDK. Compiled bindings only (`AvaloniaUseCompiledBindingsByDefault`, `x:DataType` on every view and template). Nullable on, warnings as errors, for every project.
 
 Layers: `Ostra.Core` (domain + SQLite, no UI) → `Ostra.ViewModels` (screen logic, no UI types) → `Ostra.Desktop` (Avalonia views). Core and view models are unit-tested; every view is rendered headless in a test.
 

@@ -260,7 +260,7 @@ public sealed class Books : IDisposable
         {
             string stamp = now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
             safety = Path.Combine(Path.GetDirectoryName(live)!, $"ostra-before-restore-{stamp}.db");
-            File.Copy(live, safety, overwrite: false);
+            CopyWithJournal(live, safety);
         }
 
         foreach (string extra in new[] { live + "-wal", live + "-shm" })
@@ -273,6 +273,36 @@ public sealed class Books : IDisposable
 
         File.Copy(backupPath, live, overwrite: true);
         return safety;
+    }
+
+    // Read through SQLite, so writes still only in a leftover -wal journal are in the copy. A file SQLite cannot
+    // read is copied as it is, journal included: it may be the only copy of something.
+    private static void CopyWithJournal(string live, string copy)
+    {
+        if (File.Exists(copy))
+        {
+            throw new IOException($"{copy} already exists.");
+        }
+
+        try
+        {
+            var cs = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = live, Mode = Microsoft.Data.Sqlite.SqliteOpenMode.ReadWrite, Pooling = false };
+            using var connection = new Microsoft.Data.Sqlite.SqliteConnection(cs.ToString());
+            connection.Open();
+            using Microsoft.Data.Sqlite.SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "VACUUM INTO $p";
+            command.Parameters.AddWithValue("$p", copy);
+            command.ExecuteNonQuery();
+        }
+        catch (Microsoft.Data.Sqlite.SqliteException)
+        {
+            File.Delete(copy);
+            File.Copy(live, copy);
+            if (File.Exists(live + "-wal"))
+            {
+                File.Copy(live + "-wal", copy + "-wal");
+            }
+        }
     }
 
     public void Dispose() => Database.Dispose();
