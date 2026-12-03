@@ -1,0 +1,112 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Ostra iPhone Mock-up</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&display=swap">
+<style>
+/* Pearl's structure (hero, insights, onboarding, springs); desktop Ostra's logo, colours, fonts and hairline cards. */
+:root{--page:#EFEFF1;--card:#FFF;--tile:#F1F1F3;--line:#E6E6E9;--fg:#131315;--muted:#68686A;--tint:#2A47E0;--on:#FFF;--soft:#E4E9FF;--pos:#00703F;--neg:#B8140A;--warn:#A14A00;--c1:#5B7CFA;--c2:#8B5CF6;--c3:#F59E0B;--c4:#0EA5E9;--c7:#94A3B8;--ground:#DCDCE0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0B0B0D;--card:#131315;--tile:#202023;--line:#2A2A2D;--fg:#F2F2F4;--muted:#8C8C92;--tint:#4663F0;--soft:#1A2347;--pos:#3FB97F;--neg:#F0605D;--warn:#F0A25E;--c1:#7B93FF;--c2:#A78BFA;--c3:#FBBF24;--c4:#38BDF8;--c7:#6B7280;--ground:#050506;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#0B0B0D;--card:#131315;--tile:#202023;--line:#2A2A2D;--fg:#F2F2F4;--muted:#8C8C92;--tint:#4663F0;--soft:#1A2347;--pos:#3FB97F;--neg:#F0605D;--warn:#F0A25E;--c1:#7B93FF;--c2:#A78BFA;--c3:#FBBF24;--c4:#38BDF8;--c7:#6B7280;--ground:#050506;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--fg);font:15px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+header{text-align:center;margin-bottom:18px}header p{color:var(--muted);margin:8px 0 0}
+.wrap{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+figure{margin:0;width:min(375px,100%)}figcaption{text-align:center;color:var(--muted);margin-top:10px}
+.phone{position:relative;height:790px;background:var(--page);border-radius:48px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.18)}
+.screen{position:absolute;inset:0;padding:26px 18px 104px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;scrollbar-width:none}
+.screen>*{flex:none}
+.num{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.m{color:var(--muted);font-size:12px}h1{font-size:24px;margin:0;line-height:1.2}h2{font-size:15px;margin:0;font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:30px;letter-spacing:-.5px}.brand img{width:30px;height:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.list{padding:2px 14px}.list>.row{min-height:52px;border-bottom:1px solid var(--line)}.list>.row:last-child{border:0}
+button{font:inherit;color:var(--fg);border:0;background:none;cursor:pointer;transition:transform .45s cubic-bezier(.3,1.9,.5,1),background .2s}
+button:active{transform:scale(.94)}button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.primary{background:var(--tint);color:var(--on);border-radius:99px;height:54px;font-weight:600;font-size:16px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:9px 14px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--tint);border-color:var(--tint);color:var(--on)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:2px}
+.seg{display:flex;background:var(--tile);border-radius:99px;padding:3px}.seg button{flex:1;border-radius:99px;padding:7px}.seg button[aria-pressed="true"]{background:var(--card);font-weight:600}
+.big{font-size:38px;font-weight:600;letter-spacing:-1.5px}
+.track{height:8px;border-radius:9px;background:var(--tile);overflow:hidden;margin-top:6px}.track i{display:block;height:100%;border-radius:9px;animation:grow 1s cubic-bezier(.2,1.2,.3,1) backwards}
+@keyframes grow{from{width:0}}
+.split{display:flex;gap:2px;height:14px;border-radius:9px;overflow:hidden;animation:grow 1s cubic-bezier(.2,1,.3,1) backwards}
+.cols{display:flex;gap:10px;align-items:flex-end;height:130px;margin-top:12px}.cols button{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding:0}
+.pair{display:flex;gap:3px;align-items:flex-end;height:108px;width:100%;justify-content:center}.pair i{width:11px;border-radius:4px 4px 0 0;animation:up .9s cubic-bezier(.2,1.2,.3,1) backwards}
+@keyframes up{from{height:0}}
+.cols button[aria-pressed="false"] .pair{opacity:.45}
+.in{animation:rise .5s cubic-bezier(.25,1.3,.45,1) backwards;animation-delay:calc(var(--i,0)*60ms)}@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.dock{position:absolute;left:16px;right:16px;bottom:18px;display:flex;gap:10px;align-items:center}
+.tabs{flex:1;display:flex;padding:5px;border-radius:99px;background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.12)}
+.tabs span{flex:1;text-align:center;font-size:12px;padding:12px 0;border-radius:99px}.tabs .on{background:var(--soft);color:var(--tint);font-weight:600}
+.plus{width:58px;height:58px;border-radius:50%;background:var(--tint);color:var(--on);font-size:30px;line-height:1;box-shadow:0 8px 20px color-mix(in srgb,var(--tint) 35%,transparent)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.pad button{height:56px;font:500 26px "Geist Mono",monospace;border-radius:99px}.pad button:active{background:var(--tile)}
+.prog{height:5px;background:var(--tile);border-radius:9px;flex:1;overflow:hidden}.prog i{display:block;height:100%;background:var(--tint);transition:width .5s cubic-bezier(.3,1.2,.5,1)}
+.frame{width:210px;height:210px;margin:30px auto;border-radius:24px;border:2px solid var(--tint);position:relative}
+.frame:after{content:"";position:absolute;left:14px;right:14px;height:2px;background:var(--tint);top:18px;animation:scan 2s ease-in-out infinite alternate}@keyframes scan{to{top:188px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<header><button class="chip" id="theme">Switch light / dark</button> <button class="chip" id="replay">Replay animations</button><p>Example data. Scroll inside a phone to see more.</p></header>
+<div class="wrap">
+
+<figure><section class="phone"><div class="screen">
+<div class="row in"><span class="brand"><svg width="42" height="42" viewBox="7 7 50 52" fill="none" stroke="var(--tint)" stroke-width="6" stroke-linecap="round" role="img" aria-label="Ostra" style="display:inline-block"><path d="M18,44 A19,19 0 1 1 46,44 M20,54 L44,54"/></svg>Ostra</span><span class="m">Synced 6:05 PM</span></div>
+<div class="card in" style="--i:1;padding:18px">
+<div class="m">Left to spend this November</div><div class="big num">₹32,690.00</div>
+<div class="track" style="height:12px"><i style="width:62%;background:var(--tint)"></i></div>
+<div class="row m" style="margin-top:8px"><span>Spent <b class="num">₹52,310</b></span><span>of income <b class="num">₹85,000</b></span></div>
+<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px" class="row"><div><div class="m">Cash</div><div class="num">₹12,345.00</div></div><div><div class="m">Bank</div><div class="num">₹1,23,456.00</div></div><div><div class="m">Per day left</div><div class="num">₹10,896</div></div></div>
+</div>
+<div class="card in" style="--i:2"><div class="row"><h2>Next due</h2><span class="m">in 7 days</span></div><div class="row" style="margin-top:8px"><span>Home loan EMI, 5 Dec</span><span class="num">₹23,456.00</span></div></div>
+<div class="card in" style="--i:3"><h2>Needs attention</h2><div class="row" style="margin-top:10px"><span>Groceries budget</span><span class="num" style="color:var(--neg)">₹600 over</span></div><div class="track"><i style="width:100%;background:var(--neg)"></i></div><div class="row" style="margin-top:10px"><span>Fuel budget</span><span class="num" style="color:var(--warn)">86%</span></div><div class="track"><i style="width:86%;background:var(--c3)"></i></div></div>
+<h2 class="in" style="--i:4">Sent from this phone</h2>
+<div class="card list in" style="--i:4"><div class="row"><div>Vegetables<div class="m num">₹450.00</div></div><span class="m" style="color:var(--warn)">Waiting</span></div><div class="row"><div>Petrol<div class="m num">₹1,000.00</div></div><span class="m" style="color:var(--pos)">PMT/2026-27/00042</span></div></div>
+</div><nav class="dock"><div class="tabs"><span class="on">Home</span><span>Insights</span><span>Due</span><span>Settings</span></div><button class="plus" aria-label="Add expense">+</button></nav></section><figcaption>Home: the hero. + adds an expense in one tap.</figcaption></figure>
+
+<figure><section class="phone"><div class="screen">
+<div class="row in"><h1>Insights</h1><span class="brand"><svg width="42" height="42" viewBox="7 7 50 52" fill="none" stroke="var(--tint)" stroke-width="6" stroke-linecap="round" role="img" aria-label="Ostra" style="display:inline-block"><path d="M18,44 A19,19 0 1 1 46,44 M20,54 L44,54"/></svg></span></div>
+<div class="card in" style="--i:1"><h2>Income and expense</h2><div class="m" id="pick" style="margin-top:4px" aria-live="polite"></div><div class="cols" id="cols"></div></div>
+<div class="card in" style="--i:2"><div class="row"><h2>Where November went</h2><span class="num">₹52,310</span></div>
+<div class="split" style="margin:12px 0"><i style="flex:34;background:var(--c1)"></i><i style="flex:24;background:var(--c2)"></i><i style="flex:17;background:var(--c3)"></i><i style="flex:11;background:var(--c4)"></i><i style="flex:14;background:var(--c7)"></i></div>
+<div id="cats"></div></div>
+<div class="card in" style="--i:3"><h2>Compared with October</h2><div class="big num" style="font-size:28px;color:var(--pos)">₹4,200 less</div><div class="m">Spending is down 7%. Groceries is up ₹1,150.</div></div>
+<div class="card in" style="--i:4"><h2>Savings rate</h2><div class="big num" style="font-size:28px">38%</div><div class="m">Six-month average is 31%.</div></div>
+</div><nav class="dock"><div class="tabs"><span>Home</span><span class="on">Insights</span><span>Due</span><span>Settings</span></div><button class="plus" aria-label="Add expense">+</button></nav></section><figcaption>Insights: tap a month.</figcaption></figure>
+
+<figure><section class="phone"><div class="screen" style="padding-bottom:18px;gap:10px">
+<div class="row in"><h1>Add expense</h1><span class="m">Today, 28 Nov</span></div>
+<div class="big num in" style="--i:1;text-align:center;font-size:48px;padding:14px 0" id="amt">₹450</div>
+<div class="m">Account</div><div class="chips"><button class="chip" aria-pressed="true">Groceries</button><button class="chip" aria-pressed="false">Fuel</button><button class="chip" aria-pressed="false">Medicine</button><button class="chip" aria-pressed="false">All</button></div>
+<div class="m">Paid from</div><div class="chips"><button class="chip" aria-pressed="true">Cash in hand</button><button class="chip" aria-pressed="false">SBI savings</button></div>
+<div class="seg"><button aria-pressed="true">Cash</button><button aria-pressed="false">UPI</button><button aria-pressed="false">Card</button><button aria-pressed="false">Bank</button></div>
+<div class="card m" style="padding:12px 14px">Note (optional)</div>
+<div class="pad" id="pad" style="margin-top:auto"></div><button class="primary" id="save">Save expense</button>
+</div></section><figcaption>Add: opens from +.</figcaption></figure>
+
+<figure><section class="phone"><div class="screen" style="padding-bottom:18px">
+<span class="brand"><svg width="42" height="42" viewBox="7 7 50 52" fill="none" stroke="var(--tint)" stroke-width="6" stroke-linecap="round" role="img" aria-label="Ostra" style="display:inline-block"><path d="M18,44 A19,19 0 1 1 46,44 M20,54 L44,54"/></svg>Ostra</span>
+<div class="row"><button class="m" id="back" aria-label="Back">Back</button><div class="prog"><i id="bar"></i></div><span class="m" id="count"></span></div>
+<div id="body" style="flex:1;display:flex;flex-direction:column;gap:12px"></div><button class="primary" id="next"></button>
+</div></section><figcaption>Onboarding: tap through.</figcaption></figure>
+</div>
+<script>
+const $=s=>document.querySelector(s),inr=n=>"₹"+n.toLocaleString("en-IN");
+const months=[["Jun",80,58],["Jul",80,61],["Aug",92,55],["Sep",80,63],["Oct",82,56.5],["Nov",85,52.3]];
+months.forEach(([m,i,e],k)=>{const b=document.createElement("button");b.setAttribute("aria-pressed",k==5);b.innerHTML=`<div class="pair"><i style="height:${i}%;background:var(--c1)"></i><i style="height:${e}%;background:var(--c3)"></i></div><span class="m">${m}</span>`;b.onclick=()=>{[...$("#cols").children].forEach(x=>x.setAttribute("aria-pressed",x===b));say(k)};$("#cols").append(b)});
+function say(k){const[m,i,e]=months[k];$("#pick").textContent=`${m}: in ${inr(i*1000)} (blue), out ${inr(e*1000)} (amber)`}say(5);
+$("#cats").innerHTML=[["Groceries",17800,1],["Loan interest",12550,2],["Fuel",8900,3],["Medicine",5750,4],["Everything else",7310,7]].map(([n,v,c])=>`<div class="row" style="min-height:32px"><span><b style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c${c});margin-right:8px"></b>${n}</span><span class="num">${inr(v)}</span></div>`).join("");
+const steps=[
+['<div style="margin:30px auto 10px" class="in"><svg width="164" height="164" viewBox="7 7 50 52" fill="none" stroke="var(--tint)" stroke-width="6" stroke-linecap="round" role="img" aria-label="Ostra" style="display:inline-block"><path d="M18,44 A19,19 0 1 1 46,44 M20,54 L44,54"/></svg></div><h1 class="in" style="--i:1;text-align:center">Your household books, on your phone</h1><p class="m in" style="--i:2;text-align:center;font-size:15px">Add spends in seconds and see where the money goes.</p><div class="card list in" style="--i:3"><div class="row">No account, no cloud</div><div class="row">Syncs only on your home Wi-Fi</div></div>',"Get started"],
+['<h1 class="in">Scan the code on your computer</h1><p class="m in" style="--i:1">In Ostra on the computer, open Settings, then Pair a phone.</p><div class="frame in" style="--i:2"></div>',"Scan code"],
+['<h1 class="in">Enter your Ostra password</h1><p class="m in" style="--i:1">The one set on the computer. Asked once.</p><div class="card num in" style="--i:2">••••••</div>',"Pair"],
+['<h1 class="in">Never miss a due date</h1><p class="m in" style="--i:1">3 days before, and at 9:00 on the day.</p><div class="card in" style="--i:3">Home loan EMI in 3 days<div class="m num">₹23,456.00, 5 Dec</div></div><div class="card in" style="--i:6">Credit card due today<div class="m num">₹8,140.00, 9:00 AM</div></div>',"Allow reminders"]];
+let s=0;function step(){$("#body").innerHTML=steps[s][0];$("#next").textContent=steps[s][1];$("#bar").style.width=(s+1)*25+"%";$("#count").textContent=(s+1)+" of 4";$("#back").style.visibility=s?"visible":"hidden"}
+$("#next").onclick=()=>{s=(s+1)%4;step()};$("#back").onclick=()=>{s--;step()};step();
+let v="450";const amt=$("#amt"),save=$("#save");
+const show=()=>{const[a,b]=v.split(".");amt.textContent=inr(Number(a||0))+(b===undefined?"":"."+b)};
+["1","2","3","4","5","6","7","8","9",".","0","⌫"].forEach(k=>{const b=document.createElement("button");b.textContent=k;b.onclick=()=>{if(k==="⌫")v=v.slice(0,-1);else if(k==="."){if(!v.includes("."))v+="."}else if(!/\.\d\d$/.test(v)&&v.replace(".","").length<9)v=v==="0"?k:v+k;show()};$("#pad").append(b)});
+document.querySelectorAll(".chips,.seg").forEach(g=>g.onclick=e=>{const t=e.target.closest("button");if(t)g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===t))});
+save.onclick=()=>{save.textContent="Saved. Sends at home";setTimeout(()=>{save.textContent="Save expense";v="";show()},1600)};
+$("#theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=d?"light":"dark"};
+$("#replay").onclick=()=>{document.querySelectorAll(".in,.track i,.split,.pair i").forEach(e=>{e.style.animationName="none";void e.offsetWidth;e.style.animationName=""});s=0;step()};
+</script>
