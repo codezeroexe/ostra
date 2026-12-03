@@ -42,7 +42,7 @@
                     <TextBlock Text="{Binding Detail}" FontSize="12" TextWrapping="Wrap"
                                Classes.error="{Binding IsProblem}" Classes.muted="{Binding !IsProblem}" />
                   </StackPanel>
-                  <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Amount}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="amount" Text="{Binding Amount}" VerticalAlignment="Center" />
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>

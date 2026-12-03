@@ -140,7 +140,7 @@
     </Style>
     <Style Selector="TextBlock.h2">
       <Setter Property="FontSize" Value="15" />
-      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Margin" Value="0,28,0,8" />
     </Style>
     <Style Selector="TextBlock.rowtitle">
@@ -150,7 +150,9 @@
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
     </Style>
-    <Style Selector="TextBlock.mono, TextBlock.amount">
+    <!-- Codes and voucher numbers stay in Geist Mono. Money uses the UI face with tabular figures (as Apple's
+         SF does), so amounts read as text, not as code, and digits still line up in columns. -->
+    <Style Selector="TextBlock.mono">
       <Setter Property="FontFamily" Value="{DynamicResource MonoFont}" />
     </Style>
     <!-- Small status chip (Active, Dr, Cr...): neutral by default, green when "positive". -->
@@ -320,16 +322,18 @@
       <Setter Property="CornerRadius" Value="14" />
       <Setter Property="BoxShadow" Value="0 12 32 0 #26000000" />
     </Style>
+    <!-- Page title: macOS Title 1 scale (22, semibold, slightly tight) so each page has one clear anchor. -->
     <Style Selector="TextBlock.h1">
-      <Setter Property="FontSize" Value="16" />
-      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="-0.3" />
       <Setter Property="Foreground" Value="{DynamicResource VaText}" />
       <Setter Property="Margin" Value="0,0,0,12" />
     </Style>
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="FontWeight" Value="Medium" />
-      <Setter Property="Foreground" Value="{DynamicResource VaMuted}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource VaText}" />
       <Setter Property="Margin" Value="0,12,0,4" />
     </Style>
     <Style Selector="Button">
@@ -349,6 +353,28 @@
     <Style Selector="TextBlock.warning">
       <Setter Property="Foreground" Value="{DynamicResource VaWarningText}" />
     </Style>
+    <!-- Keyboard focus: an accent ring around the focused control, shown only for keyboard (Tab) focus. -->
+    <Style Selector="CheckBox, ComboBox, CalendarDatePicker, Button.confirmfill">
+      <Setter Property="FocusAdorner">
+        <FocusAdornerTemplate>
+          <Border BorderBrush="{DynamicResource VaAccent}" BorderThickness="2" CornerRadius="10" Margin="-2" />
+        </FocusAdornerTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button:not(.confirmfill), ToggleButton">
+      <Setter Property="FocusAdorner">
+        <FocusAdornerTemplate>
+          <Border BorderBrush="{DynamicResource VaAccent}" BorderThickness="2" CornerRadius="16" Margin="-2" />
+        </FocusAdornerTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="FocusAdorner">
+        <FocusAdornerTemplate>
+          <Border BorderBrush="{DynamicResource VaAccent}" BorderThickness="2" CornerRadius="8" />
+        </FocusAdornerTemplate>
+      </Setter>
+    </Style>
     <Style Selector="TextBox.invalid">
       <Setter Property="BorderBrush" Value="{DynamicResource VaNegative}" />
       <Setter Property="BorderThickness" Value="2" />
@@ -361,32 +387,35 @@
       <Setter Property="Padding" Value="12" />
     </Style>
     <Style Selector="TextBlock.kpi">
-      <Setter Property="FontSize" Value="25" />
+      <Setter Property="FontSize" Value="26" />
       <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="-0.5" />
     </Style>
-    <!-- Big KPI cards: neutral by default, tinted green (money in) or red (money out). -->
+    <!-- Big KPI cards. -->
     <Style Selector="Border.kpicard">
-      <Setter Property="Padding" Value="22,20" />
-      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="20,18" />
+      <Setter Property="CornerRadius" Value="12" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Background" Value="{DynamicResource VaRaised}" />
       <Setter Property="BorderBrush" Value="{DynamicResource VaLine}" />
     </Style>
-    <Style Selector="Border.kpicard.positive"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /><Setter Property="BorderBrush" Value="{DynamicResource VaPositiveSoft}" /></Style>
-    <Style Selector="Border.kpicard.negative"><Setter Property="Background" Value="{DynamicResource VaNegativeSoft}" /><Setter Property="BorderBrush" Value="{DynamicResource VaNegativeSoft}" /></Style>
+    <!-- KPI cards stay neutral; only the figure and its badge carry green or red, so colour marks meaning
+         instead of filling the screen. -->
     <Style Selector="Border.kpibadge">
       <Setter Property="Width" Value="34" />
       <Setter Property="Height" Value="34" />
       <Setter Property="CornerRadius" Value="17" />
       <Setter Property="Background" Value="{DynamicResource VaTile}" />
     </Style>
-    <Style Selector="Border.kpicard Border.kpibadge"><Setter Property="Background" Value="{DynamicResource VaRaised}" /></Style>
+
     <Style Selector="Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Border.kpicard.positive Border.kpibadge"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /></Style>
+    <Style Selector="Border.kpicard.negative Border.kpibadge"><Setter Property="Background" Value="{DynamicResource VaNegativeSoft}" /></Style>
     <Style Selector="Path.kpiicon"><Setter Property="Stroke" Value="{DynamicResource VaMuted}" /></Style>
     <Style Selector="TextBlock.kpilabel"><Setter Property="FontWeight" Value="Medium" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
     <Style Selector="TextBlock.kpinote"><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
-    <Style Selector="Border.kpicard.positive TextBlock.kpi, Border.kpicard.positive TextBlock.kpilabel, Border.kpicard.positive TextBlock.kpinote"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
-    <Style Selector="Border.kpicard.negative TextBlock.kpi, Border.kpicard.negative TextBlock.kpilabel, Border.kpicard.negative TextBlock.kpinote"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
+    <Style Selector="Border.kpicard.positive TextBlock.kpi"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Border.kpicard.negative TextBlock.kpi"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
     <Style Selector="Border.kpicard.positive Path.kpiicon, Border.kpicard.positive Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaPositive}" /></Style>
     <Style Selector="Border.kpicard.negative Path.kpiicon, Border.kpicard.negative Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaNegative}" /></Style>
     <!-- Shared page template: title left, actions right; setup forms and details in a right panel; questions in a dialog. -->

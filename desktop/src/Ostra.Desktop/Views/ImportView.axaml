@@ -94,7 +94,7 @@
                     <TextBlock Grid.Column="2" Classes="" Text="{Binding Type}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Account}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="4" Classes="mono" Text="{Binding Other}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="5" Classes="mono" Text="{Binding Amount}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="5" Classes="amount" Text="{Binding Amount}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" HorizontalAlignment="Right" />
                     <TextBlock Grid.Column="6" Classes="" Text="{Binding Mode}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <TextBlock Grid.Column="7" Classes="" Text="{Binding Reference}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="8" Spacing="2">

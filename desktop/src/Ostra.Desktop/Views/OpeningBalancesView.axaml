@@ -64,7 +64,7 @@
                                 <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
                                 <TextBlock Classes="caption muted" Text="{Binding Code}" />
                               </StackPanel>
-                              <TextBox Grid.Column="1" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right"
+                              <TextBox Grid.Column="1" HorizontalContentAlignment="Right"
                                        VerticalAlignment="Center" PlaceholderText="0.00" Text="{Binding AmountText}"
                                        Classes.invalid="{Binding HasAmountError}" AutomationProperties.Name="{Binding AutomationName}" />
                               <Button Grid.Column="2" Classes="ghost" Content="{Binding Side.Label}" Command="{Binding FlipSideCommand}"

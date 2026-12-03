@@ -33,7 +33,7 @@ public sealed partial class DashboardViewModel : PageViewModel
 
     public string CashToggleText => CashExpanded ? "Show fewer" : $"Show all {CashAndBank.Count} accounts";
 
-    public string CashHeading => CashAndBank.Count == 1 ? "CASH AND BANK  ·  1 ACCOUNT" : $"CASH AND BANK  ·  {CashAndBank.Count} ACCOUNTS";
+    public string CashHeading => CashAndBank.Count == 1 ? "Cash and bank  ·  1 account" : $"Cash and bank  ·  {CashAndBank.Count} accounts";
 
     partial void OnCashExpandedChanged(bool value) => RefreshCash();
 
