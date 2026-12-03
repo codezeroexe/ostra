@@ -4,9 +4,13 @@ For the Windows desktop app. Ostra keeps your books on this computer, in `%LOCAL
 
 ## Install
 
-There is no installer yet. Copy `Ostra.exe` and the file `questpdf_fonts_lato.br` into one folder and run `Ostra.exe`. Nothing else needs to be installed.
+Run `Ostra-Setup-1.0.0.exe`. It installs for your Windows account only, with Start menu and desktop shortcuts; no administrator password is needed. Nothing else needs to be installed.
 
-The program is not signed, so Windows SmartScreen may warn the first time. Choose **More info**, then **Run anyway**, only if the file came from someone you trust.
+The installer is not signed, so Windows SmartScreen may warn. Choose **More info**, then **Run anyway**, only if the file came from someone you trust.
+
+To remove Ostra, use **Settings > Apps** in Windows. Your books, backups and logs in `%LOCALAPPDATA%\Ostra` are kept.
+
+The version number is at the bottom of Ostra's **Settings** list.
 
 ## First run
 
@@ -62,7 +66,9 @@ Rows with the same date, note and reference become one entry. Rows with errors a
 
 ## Backup and restore
 
-Open **Backup and restore** and press **Back up now**. **Change…** picks where to save, for example a USB drive. Ostra does not make backups by itself, so do this regularly, and keep a copy away from this computer.
+Open **Backup and restore** and press **Back up now**. **Change…** picks where to save, for example a USB drive. Keep a copy away from this computer.
+
+Ostra also makes its own copy when it starts and when it closes, in `%LOCALAPPDATA%\Ostra\backups`, named `ostra-auto-<date>.db`. There is one per day and the newest 14 are kept. These are on the same drive as the books, so they do not help if the drive fails.
 
 To go back, choose **Choose a backup file…**, then **Restore…**. This replaces everything with the backup. A safety copy of the current books is kept first. Ostra then needs to be closed and opened again.
 
@@ -74,7 +80,9 @@ Open **Close the year** and pick a year that has ended. It shows what will happe
 
 ## PIN lock
 
-**Settings > PIN lock**. A PIN is 4 to 8 digits. Ostra asks for it at start and after you press **Lock**.
+**Settings > PIN lock**. A PIN is 4 to 8 digits. Ostra asks for it at start and after you press **Lock**. **Lock when not used** can also lock it after 1, 5, 15 or 30 minutes without a key press or mouse move; it is off at first.
+
+After three wrong tries Ostra makes you wait before the next one, from 5 seconds up to 5 minutes.
 
 The PIN is a screen lock, not encryption: the books file can still be read with other tools. There is no way to reset a forgotten PIN. A restored backup brings back the PIN it had.
 
@@ -98,4 +106,5 @@ Entries from the phone wait in **Phone inbox**. Check each one, then **Post** or
 | Phone connection could not start | Allow Ostra in Windows Firewall, check the computer is on Wi-Fi, then **Try again**. |
 | Phone cannot connect | Same Wi-Fi for both, network set to Private, then **New code** and scan again. |
 | Excel file could not be read | Save it as .xlsx, close it in Excel, choose it again. |
+| "Something went wrong" | Details are in `%LOCALAPPDATA%\Ostra\logs`. The newest 10 days are kept. |
 | A date is refused | Use dd/mm/yyyy. Dates more than a year from today are refused. |

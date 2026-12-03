@@ -43,11 +43,12 @@ Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It de
 - [x] Audit of 33ca7e7: build 0 warnings; tests 184 + 79 + 15 passed; no vulnerable packages
 - [x] Screen review: side panels no longer clip (Categories, Budgets); audit trail list is wider with a tooltip; confirm wording
 - [ ] Dr/Cr still shows in Reports (trial balance); owner to decide
-- [ ] Crash log: `CrashLog.cs` written, not committed or wired in (blocked by the permission check)
-- [ ] Version/Product/Company metadata (same block)
-- [ ] Automatic dated backup (same block); keeping only the last N needs the owner's yes
-- [ ] Installer: `desktop/installer/ostra.nsi` written, never built (`makensis` not installed)
-- [x] `docs/USER-GUIDE.md` (describes the app as committed)
+- [x] Crash log, version 1.0.0 (shown in Settings), automatic backup (newest 14), logs (newest 10 days)
+- [x] Sync errors logged; certificate restricted to the Windows user (untested on Windows)
+- [x] PIN wait after 3 wrong tries (resets on restart); idle lock, off by default
+- [x] Muted text meets WCAG AA (test); dark copies of screenshots; v1 backup restore test; icon buttons already had names
+- [x] `Ostra-Setup-1.0.0.exe` built on the Mac, never run on Windows; `RELEASING.md`, `CHANGELOG.md`
+- [x] `docs/USER-GUIDE.md` (updated)
 
 ## Decisions made along the way
 
