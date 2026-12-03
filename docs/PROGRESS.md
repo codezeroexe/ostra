@@ -38,6 +38,17 @@ Branch: `claude/project-thread-l9w6fh`, made from `claude/project-thread-invx41`
 
 Moved to a separate thread, "Build the Ostra phone app". Not tracked here. It depends on the snapshot, outbox and Inbox work in section 2.
 
+## 5. Windows release (3 Dec 2026, branch `claude/project-thread-vc24c3`, not pushed)
+
+- [x] Audit of 33ca7e7: build 0 warnings; tests 184 + 79 + 15 passed; no vulnerable packages
+- [x] Screen review: side panels no longer clip (Categories, Budgets); audit trail list is wider with a tooltip; confirm wording
+- [ ] Dr/Cr still shows in Reports (trial balance); owner to decide
+- [ ] Crash log: `CrashLog.cs` written, not committed or wired in (blocked by the permission check)
+- [ ] Version/Product/Company metadata (same block)
+- [ ] Automatic dated backup (same block); keeping only the last N needs the owner's yes
+- [ ] Installer: `desktop/installer/ostra.nsi` written, never built (`makensis` not installed)
+- [x] `docs/USER-GUIDE.md` (describes the app as committed)
+
 ## Decisions made along the way
 
 - Excel import: Type is part of the grouping key as well as date, narration and reference. Imported rows are remembered by hash (table `import_rows`), so fixing a bad row and importing the sheet again posts only that row. A voided imported entry is not posted again by re-importing.
