@@ -106,6 +106,48 @@ public class ScreenTests
             }
         }
 
+        // Every report at the smallest window, and a row opened from the keyboard.
+        var reports = (ReportsViewModel)vm.Pages.Single(p => p.Title == "Reports");
+        vm.SelectedPage = reports;
+        window.Width = 1090;
+        window.Height = 600;
+        string[] tabs = { "trial", "ledger", "income", "assets", "enquiry" };
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            reports.Kind = reports.Kinds[i];
+            if (tabs[i] == "enquiry")
+            {
+                foreach (var a in reports.EnquiryAccounts.Take(8))
+                {
+                    a.IsSelected = true;
+                }
+            }
+
+            if (dir is not null)
+            {
+                Dispatcher.UIThread.RunJobs();
+                var shot = window.CaptureRenderedFrame()!;
+                shot.Save(Path.Combine(dir, $"small-reports-{tabs[i]}.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                DarkShot.Save(window, Path.Combine(dir, $"small-reports-{tabs[i]}-dark.png"));
+            }
+        }
+
+        reports.Kind = reports.Kinds[0];
+        Dispatcher.UIThread.RunJobs();
+        Border row = window.GetVisualDescendants().OfType<Border>().First(b => b.Focusable && b.IsEffectivelyVisible);
+        Assert.True(row.Focus(Avalonia.Input.NavigationMethod.Tab));
+        Dispatcher.UIThread.RunJobs();
+        if (dir is not null)
+        {
+            window.CaptureRenderedFrame()!.Save(Path.Combine(dir, "small-reports-focus.png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+        }
+
+        row.RaiseEvent(new Avalonia.Input.KeyEventArgs { RoutedEvent = Avalonia.Input.InputElement.KeyDownEvent, Key = Avalonia.Input.Key.Enter });
+        Assert.Equal(ReportKind.Ledger, reports.Kind.Value);
+        reports.Kind = reports.Kinds[0];
+        window.Width = 1280;
+        window.Height = 800;
+
         vm.SelectedPage = vm.Accounts;
         vm.Accounts.Selected = vm.Accounts.Rows.First(r => r.Code == "1001");
         Save("accounts-edit");

@@ -61,7 +61,8 @@ public class StateScreenTests
 
         vm.SelectedPage = vm.Dashboard;
         Assert.True(vm.Dashboard.IsFirstRun);
-        vm.SelectedYear = new FiscalYear(2023); // not in the drop-down, so this shot has a blank year box
+        vm.BookYears.Add(new FiscalYear(2023)); // empty books list only this year
+        vm.SelectedYear = new FiscalYear(2023);
         Assert.True(vm.Dashboard.IsEmptyYear);
         Shot(window, "past-year");
         vm.GoToThisYearCommand.Execute(null);

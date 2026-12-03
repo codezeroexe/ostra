@@ -66,7 +66,7 @@ public partial class ReportsView : UserControl
         for (int c = 0; c < doc.Columns.Count; c++)
         {
             // Amounts, codes and dates are never cut short: they take the width of their longest value, and names get the rest.
-            bool whole = doc.Columns[c].IsNumber || doc.Columns[c].Header is "Code" or "Date";
+            bool whole = doc.Columns[c].IsNumber || doc.Columns[c].Header is "Code" or "Date" or "Entry";
             grid.ColumnDefinitions.Add(whole
                 ? new ColumnDefinition(GridLength.Auto) { SharedSizeGroup = "c" + c }
                 : new ColumnDefinition(doc.Columns[c].Width, GridUnitType.Star));
@@ -75,7 +75,8 @@ public partial class ReportsView : UserControl
                 Text = c < cells.Count ? cells[c].Text : string.Empty,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Avalonia.Thickness(6, 0),
-                TextTrimming = TextTrimming.CharacterEllipsis,
+                // Names wrap rather than being cut off; amounts, codes and dates sit in columns as wide as they need.
+                TextWrapping = whole ? TextWrapping.NoWrap : TextWrapping.Wrap,
                 HorizontalAlignment = doc.Columns[c].IsNumber ? HorizontalAlignment.Right : HorizontalAlignment.Left,
                 FontWeight = style == RowStyle.Normal ? FontWeight.Normal : FontWeight.SemiBold,
             };
@@ -89,7 +90,7 @@ public partial class ReportsView : UserControl
                 text.Classes.Add("amount");
                 text.FontSize = 12;
             }
-            else
+            if (!whole)
             {
                 ToolTip.SetTip(text, text.Text);
             }
@@ -113,6 +114,24 @@ public partial class ReportsView : UserControl
             border.PointerEntered += (_, _) => border.Bind(Border.BackgroundProperty, border.GetResourceObservable("VaHover"));
             border.PointerExited += (_, _) => border.Background = Brushes.Transparent;
             border.PointerReleased += (_, _) => _vm?.Open(link);
+
+            // The same row by keyboard: Tab to it, then Enter or Space.
+            border.Focusable = true;
+            Avalonia.Automation.AutomationProperties.SetName(border, string.Join(", ", cells.Select(c => c.Text).Where(t => t.Length > 0)));
+            border.FocusAdorner = new Avalonia.Controls.Templates.FuncTemplate<Control>(() =>
+            {
+                var ring = new Border { BorderThickness = new Avalonia.Thickness(2), CornerRadius = new Avalonia.CornerRadius(6) };
+                ring.Bind(Border.BorderBrushProperty, ring.GetResourceObservable("VaAccent"));
+                return ring;
+            });
+            border.KeyDown += (_, e) =>
+            {
+                if (e.Key is Key.Enter or Key.Space)
+                {
+                    e.Handled = true;
+                    _vm?.Open(link);
+                }
+            };
         }
 
         return border;
