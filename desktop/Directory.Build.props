@@ -5,6 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>
+    <Version>1.0.0</Version>
+    <Product>Ostra</Product>
+    <Company>Ostra</Company>
     <Deterministic>true</Deterministic>
     <!-- Targets .NET 8. Avalonia 12's analyzers need the .NET 10 SDK to compile (see global.json);
          RollForward lets dotnet run / dotnet test use the .NET 10 runtime when 8 is not installed.

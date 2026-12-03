@@ -147,6 +147,33 @@ public sealed class Books : IDisposable
         Database.Execute("VACUUM INTO $p", null, ("$p", full));
     }
 
+    /// <summary>
+    /// Writes today's automatic copy, <c>ostra-auto-yyyy-MM-dd.db</c>, into <paramref name="folder"/> and keeps the newest
+    /// <paramref name="keep"/> files of that name. No other file is deleted. With <paramref name="onlyIfMissing"/> a copy
+    /// already made today is left as it is.
+    /// </summary>
+    public void AutoBackup(string folder, bool onlyIfMissing = false, int keep = 14)
+    {
+        string day = Clock.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        string path = Path.Combine(folder, $"ostra-auto-{day}.db");
+        if (onlyIfMissing && File.Exists(path))
+        {
+            return;
+        }
+
+        // Written aside first, so a failed copy does not destroy the one already there.
+        Backup(path + ".part", overwrite: true);
+        File.Move(path + ".part", path, overwrite: true);
+
+        foreach (string old in Directory.GetFiles(folder, "ostra-auto-*.db")
+            .Where(f => System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(f), @"^ostra-auto-\d{4}-\d{2}-\d{2}\.db$"))
+            .OrderByDescending(f => f, StringComparer.Ordinal)
+            .Skip(keep))
+        {
+            File.Delete(old);
+        }
+    }
+
     private bool IsLiveFile(string fullPath) =>
         Database.Connection.DataSource is { Length: > 0 } live && live != ":memory:" && SamePath(Path.GetFullPath(live), fullPath);
 

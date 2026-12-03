@@ -18,6 +18,8 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            CrashLog.WatchScreen(() => desktop.MainWindow);
+
             // A slow job waits long enough for its busy card to be drawn first.
             PageViewModel.Defer = work => DispatcherTimer.RunOnce(work, TimeSpan.FromMilliseconds(80));
 
@@ -66,11 +68,26 @@ public partial class App : Application
         vm.UsePhoneServer(phones);
         vm.StartHintsIfNew();
         window = new MainWindow { DataContext = vm };
+        AutoBackup(books, onlyIfMissing: true);
         desktop.Exit += (_, _) =>
         {
             phones.Dispose();
+            AutoBackup(books, onlyIfMissing: false);
             books.Dispose();
         };
         return null;
+    }
+
+    /// <summary>The dated copy beside the books. A failure is logged and never stops Ostra opening or closing.</summary>
+    private static void AutoBackup(Books books, bool onlyIfMissing)
+    {
+        try
+        {
+            books.AutoBackup(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(DatabasePath))!, "backups"), onlyIfMissing);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            CrashLog.Write(ex, "backup");
+        }
     }
 }

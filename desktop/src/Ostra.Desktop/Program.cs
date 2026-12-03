@@ -9,6 +9,7 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        CrashLog.WatchProcess();
         int i = Array.IndexOf(args, "--db");
         bool custom = i >= 0 && i + 1 < args.Length;
         if (!custom)
@@ -17,7 +18,15 @@ internal static class Program
         }
 
         App.DatabasePath = custom ? args[i + 1] : Books.DefaultPath;
-        return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        try
+        {
+            return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write(ex, "main");
+            throw;
+        }
     }
 
     // Also used by the visual designer.
