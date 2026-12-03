@@ -61,7 +61,7 @@
           <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save name" Command="{Binding RenameCommand}" IsVisible="{Binding IsEditing}" />
         </StackPanel>
       </Border>
-      <ScrollViewer>
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="12">
           <TextBlock Classes="panelname" Text="{Binding PanelTitle}" TextWrapping="Wrap" />
           <StackPanel Spacing="4">

@@ -476,7 +476,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         OnPropertyChanged(nameof(HasWarnings));
         OnPropertyChanged(nameof(ConfirmButtonText));
         string verb = IsAmending ? "Replace the original with" : "Post";
-        ConfirmText = $"{verb} a {Type.Label.ToLowerInvariant()} of {draft.TotalDebit.ToDisplayString()} dated {DateInput.ToDisplay(draft.Date)} with {draft.Lines.Count} lines?";
+        ConfirmText = $"{verb} this {Type.Label.ToLowerInvariant()} entry of {draft.TotalDebit.ToDisplayString()} dated {DateInput.ToDisplay(draft.Date)} with {draft.Lines.Count} lines?";
     }
 
     /// <summary>Step 2: post. Safe to press twice.</summary>

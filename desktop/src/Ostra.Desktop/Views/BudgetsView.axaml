@@ -81,7 +81,7 @@
           <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save budget" Command="{Binding SaveCommand}" />
         </StackPanel>
       </Border>
-      <ScrollViewer>
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="12">
           <TextBlock Classes="panelname" Text="Budget" />
           <StackPanel Spacing="4">
