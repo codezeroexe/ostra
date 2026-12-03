@@ -184,6 +184,7 @@ public class ScreenTests
             if (dir is not null)
             {
                 frame!.Save(Path.Combine(dir, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                DarkShot.Save(window, Path.Combine(dir, name + "-dark.png"));
             }
         }
 
@@ -363,6 +364,7 @@ public class ScreenTests
             {
                 Directory.CreateDirectory(dir);
                 frame!.Save(Path.Combine(dir, name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+                DarkShot.Save(window, Path.Combine(dir, name + "-dark.png"));
             }
         }
 

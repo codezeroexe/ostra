@@ -31,6 +31,11 @@
             <TextBlock Classes="fieldlabel" Text="Repeat new PIN" />
             <TextBox Text="{Binding RepeatPin}" PasswordChar="•" MaxLength="8" AutomationProperties.Name="Repeat new PIN" />
           </StackPanel>
+          <StackPanel Spacing="4" IsVisible="{Binding HasPin}">
+            <TextBlock Classes="fieldlabel" Text="Lock when not used" />
+            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding IdleChoices}" SelectedItem="{Binding Idle}"
+                      AutomationProperties.Name="Lock when not used" />
+          </StackPanel>
           <c:ErrorBox />
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save PIN" Command="{Binding SaveCommand}" />

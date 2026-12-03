@@ -27,7 +27,14 @@ public partial class MainWindow : Window
         InitializeComponent();
         FitWindowButtons(sidebarOpen: true);
 
-        _clock.Tick += (_, _) => (DataContext as MainViewModel)?.Tick();
+        _clock.Tick += (_, _) =>
+        {
+            Vm?.Tick();
+            Vm?.LockIfIdle();
+        };
+        AddHandler(KeyDownEvent, (_, _) => Vm?.Touch(), RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerMovedEvent, (_, _) => Vm?.Touch(), RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerPressedEvent, (_, _) => Vm?.Touch(), RoutingStrategies.Tunnel, handledEventsToo: true);
         Opened += (_, _) =>
         {
             PlaceHintSoon();
@@ -35,7 +42,11 @@ public partial class MainWindow : Window
             _clock.Start();
             FocusPin();
         };
-        DataContextChanged += (_, _) => Wire();
+        DataContextChanged += (_, _) =>
+        {
+            Wire();
+            Vm?.Touch();
+        };
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel | RoutingStrategies.Bubble);
         Closed += (_, _) => _clock.Stop();
     }

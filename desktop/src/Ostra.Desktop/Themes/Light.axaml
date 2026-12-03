@@ -8,8 +8,8 @@
   <SolidColorBrush x:Key="VaLine" Color="#E6E6E9" />
   <SolidColorBrush x:Key="VaDivider" Color="#EEEEF0" />
   <SolidColorBrush x:Key="VaText" Color="#131315" />
-  <SolidColorBrush x:Key="VaMuted" Color="#68686A" />
-  <SolidColorBrush x:Key="VaPlaceholder" Color="#6C6C70" />
+  <SolidColorBrush x:Key="VaMuted" Color="#626265" />
+  <SolidColorBrush x:Key="VaPlaceholder" Color="#646468" />
   <SolidColorBrush x:Key="VaAccent" Color="#2A47E0" />
   <SolidColorBrush x:Key="VaBrand" Color="#2A47E0" />
   <SolidColorBrush x:Key="VaAccentHover" Color="#2139C4" />

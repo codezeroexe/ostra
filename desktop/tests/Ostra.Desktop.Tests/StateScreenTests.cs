@@ -23,6 +23,7 @@ public class StateScreenTests
         {
             Directory.CreateDirectory(dir);
             frame!.Save(Path.Combine(dir, "state-" + name + ".png"), Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            DarkShot.Save(window, Path.Combine(dir, "state-" + name + "-dark.png"));
         }
     }
 

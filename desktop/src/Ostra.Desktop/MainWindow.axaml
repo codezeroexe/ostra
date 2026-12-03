@@ -179,6 +179,7 @@
                       </DataTemplate>
                     </ListBox.ItemTemplate>
                   </ListBox>
+                  <TextBlock Classes="caption" Text="{x:Static vm:MainViewModel.VersionText}" Margin="10,16,0,0" />
                 </StackPanel>
               </ScrollViewer>
             </Border>
@@ -319,7 +320,7 @@
       </StackPanel>
       <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Unlock" Command="{Binding UnlockCommand}" IsDefault="{Binding IsLocked}"
               HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Height="36" CornerRadius="18" />
-      <TextBlock Classes="error" Text="Wrong PIN. Try again." Opacity="1" IsVisible="{Binding IsPinWrong}" HorizontalAlignment="Center" />
+      <TextBlock Classes="error" Text="{Binding PinMessage}" Opacity="1" IsVisible="{Binding IsPinWrong}" HorizontalAlignment="Center" />
     </StackPanel>
   </Panel>
   </Panel>

@@ -36,6 +36,8 @@ public sealed partial class MainViewModel
     private IEnumerable<PageViewModel> SettingsPages => SafetySettings;
 
     /// <summary>The main area shows a settings screen, with the settings list beside it.</summary>
+    public static string VersionText { get; } = "Version " + typeof(MainViewModel).Assembly.GetName().Version?.ToString(3);
+
     public bool IsSettings => SettingsPages.Contains(ContentPage);
 
     /// <summary>The settings list's selection. Null from the list that does not hold the page is ignored.</summary>

@@ -162,8 +162,9 @@ public sealed class SyncServer(Func<string, string, string?, string, Task<SyncRe
         {
             response = new SyncResponse(e.StatusCode, """{"reason":"Bad request."}""");
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            CrashLog.Write(ex, "sync");
             // The phone keeps the entry and tries again. Nothing about the books goes back to it.
             response = new SyncResponse(500, """{"reason":"The computer could not do that."}""");
         }
@@ -212,7 +213,31 @@ public sealed class SyncServer(Func<string, string, string?, string, Task<SyncRe
             file.Write(made.Export(X509ContentType.Pfx));
         }
 
+        if (OperatingSystem.IsWindows())
+        {
+            OwnerOnly(path);
+        }
+
         return new X509Certificate2(path);
+    }
+
+    // The file holds the private key. A failure is logged; phone sync still starts.
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private static void OwnerOnly(string path)
+    {
+        try
+        {
+            using var me = System.Security.Principal.WindowsIdentity.GetCurrent();
+            var security = new System.Security.AccessControl.FileSecurity();
+            security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+            security.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(
+                me.User!, System.Security.AccessControl.FileSystemRights.FullControl, System.Security.AccessControl.AccessControlType.Allow));
+            new FileInfo(path).SetAccessControl(security);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SystemException)
+        {
+            CrashLog.Write(ex, "certificate");
+        }
     }
 
     private static IEnumerable<(IPAddress Address, int Prefix, bool HasGateway, bool IsVirtual)> Interfaces() =>

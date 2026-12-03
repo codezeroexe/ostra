@@ -195,6 +195,14 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private bool _isPinWrong;
 
+    [ObservableProperty]
+    private string _pinMessage = string.Empty;
+
+    private const int FreeTries = 3;
+    private int _wrongTries;
+    private DateTime _noTryBefore;
+    private DateTime _lastUsed;
+
     [RelayCommand]
     private void Lock()
     {
@@ -212,17 +220,53 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void Unlock()
     {
+        // After a few wrong PINs the next try waits: 5 seconds, doubling up to 5 minutes. Restarting Ostra resets it.
+        DateTime now = _books.Clock.UtcNow;
+        if (now < _noTryBefore)
+        {
+            UnlockPin = string.Empty;
+            IsPinWrong = true;
+            PinMessage = $"Try again in {(int)Math.Ceiling((_noTryBefore - now).TotalSeconds)} seconds.";
+            return;
+        }
+
         bool ok = _books.Pin.Verify(UnlockPin);
         UnlockPin = string.Empty;
         IsPinWrong = !ok;
-        if (ok)
+        if (!ok)
         {
+            _wrongTries++;
+            PinMessage = "Wrong PIN. Try again.";
+            if (_wrongTries >= FreeTries)
+            {
+                int wait = Math.Min(300, 5 << Math.Min(_wrongTries - FreeTries, 6));
+                _noTryBefore = now.AddSeconds(wait);
+                PinMessage = $"Wrong PIN. Try again in {wait} seconds.";
+            }
+        }
+        else
+        {
+            _wrongTries = 0;
+            _lastUsed = now;
             IsLocked = false;
             ContentPage.Refresh();
             if (_hintsDue)
             {
                 ShowHints();
             }
+        }
+    }
+
+    /// <summary>Called on every key press and pointer move, for the idle lock.</summary>
+    public void Touch() => _lastUsed = _books.Clock.UtcNow;
+
+    /// <summary>Locks if the idle lock is on and nothing was touched for that long.</summary>
+    public void LockIfIdle()
+    {
+        int minutes = PinPage.IdleMinutes;
+        if (!IsLocked && minutes > 0 && _books.Clock.UtcNow - _lastUsed >= TimeSpan.FromMinutes(minutes))
+        {
+            Lock();
         }
     }
 
