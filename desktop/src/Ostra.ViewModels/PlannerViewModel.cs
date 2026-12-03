@@ -27,7 +27,8 @@ public sealed record PlannerRow(
     bool IsOverdue,
     string MarkLabel,
     bool CanEntry,
-    bool CanEdit)
+    bool CanEdit,
+    bool CanUndo = false)
 {
     public bool CanMark => MarkLabel.Length > 0;
 }
@@ -89,7 +90,8 @@ public sealed partial class PlannerViewModel : PageViewModel
     [NotifyPropertyChangedFor(nameof(Section), nameof(ShowsForm), nameof(ListSpan), nameof(ShowsPaidSoFar), nameof(ShowsCardKind), nameof(FormTitle), nameof(NameLabel), nameof(ShowsName),
         nameof(ShowsOther), nameof(OtherLabel), nameof(AmountLabel), nameof(ShowsSecondAmount), nameof(SecondAmountLabel), nameof(ShowsRate),
         nameof(ShowsFrequency), nameof(StartLabel), nameof(ShowsEnd), nameof(ShowsAccount), nameof(AccountLabel), nameof(ShowsReceipt),
-        nameof(ShowsDays), nameof(ShowsCardPicker), nameof(ShowsAmount), nameof(ShowsStart), nameof(ShowsNotes), nameof(EmptyText))]
+        nameof(ShowsDays), nameof(ShowsCardPicker), nameof(ShowsAmount), nameof(ShowsStart), nameof(ShowsNotes), nameof(EmptyText),
+        nameof(CanAdd), nameof(AddLabel), nameof(IsDueSection))]
     private Option<PlannerSection>? _selectedSection;
 
     [ObservableProperty]
@@ -159,7 +161,125 @@ public sealed partial class PlannerViewModel : PageViewModel
 
     private bool IsStatementForm => Section == PlannerSection.Cards && CardFormKind == CardFormKinds[0];
 
-    public bool ShowsForm => Section != PlannerSection.Due;
+    public bool ShowsForm => IsFormOpen && Section != PlannerSection.Due;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsForm), nameof(ListSpan))]
+    private bool _isFormOpen;
+
+    public bool CanAdd => Section != PlannerSection.Due;
+
+    public bool IsDueSection => Section == PlannerSection.Due;
+
+    public string AddLabel => Section switch
+    {
+        PlannerSection.Reminders => "Add reminder",
+        PlannerSection.Loans => "Add loan",
+        PlannerSection.Recurring => "Add recurring",
+        PlannerSection.Cards => "Add card or statement",
+        _ => string.Empty,
+    };
+
+    [RelayCommand]
+    private void OpenAdd()
+    {
+        Ok(string.Empty);
+        ClearForm();
+        IsFormOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseForm()
+    {
+        IsFormOpen = false;
+        ClearForm();
+    }
+
+    // ---- Dialogs ----------------------------------------------------------
+
+    /// <summary>The item the payment dialog is open for.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPaying), nameof(PayTitle))]
+    private PlannerRow? _paying;
+
+    [ObservableProperty]
+    private string _payDateText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDeleting), nameof(DeleteTitle))]
+    private PlannerRow? _deleting;
+
+    public bool IsPaying => Paying is not null;
+
+    public string PayTitle => Paying is null ? string.Empty : $"{Paying.Title.Trim()}: {Paying.MarkLabel.ToLowerInvariant()}";
+
+    public bool IsDeleting => Deleting is not null;
+
+    public string DeleteTitle => Deleting is null ? string.Empty : $"Delete {Deleting.Title.Trim()}?";
+
+    /// <summary>The row's one button: payments ask how much and from where, reminders are simply ticked.</summary>
+    [RelayCommand]
+    private void Act(PlannerRow? row)
+    {
+        if (row is null || !row.CanMark)
+        {
+            return;
+        }
+
+        if (row.Kind == KindReminder)
+        {
+            Mark(row);
+            return;
+        }
+
+        OpenPay(row);
+    }
+
+    [RelayCommand]
+    private void OpenPay(PlannerRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        Ok(string.Empty);
+        PayAmountText = string.Empty;
+        PayDateText = DateInput.ToDisplay(_books.Clock.Today);
+        Paying = row;
+    }
+
+    [RelayCommand]
+    private void ClosePay()
+    {
+        Paying = null;
+        PayAmountText = PayDateText = string.Empty;
+    }
+
+    [RelayCommand]
+    private void AskDelete(PlannerRow? row) => Deleting = row;
+
+    [RelayCommand]
+    private void CancelDelete() => Deleting = null;
+
+    [RelayCommand]
+    private void ConfirmDelete()
+    {
+        PlannerRow? row = Deleting;
+        Deleting = null;
+        Delete(row);
+    }
+
+    private DateOnly PayDate()
+    {
+        DateOnly today = _books.Clock.Today;
+        if (string.IsNullOrWhiteSpace(PayDateText))
+        {
+            return today;
+        }
+
+        return DateInput.TryParse(PayDateText, today, out DateOnly d) ? d : throw new MasterDataException("Enter the date as dd/mm/yyyy.");
+    }
 
     /// <summary>The list spans the form's column when there is no form.</summary>
     public int ListSpan => ShowsForm ? 1 : 2;
@@ -200,7 +320,7 @@ public sealed partial class PlannerViewModel : PageViewModel
         PlannerSection.Reminders => EditingId is null ? "New reminder" : "Edit reminder",
         PlannerSection.Loans => EditingId is null ? "New loan" : "Edit loan",
         PlannerSection.Recurring => EditingId is null ? "New recurring item" : "Edit recurring item",
-        PlannerSection.Cards => IsStatementForm ? "New card statement" : EditingId is null ? "New credit card" : "Edit credit card",
+        PlannerSection.Cards => IsStatementForm ? (EditingId is null ? "New card statement" : "Edit card statement") : EditingId is null ? "New credit card" : "Edit credit card",
         _ => string.Empty,
     };
 
@@ -247,10 +367,10 @@ public sealed partial class PlannerViewModel : PageViewModel
     public string EmptyText => Section switch
     {
         PlannerSection.Due => "Nothing due in this window.",
-        PlannerSection.Reminders => "No reminders yet. Add one on the right.",
-        PlannerSection.Loans => "No loans yet. Add one on the right.",
-        PlannerSection.Recurring => "No recurring payments yet. Add one on the right.",
-        _ => "No cards yet. Add a card on the right, then its statements.",
+        PlannerSection.Reminders => "No reminders yet. Use Add reminder.",
+        PlannerSection.Loans => "No loans yet. Use Add loan.",
+        PlannerSection.Recurring => "No recurring payments yet. Use Add recurring.",
+        _ => "No cards yet. Add a card first, then its statements.",
     };
 
     public bool HasRows => Rows.Count > 0;
@@ -267,6 +387,8 @@ public sealed partial class PlannerViewModel : PageViewModel
 
     partial void OnSelectedSectionChanged(Option<PlannerSection>? value)
     {
+        IsFormOpen = false;
+        Paying = Deleting = null;
         ClearForm();
         Reload();
     }
@@ -325,15 +447,15 @@ public sealed partial class PlannerViewModel : PageViewModel
             PlannerSection.Due => DueRows(today),
             PlannerSection.Reminders => _reminders.Values.OrderBy(r => r.IsDone).ThenBy(r => r.DueDate).Select(r => new PlannerRow(
                 KindReminder, r.Id, r.Title, JoinParts(r.Category, r.IsDone ? "Done" : null), When(r.DueDate, today),
-                r.Amount?.ToIndianString() ?? string.Empty, !r.IsDone && r.DueDate < today, r.IsDone ? "Not done" : "Done", false, true)),
+                r.Amount?.ToDisplayString() ?? string.Empty, !r.IsDone && r.DueDate < today, r.IsDone ? "Not done" : "Done", !r.IsDone, true)),
             PlannerSection.Loans => _loans.Values.OrderBy(l => l.Name, StringComparer.OrdinalIgnoreCase).Select(l => new PlannerRow(
                 KindLoan, l.Id, l.Name,
-                JoinParts(l.Lender, $"{l.InstalmentsPaid} of {l.InstalmentsTotal} paid", $"{l.AmountLeft.ToIndianString()} left", l.RateText.Length > 0 ? l.RateText + " a year" : null),
-                l.NextDue is DateOnly d ? When(d, today) : "Paid off", l.Emi.ToIndianString(), l.NextDue < today,
-                l.NextDue is null ? string.Empty : "Paid", l.NextDue is not null, true)),
+                JoinParts(l.Lender, $"{l.InstalmentsPaid} of {l.InstalmentsTotal} paid", $"{l.AmountLeft.ToDisplayString()} left", l.RateText.Length > 0 ? l.RateText + " a year" : null),
+                l.NextDue is DateOnly d ? When(d, today) : "Paid off", l.Emi.ToDisplayString(), l.NextDue < today,
+                l.NextDue is null ? string.Empty : "Paid", l.NextDue is not null, true, l.InstalmentsPaid > 0)),
             PlannerSection.Recurring => _recurring.Values.OrderBy(i => i.NextDue ?? DateOnly.MaxValue).Select(i => new PlannerRow(
                 i.IsReceipt ? KindReceipt : KindPayment, i.Id, i.Name, JoinParts(i.IsReceipt ? "Money in" : "Money out", i.Frequency.Label()),
-                i.NextDue is DateOnly d ? When(d, today) : "Ended", i.Amount.ToIndianString(), i.NextDue < today,
+                i.NextDue is DateOnly d ? When(d, today) : "Ended", i.Amount.ToDisplayString(), i.NextDue < today,
                 i.NextDue is null ? string.Empty : i.IsReceipt ? "Received" : "Paid", i.NextDue is not null, true)),
             _ => CardRows(today),
         };
@@ -345,6 +467,7 @@ public sealed partial class PlannerViewModel : PageViewModel
 
         OnPropertyChanged(nameof(HasRows));
         OnPropertyChanged(nameof(EmptyText));
+        BlankChanged();
     }
 
     private IEnumerable<PlannerRow> DueRows(DateOnly today)
@@ -366,8 +489,8 @@ public sealed partial class PlannerViewModel : PageViewModel
                 "Card" => KindStatement,
                 _ => KindPayment,
             };
-            yield return new PlannerRow(kind, item.SourceId, item.Title, kind, When(item.DueDate, today), item.Amount?.ToIndianString() ?? string.Empty,
-                item.IsOverdue(today), mark, kind != KindReminder, false);
+            yield return new PlannerRow(kind, item.SourceId, item.Title, kind, When(item.DueDate, today), item.Amount?.ToDisplayString() ?? string.Empty,
+                item.IsOverdue(today), mark, true, false);
         }
     }
 
@@ -377,15 +500,15 @@ public sealed partial class PlannerViewModel : PageViewModel
         {
             Money owed = _statements.Values.Where(s => s.CardId == c.Id).Aggregate(Money.Zero, (sum, s) => sum + s.Outstanding);
             yield return new PlannerRow(KindCard, c.Id, c.Name,
-                JoinParts($"Statement on the {Ordinal(c.StatementDay)}", $"due on the {Ordinal(c.DueDay)}", c.Limit is Money lim ? "limit " + lim.ToIndianString() : null),
-                string.Empty, owed.IsZero ? string.Empty : owed.ToIndianString() + " owed", false, string.Empty, false, true);
+                JoinParts($"Statement on the {Ordinal(c.StatementDay)}", $"due on the {Ordinal(c.DueDay)}", c.Limit is Money lim ? "limit " + lim.ToDisplayString() : null),
+                string.Empty, owed.IsZero ? string.Empty : owed.ToDisplayString() + " owed", false, string.Empty, false, true);
             foreach (CardStatement s in _statements.Values.Where(s => s.CardId == c.Id).OrderByDescending(s => s.StatementDate).Take(6))
             {
                 bool open = !s.Outstanding.IsZero;
                 yield return new PlannerRow(KindStatement, s.Id, "    Statement " + DateInput.ToDisplay(s.StatementDate),
-                    JoinParts(s.Status, "minimum " + s.MinDue.ToIndianString(), s.Paid.IsZero ? null : "paid " + s.Paid.ToIndianString()),
-                    open ? When(s.DueDate, today) : "Due " + DateInput.ToDisplay(s.DueDate), s.TotalDue.ToIndianString(), open && s.DueDate < today,
-                    open ? "Paid" : string.Empty, open, false);
+                    JoinParts(s.Status, "minimum " + s.MinDue.ToDisplayString(), s.Paid.IsZero ? null : "paid " + s.Paid.ToDisplayString()),
+                    open ? When(s.DueDate, today) : "Due " + DateInput.ToDisplay(s.DueDate), s.TotalDue.ToDisplayString(), open && s.DueDate < today,
+                    open ? "Paid" : string.Empty, open, true);
             }
         }
     }
@@ -431,9 +554,9 @@ public sealed partial class PlannerViewModel : PageViewModel
             return;
         }
 
-        DateOnly today = _books.Clock.Today;
         if (Try(() =>
             {
+                DateOnly today = PayDate();
                 Trackers t = _books.Trackers;
                 switch (row.Kind)
                 {
@@ -453,7 +576,7 @@ public sealed partial class PlannerViewModel : PageViewModel
             }))
         {
             Ok($"{row.Title.Trim()}: marked {row.MarkLabel.ToLowerInvariant()}. No entry was made in the books.");
-            PayAmountText = string.Empty;
+            ClosePay();
             Reload();
         }
     }
@@ -474,6 +597,11 @@ public sealed partial class PlannerViewModel : PageViewModel
         }
 
         DateOnly today = _books.Clock.Today;
+        if (!Try(() => today = PayDate()))
+        {
+            return;
+        }
+
         long from = PayFrom.Id;
         VoucherDraft? draft = null;
         Action? onPosted = null;
@@ -483,6 +611,13 @@ public sealed partial class PlannerViewModel : PageViewModel
                 Money? amount = PayAmount();
                 switch (row.Kind)
                 {
+                    case KindReminder:
+                        // A reminder names no account, so the category is left for the user to choose.
+                        Reminder reminder = _reminders[row.Id];
+                        Money due = amount ?? reminder.Amount ?? Money.Zero;
+                        draft = VoucherDraft.New(VoucherType.PMT, today, reminder.Title, DraftLine.Dr(0, due), DraftLine.Cr(from, due, PaymentMode.Bank));
+                        onPosted = () => t.SetReminderDone(row.Id, true);
+                        break;
                     case KindLoan:
                         Loan loan = _loans[row.Id];
                         draft = Trackers.DraftFor(amount is Money a ? loan with { Emi = a } : loan, from, today);
@@ -507,7 +642,7 @@ public sealed partial class PlannerViewModel : PageViewModel
             return;
         }
 
-        PayAmountText = string.Empty;
+        ClosePay();
         _openEntry(draft, () =>
         {
             onPosted!();
@@ -524,6 +659,7 @@ public sealed partial class PlannerViewModel : PageViewModel
         }
 
         ClearForm();
+        IsFormOpen = true;
         EditingId = row.Id;
         switch (row.Kind)
         {
@@ -559,6 +695,15 @@ public sealed partial class PlannerViewModel : PageViewModel
                 FormAccount = Accounts.FirstOrDefault(a => a.Id == i.AccountId);
                 FormNotes = i.Notes;
                 break;
+            case KindStatement:
+                CardStatement s = _statements[row.Id];
+                CardFormKind = CardFormKinds[0];
+                EditingId = row.Id;
+                FormCard = Cards.FirstOrDefault(c => c.Id == s.CardId);
+                FormStart = DateInput.ToDisplay(s.StatementDate);
+                FormAmount = s.TotalDue.ToIndianString();
+                FormSecondAmount = s.MinDue.ToIndianString();
+                break;
             case KindCard:
                 CardFormKind = CardFormKinds[1];
                 EditingId = row.Id;
@@ -573,6 +718,22 @@ public sealed partial class PlannerViewModel : PageViewModel
         }
 
         OnPropertyChanged(nameof(ShowsCardKind));
+    }
+
+    /// <summary>Takes back the latest instalment, for one recorded by mistake. Entries in the books are not touched.</summary>
+    [RelayCommand]
+    private void Undo(PlannerRow? row)
+    {
+        if (row is null || !row.CanUndo)
+        {
+            return;
+        }
+
+        if (Try(() => _books.Trackers.UndoLastLoanPayment(row.Id)))
+        {
+            Ok($"{row.Title}: the last instalment is marked unpaid again. Entries already posted in the books are not touched.");
+            Reload();
+        }
     }
 
     [RelayCommand]
@@ -638,6 +799,7 @@ public sealed partial class PlannerViewModel : PageViewModel
 
         Ok(saved!);
         ClearForm(keepKind: true);
+        IsFormOpen = false;
         Reload();
     }
 
@@ -688,7 +850,7 @@ public sealed partial class PlannerViewModel : PageViewModel
                     l = t.RecordLoanPayment(l.Id, next);
                 }
 
-                return $"Saved loan {l.Name}: {l.InstalmentsPaid} of {l.InstalmentsTotal} instalments of {l.Emi.ToIndianString()} paid.";
+                return $"Saved loan {l.Name}: {l.InstalmentsPaid} of {l.InstalmentsTotal} instalments of {l.Emi.ToDisplayString()} paid.";
             case PlannerSection.Recurring:
                 DateOnly? end = string.IsNullOrWhiteSpace(FormEnd) ? null : Date(FormEnd, "the end date");
                 RecurringItem i = t.SaveRecurring(EditingId, FormName, FormIsReceipt, Amount(FormAmount, "the amount"), FormFrequency.Value,
@@ -699,8 +861,15 @@ public sealed partial class PlannerViewModel : PageViewModel
                 DateOnly statementDate = Date(FormStart, "the statement date");
                 Money total = Amount(FormAmount, "the total due");
                 Money min = string.IsNullOrWhiteSpace(FormSecondAmount) ? total : Amount(FormSecondAmount, "the minimum due");
-                CardStatement s = t.AddStatement(card.Id, statementDate, Trackers.DueAfter(statementDate, card.DueDay), total, min);
-                return $"Added the {card.Name} statement: {s.TotalDue.ToIndianString()} due {DateInput.ToDisplay(s.DueDate)}.";
+                CardStatement? before = EditingId is long sid ? _statements[sid] : null;
+                // A due date already on the statement stays unless its date or card changes.
+                DateOnly dueDate = before is not null && before.CardId == card.Id && before.StatementDate == statementDate
+                    ? before.DueDate
+                    : Trackers.DueAfter(statementDate, card.DueDay);
+                CardStatement s = before is null
+                    ? t.AddStatement(card.Id, statementDate, dueDate, total, min)
+                    : t.UpdateStatement(before.Id, card.Id, statementDate, dueDate, total, min);
+                return $"{(before is null ? "Added" : "Saved")} the {card.Name} statement: {s.TotalDue.ToDisplayString()} due {DateInput.ToDisplay(s.DueDate)}.";
             case PlannerSection.Cards:
                 CreditCard c = t.SaveCard(EditingId, FormName, Day(FormStatementDay, "the statement day"), Day(FormDueDay, "the due day"),
                     Optional(FormSecondAmount, "the credit limit, or leave it blank"), FormAccount?.Id, FormNotes);

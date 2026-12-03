@@ -5,9 +5,14 @@
     <RootNamespace>Ostra.Desktop</RootNamespace>
     <AssemblyName>Ostra</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\ostra.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
+  <!-- Kestrel, for the phone sync listener. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.6" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
@@ -19,6 +24,7 @@
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\Fonts\GeistMono\*.ttf" />
+    <AvaloniaResource Include="Assets\ostra.ico" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ostra.ViewModels\Ostra.ViewModels.csproj" />

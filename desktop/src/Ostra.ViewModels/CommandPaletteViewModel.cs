@@ -53,6 +53,8 @@ public sealed partial class CommandPaletteViewModel : ObservableObject
         }
 
         Selected = Items.FirstOrDefault();
+        OnPropertyChanged(nameof(IsBlank));
+        OnPropertyChanged(nameof(EmptyTitle));
     }
 
     /// <summary>Moves the highlight by <paramref name="delta"/> rows, staying inside the list.</summary>

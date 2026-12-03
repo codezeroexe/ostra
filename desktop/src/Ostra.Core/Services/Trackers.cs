@@ -481,16 +481,7 @@ public sealed class Trackers
 
     public CardStatement AddStatement(long cardId, DateOnly statementDate, DateOnly dueDate, Money total, Money minimum)
     {
-        if (total.IsNegative || minimum.IsNegative || minimum > total)
-        {
-            throw new MasterDataException("The minimum due must be between zero and the total due.");
-        }
-
-        if (dueDate < statementDate)
-        {
-            throw new MasterDataException("The due date is before the statement date.");
-        }
-
+        CheckStatement(statementDate, dueDate, total, minimum);
         try
         {
             long id = _db.InTransaction(tx =>
@@ -507,6 +498,41 @@ public sealed class Trackers
         catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
         {
             throw new MasterDataException("That card already has a statement on that date.");
+        }
+    }
+
+    /// <summary>Corrects a statement. What has been paid against it is kept.</summary>
+    public CardStatement UpdateStatement(long id, long cardId, DateOnly statementDate, DateOnly dueDate, Money total, Money minimum)
+    {
+        CheckStatement(statementDate, dueDate, total, minimum);
+        try
+        {
+            _db.InTransaction(tx =>
+            {
+                _db.Execute(
+                    "UPDATE card_statements SET card_id = $c, statement_date = $s, due_date = $d, total_due = $t, min_due = $m, updated_at = $now WHERE id = $id",
+                    tx, ("$c", cardId), ("$s", DateInput.ToStorage(statementDate)), ("$d", DateInput.ToStorage(dueDate)), ("$t", total.Paise), ("$m", minimum.Paise), ("$now", _db.Now()), ("$id", id));
+                _audit.Write(tx, "card_statements", id, "update", null, new { cardId, total = total.Paise });
+            });
+        }
+        catch (SqliteException ex) when (ex.SqliteErrorCode == 19)
+        {
+            throw new MasterDataException("That card already has a statement on that date.");
+        }
+
+        return ListStatements().Single(s => s.Id == id);
+    }
+
+    private static void CheckStatement(DateOnly statementDate, DateOnly dueDate, Money total, Money minimum)
+    {
+        if (total.IsNegative || minimum.IsNegative || minimum > total)
+        {
+            throw new MasterDataException("The minimum due must be between zero and the total due.");
+        }
+
+        if (dueDate < statementDate)
+        {
+            throw new MasterDataException("The due date is before the statement date.");
         }
     }
 

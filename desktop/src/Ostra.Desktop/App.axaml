@@ -5,16 +5,21 @@
              xmlns:semi="https://irihi.tech/semi"
              x:Class="Ostra.Desktop.App"
              Name="Ostra"
-             RequestedThemeVariant="Light">
+             RequestedThemeVariant="Dark">
   <Application.DataTemplates>
     <DataTemplate DataType="vm:DashboardViewModel"><views:DashboardView /></DataTemplate>
     <DataTemplate DataType="vm:AccountsViewModel"><views:AccountsView /></DataTemplate>
     <DataTemplate DataType="vm:YearEndViewModel"><views:YearEndView /></DataTemplate>
+    <DataTemplate DataType="vm:AuditViewModel"><views:AuditView /></DataTemplate>
+    <DataTemplate DataType="vm:PhoneInboxViewModel"><views:PhoneInboxView /></DataTemplate>
+    <DataTemplate DataType="vm:ConnectPhoneViewModel"><views:ConnectPhoneView /></DataTemplate>
+    <DataTemplate DataType="vm:PinViewModel"><views:PinView /></DataTemplate>
     <DataTemplate DataType="vm:BackupViewModel"><views:BackupView /></DataTemplate>
     <DataTemplate DataType="vm:GroupsViewModel"><views:GroupsView /></DataTemplate>
     <DataTemplate DataType="vm:OpeningBalancesViewModel"><views:OpeningBalancesView /></DataTemplate>
     <DataTemplate DataType="vm:VoucherEntryViewModel"><views:VoucherEntryView /></DataTemplate>
     <DataTemplate DataType="vm:VoucherListViewModel"><views:VoucherListView /></DataTemplate>
+    <DataTemplate DataType="vm:ImportViewModel"><views:ImportView /></DataTemplate>
     <DataTemplate DataType="vm:ReportsViewModel"><views:ReportsView /></DataTemplate>
     <DataTemplate DataType="vm:PlannerViewModel"><views:PlannerView /></DataTemplate>
     <DataTemplate DataType="vm:BudgetsViewModel"><views:BudgetsView /></DataTemplate>
@@ -107,6 +112,9 @@
       <Setter Property="BorderThickness" Value="1" />
     </Style>
     <!-- Plain text button; "danger" is the same in red (reference §7). -->
+    <!-- A text link, as under the first-run buttons. -->
+    <Style Selector="Button.link"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Padding" Value="0" /><Setter Property="MinHeight" Value="20" /><Setter Property="Height" Value="20" /><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource VaAccent}" /></Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="TextBlock.TextDecorations" Value="Underline" /></Style>
     <Style Selector="Button.ghost, Button.danger">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
@@ -381,9 +389,55 @@
     <Style Selector="Border.kpicard.negative TextBlock.kpi, Border.kpicard.negative TextBlock.kpilabel, Border.kpicard.negative TextBlock.kpinote"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
     <Style Selector="Border.kpicard.positive Path.kpiicon, Border.kpicard.positive Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaPositive}" /></Style>
     <Style Selector="Border.kpicard.negative Path.kpiicon, Border.kpicard.negative Border.kpibadge Path"><Setter Property="Stroke" Value="{DynamicResource VaNegative}" /></Style>
+    <!-- Shared page template: title left, actions right; setup forms and details in a right panel; questions in a dialog. -->
+    <Style Selector="Border.sidepanel">
+      <Setter Property="Width" Value="300" />
+      <Setter Property="Margin" Value="16,0,0,0" />
+      <Setter Property="Padding" Value="16,0,0,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaDivider}" />
+      <Setter Property="BorderThickness" Value="1,0,0,0" />
+    </Style>
+    <Style Selector="Border.sidepanel[IsVisible=True]">
+      <Style.Animations>
+        <Animation Duration="0:0:0.2" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /><Setter Property="TranslateTransform.X" Value="16" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /><Setter Property="TranslateTransform.X" Value="0" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Panel.modal[IsVisible=True]">
+      <Style.Animations>
+        <Animation Duration="0:0:0.18" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="0" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <!-- Reaches past the page it sits in, so the sidebar and title bar dim too and cannot be clicked. -->
+    <Style Selector="Panel.modal > Border.dim">
+      <Setter Property="Background" Value="{DynamicResource VaDim}" />
+      <Setter Property="Margin" Value="-3000" />
+    </Style>
+    <Style Selector="Panel.modal > Border.dialog">
+      <Setter Property="Width" Value="400" />
+      <Setter Property="Padding" Value="20" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.sheetfoot">
+      <Setter Property="BorderBrush" Value="{DynamicResource VaDivider}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="0,10,0,0" />
+    </Style>
+    <Style Selector="TextBlock.panelname"><Setter Property="FontSize" Value="14" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="Button.close"><Setter Property="Width" Value="28" /><Setter Property="Height" Value="28" /><Setter Property="MinHeight" Value="28" /><Setter Property="Padding" Value="0" /><Setter Property="CornerRadius" Value="14" /><Setter Property="HorizontalContentAlignment" Value="Center" /></Style>
+
     <Style Selector="TextBlock.amount">
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="Border.blank">
+      <Setter Property="Grid.ColumnSpan" Value="2" />
     </Style>
   </Application.Styles>
 </Application>

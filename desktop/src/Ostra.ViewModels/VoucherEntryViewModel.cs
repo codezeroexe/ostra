@@ -90,7 +90,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
     /// <summary>Empty when the voucher can be posted. Otherwise the reason Post is disabled.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AskPostCommand))]
-    [NotifyPropertyChangedFor(nameof(IsBalanced))]
+    [NotifyPropertyChangedFor(nameof(IsBalanced), nameof(FooterHint))]
     private string _postBlockedReason = string.Empty;
 
     /// <summary>When set, posting replaces this voucher (void + repost) instead of adding a new one.</summary>
@@ -108,6 +108,11 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
     public bool IsBalanced => PostBlockedReason.Length == 0;
 
     public bool IsConfirming => ConfirmText.Length > 0;
+
+    /// <summary>A bad amount is already explained under its line, so the footer only points at the line.</summary>
+    public string FooterHint => Lines.ToList().FindIndex(l => l.ParseError is not null) is var i && i >= 0
+        ? $"Fix line {i + 1}."
+        : PostBlockedReason;
 
     public bool IsAmending => AmendingId is not null;
 
@@ -130,7 +135,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
 
     /// <summary>The date typed, or what is wrong with it. Null when fine.</summary>
     public string? DateError => !TryReadDate(out DateOnly d)
-        ? "Not a date. Use dd/mm/yyyy, for example 25/11/2026."
+        ? DateMistakes.For(DateText)
         : _books.Years.Find(FiscalYear.For(d)) is { IsClosed: true } closed
             ? $"Financial year {closed.Label} is closed. Choose a date in an open year."
             : null;
@@ -221,7 +226,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         Recalculate();
         Ok(amendId is null
             ? "Copied. Check the date and amounts, then post."
-            : "Editing. Posting voids the original and posts this as a new number.");
+            : "Editing. Posting cancels the original and posts this as a new number.");
     }
 
     partial void OnTypeChanged(Option<VoucherType> value) => Relayout();
@@ -253,7 +258,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
             UseFullGrid = true;
             _rebuilding = false;
             toQuick = false;
-            Ok("This entry has lines on both sides, so the full Dr/Cr grid is shown.");
+            Ok("This entry has lines on both sides, so the accounting grid is shown.");
         }
 
         _rebuilding = true;
@@ -387,7 +392,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         }
     }
 
-    /// <summary>Current balance of an account in the financial year of the voucher date, as "₹1,234.00 Dr".</summary>
+    /// <summary>Current balance of an account in the financial year of the voucher date, as "₹1,234.00"; the full grid adds Dr or Cr, the quick form a minus sign when it is the unusual way round.</summary>
     private string BalanceText(AccountOption? account)
     {
         if (account is null)
@@ -403,7 +408,17 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         }
 
         Core.Domain.AccountBalance b = _books.Ledger.Balance(account.Id, fy.Id);
-        return b.Net.IsZero ? "Balance ₹0.00" : $"Balance {b.Closing.ToDisplayString()} {b.ClosingSide}";
+        if (b.Net.IsZero)
+        {
+            return "Balance ₹0.00";
+        }
+
+        if (IsFull)
+        {
+            return $"Balance {b.Closing.ToDisplayString()} {b.ClosingSide}";
+        }
+
+        return $"Balance {(b.ClosingSide == b.Account.NormalSide ? string.Empty : "−")}{b.Closing.ToDisplayString()}";
     }
 
     [RelayCommand]
@@ -461,7 +476,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
         OnPropertyChanged(nameof(HasWarnings));
         OnPropertyChanged(nameof(ConfirmButtonText));
         string verb = IsAmending ? "Replace the original with" : "Post";
-        ConfirmText = $"{verb} a {Type.Label.ToLowerInvariant()} of {draft.TotalDebit.ToDisplayString()} dated {DateInput.ToDisplay(draft.Date)} with {draft.Lines.Count} lines?";
+        ConfirmText = $"{verb} this {Type.Label.ToLowerInvariant()} entry of {draft.TotalDebit.ToDisplayString()} dated {DateInput.ToDisplay(draft.Date)} with {draft.Lines.Count} lines?";
     }
 
     /// <summary>Step 2: post. Safe to press twice.</summary>
@@ -486,7 +501,7 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
 
         string message = amending is null
             ? $"Posted {posted!.Number}."
-            : $"Posted {posted!.Number}. The original is now void.";
+            : $"Posted {posted!.Number}. The original is now cancelled.";
         Reset();
         foreach (EntryLineViewModel l in Lines)
         {
@@ -525,7 +540,16 @@ public sealed partial class VoucherEntryViewModel : PageViewModel
 
         if (Errors.Count > 0)
         {
-            Fail("The entry cannot be posted yet.");
+            const string Blocked = "The entry cannot be posted yet.";
+            if (Errors.Any(e => e.Contains("is closed.", StringComparison.Ordinal)))
+            {
+                Fail(new Problem($"{FiscalYear.For(date).Label} is closed", "The entry was not saved. Change the date, or reopen the year.", "Go to Close the year"), Blocked);
+            }
+            else
+            {
+                Fail(Blocked);
+            }
+
             return false;
         }
 

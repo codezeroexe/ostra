@@ -9,6 +9,8 @@ namespace Ostra.ViewModels;
 /// <summary>Placeholder dashboard (full analytics are Phase 5): cash and bank position and voucher count.</summary>
 public sealed partial class DashboardViewModel : PageViewModel
 {
+    public override bool ShowsNewEntry => true;
+
     private readonly Books _books;
 
     public DashboardViewModel(Books books)
@@ -92,12 +94,12 @@ public sealed partial class DashboardViewModel : PageViewModel
         {
             int days = d.DueDate.DayNumber - today.DayNumber;
             string when = days < 0 ? $"{-days} days late" : days == 0 ? "due today" : days == 1 ? "due tomorrow" : $"due {DateInput.ToDisplay(d.DueDate)}";
-            rows.Add(new AttentionRow(d.Kind == "Card" ? "Card bill" : d.Kind, d.Title, (d.Amount is Money m ? m.ToIndianString() + ", " : string.Empty) + when, days < 0));
+            rows.Add(new AttentionRow(d.Kind == "Card" ? "Card bill" : d.Kind, d.Title, (d.Amount is Money m ? m.ToDisplayString() + ", " : string.Empty) + when, days < 0));
         }
 
         foreach (BudgetLine b in _books.Budgets.Utilisation(FiscalYear.For(today), today.Month).Where(b => b.State != BudgetState.Ok))
         {
-            rows.Add(new AttentionRow("Budget", b.Name, $"{b.Percent}% of {b.Budget.ToIndianString()} used this month", b.State == BudgetState.Over));
+            rows.Add(new AttentionRow("Budget", b.Name, $"{b.Percent}% of {b.Budget.ToDisplayString()} used this month", b.State == BudgetState.Over));
         }
 
         Attention = rows;
@@ -105,16 +107,19 @@ public sealed partial class DashboardViewModel : PageViewModel
         OnPropertyChanged(nameof(HasAttention));
     }
 
+    /// <summary>A past year picked in the sidebar; null follows today.</summary>
+    internal FiscalYear? ViewYear { get; set; }
+
     public override void Refresh()
     {
         LoadAttention();
         FiscalYear current = FiscalYear.For(_books.Clock.Today);
 
-        // Year-end close is not built yet, so a new year starts empty. Until it is, show the most
-        // recent year that has entries, so the balances do not vanish on 1 April.
+        // A new year has no entries until one is posted or last year is closed, so show the most
+        // recent year that has entries and the balances do not vanish on 1 April.
         FiscalYearRecord? shown = _books.Years.List()
-            .Where(f => f.Year.StartYear <= current.StartYear)
-            .Where(f => _books.Vouchers.List(new VoucherFilter(FiscalYearId: f.Id)).Count > 0)
+            .Where(f => ViewYear is FiscalYear picked ? f.Year == picked : f.Year.StartYear <= current.StartYear)
+            .Where(f => _books.Vouchers.Count(f.Id) > 0)
             .OrderByDescending(f => f.Year.StartYear)
             .FirstOrDefault();
 
@@ -126,9 +131,9 @@ public sealed partial class DashboardViewModel : PageViewModel
             Months = Array.Empty<MonthPoint>();
             TopExpenses = Array.Empty<CategoryPoint>();
             HasData = false;
-            ShownYear = $"FY {current.Label}";
+            ShownYear = $"FY {(ViewYear ?? current).Label}";
             ShowsOtherYear = false;
-            Summary = $"Nothing posted in {current.Label} yet.";
+            Summary = $"Nothing posted in {(ViewYear ?? current).Label} yet.";
         }
         else
         {
@@ -158,10 +163,7 @@ public sealed partial class DashboardViewModel : PageViewModel
             };
             var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => a.Name);
             var closedYears = _books.Years.List().Where(y => y.IsClosed).Select(y => y.Id).ToHashSet();
-            Recent = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id))
-                .Where(v => v.Type is not (VoucherType.OPN or VoucherType.CLS))
-                .Reverse()
-                .Take(6)
+            Recent = _books.Vouchers.Latest(shown.Id, 6)
                 .Select(v => VoucherListViewModel.ToRow(v, names, closedYears))
                 .ToList();
             Months = monthly
@@ -181,10 +183,12 @@ public sealed partial class DashboardViewModel : PageViewModel
             TopExpensesTotal = Money.FromRupees(total).ToDisplayString();
             HasData = true;
             ShownYear = $"FY {shown.Label}";
-            ShowsOtherYear = shown.Year != current;
-            int count = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id)).Count;
+            ShowsOtherYear = ViewYear is null && shown.Year != current;
+            int count = _books.Vouchers.Count(shown.Id);
             Summary = shown.Year == current
                 ? $"{count} {(count == 1 ? "entry" : "entries")} posted."
+                : ViewYear is not null
+                ? $"{count} {(count == 1 ? "entry" : "entries")} posted in {shown.Label}."
                 : $"Nothing posted in {current.Label} yet. Showing the closing position of {shown.Label} ({count} {(count == 1 ? "entry" : "entries")}); close {shown.Label} on the Close the year page to carry its balances into {current.Label}.";
         }
 
@@ -203,6 +207,9 @@ public sealed partial class DashboardViewModel : PageViewModel
         OnPropertyChanged(nameof(TopExpensesTotal));
         OnPropertyChanged(nameof(HasData));
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(IsFirstRun));
+        OnPropertyChanged(nameof(IsEmptyYear));
+        OnPropertyChanged(nameof(EmptyYearTitle));
         OnPropertyChanged(nameof(ShownYear));
         OnPropertyChanged(nameof(ShowsOtherYear));
         OnPropertyChanged(nameof(Summary));
@@ -233,11 +240,11 @@ public sealed record BalanceRow(string Code, string Name, string Balance, string
     /// <summary>"1101 · Cash and bank": the code, and the group when it is worth saying.</summary>
     public string Caption => Group.Length == 0 ? Code : $"{Code}  ·  {Group}";
 
-    /// <summary>The balance without the Dr/Cr suffix: a normal balance is just the amount, a reversed one says so.</summary>
+    /// <summary>The balance without the Debit/Credit suffix: a normal balance is just the amount, a reversed one says so.</summary>
     public string Display { get; init; } = string.Empty;
 
     public static BalanceRow From(AccountBalance b, string group = "") =>
-        new(b.Account.Code, b.Account.Name, b.Closing.ToDisplayString() + " " + b.ClosingSide, group)
+        new(b.Account.Code, b.Account.Name, b.Closing.ToDisplayString() + " " + Core.Export.Reporting.Word(b.ClosingSide), group)
         {
             Display = b.Closing.IsZero ? b.Closing.ToDisplayString() : b.ClosingSide == b.Account.NormalSide ? b.Closing.ToDisplayString() : b.Closing.ToDisplayString() + " reversed",
         };

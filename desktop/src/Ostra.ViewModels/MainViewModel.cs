@@ -16,12 +16,19 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _books = books;
         Dashboard = new DashboardViewModel(books);
+        PinPage = new PinViewModel(books, () => HasPin = books.Pin.IsSet);
+        Audit = new AuditViewModel(books);
+        _hasPin = books.Pin.IsSet;
+        _isLocked = _hasPin;
         Accounts = new AccountsViewModel(books);
         Groups = new GroupsViewModel(books);
-        Openings = new OpeningBalancesViewModel(books);
+        Openings = new OpeningBalancesViewModel(books, () => SelectedPage = YearEnd!);
         Entry = new VoucherEntryViewModel(books);
+        PhoneInbox = new PhoneInboxViewModel(books);
+        ConnectPhone = new ConnectPhoneViewModel(books);
         VoucherList = new VoucherListViewModel(books, OpenDraftInEntry);
         YearEnd = new YearEndViewModel(books);
+        Import = new ImportViewModel(books, () => SelectedPage = VoucherList!);
         Reports = new ReportsViewModel(books, number =>
         {
             SelectedPage = VoucherList;
@@ -41,10 +48,26 @@ public sealed partial class MainViewModel : ObservableObject
         };
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Ostra backups");
         Backup = new BackupViewModel(books, livePath ?? Books.DefaultPath, folder);
-        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup };
-        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Backup };
+        Pages = new ObservableCollection<PageViewModel> { Dashboard, Entry, VoucherList, Reports, Planner, Budgets, Accounts, Groups, Openings, YearEnd, Audit, PinPage, Backup, Import, PhoneInbox, ConnectPhone };
+        NavPages = new ObservableCollection<PageViewModel> { Dashboard, VoucherList, PhoneInbox, Reports, Planner, Budgets };
+        InitShell();
         _selectedPage = Dashboard;
         _behindPage = Dashboard;
+        _selectedYear = FiscalYear.For(books.Clock.Today);
+        LoadBookYears();
+        // Budgets has its own year picker; the sidebar follows it so the two never disagree.
+        Budgets.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(BudgetsViewModel.Year) && Budgets.Year is FiscalYear picked && picked != SelectedYear)
+            {
+                if (!BookYears.Contains(picked))
+                {
+                    BookYears.Insert(BookYears.Count(y => y.StartYear > picked.StartYear), picked);
+                }
+
+                SelectedYear = picked;
+            }
+        };
         Palette = new CommandPaletteViewModel(BuildCommands);
         Tick();
     }
@@ -53,9 +76,6 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<PageViewModel> NavPages { get; }
 
     public CommandPaletteViewModel Palette { get; }
-
-    /// <summary>The window sets this to switch between the light and dark theme.</summary>
-    public Action? ToggleTheme { get; set; }
 
     /// <summary>The sidebar can be hidden (Ctrl+B) to give the content the full width.</summary>
     [ObservableProperty]
@@ -78,7 +98,20 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>The sidebar's selection. Choosing a page there closes the New voucher dialog.</summary>
     public PageViewModel? NavSelection
     {
-        get => ContentPage;
+        get => IsSettings || BookPages.Contains(ContentPage) ? null : ContentPage == Import ? VoucherList : ContentPage == ConnectPhone ? PhoneInbox : ContentPage;
+        set
+        {
+            if (value is not null)
+            {
+                SelectedPage = value;
+            }
+        }
+    }
+
+    /// <summary>The second sidebar list's selection. Each list ignores the null it gets when the other holds the page.</summary>
+    public PageViewModel? BookSelection
+    {
+        get => BookPages.Contains(ContentPage) ? ContentPage : null;
         set
         {
             if (value is not null)
@@ -109,13 +142,14 @@ public sealed partial class MainViewModel : ObservableObject
     private IEnumerable<PaletteCommand> BuildCommands()
     {
         yield return new PaletteCommand("New entry", "Ctrl+N", NewVoucher);
-        foreach (PageViewModel page in NavPages)
+        foreach (PageViewModel page in NavPages.Concat(BookPages).Concat(SettingsPages))
         {
             yield return new PaletteCommand("Go to " + page.Title, string.Empty, () => SelectedPage = page);
         }
 
         yield return new PaletteCommand("Show or hide the sidebar", "Ctrl+B", () => ToggleSidebar());
-        yield return new PaletteCommand("Switch between light and dark", string.Empty, () => ToggleTheme?.Invoke());
+        yield return new PaletteCommand("Switch between light and dark", string.Empty, () => SwitchTheme());
+        yield return new PaletteCommand("Show hints", string.Empty, () => ShowHints());
     }
 
     public ObservableCollection<PageViewModel> Pages { get; }
@@ -127,6 +161,8 @@ public sealed partial class MainViewModel : ObservableObject
     public GroupsViewModel Groups { get; }
 
     public OpeningBalancesViewModel Openings { get; }
+
+    public ImportViewModel Import { get; }
 
     public YearEndViewModel YearEnd { get; }
 
@@ -141,6 +177,99 @@ public sealed partial class MainViewModel : ObservableObject
 
     public BackupViewModel Backup { get; }
 
+    public PinViewModel PinPage { get; }
+
+    public AuditViewModel Audit { get; }
+
+    /// <summary>A PIN exists, so the sidebar offers Lock.</summary>
+    [ObservableProperty]
+    private bool _hasPin;
+
+    /// <summary>While true only the PIN screen is shown. Starts true when a PIN is set.</summary>
+    [ObservableProperty]
+    private bool _isLocked;
+
+    [ObservableProperty]
+    private string _unlockPin = string.Empty;
+
+    [ObservableProperty]
+    private bool _isPinWrong;
+
+    [ObservableProperty]
+    private string _pinMessage = string.Empty;
+
+    private const int FreeTries = 3;
+    private int _wrongTries;
+    private DateTime _noTryBefore;
+    private DateTime _lastUsed;
+
+    [RelayCommand]
+    private void Lock()
+    {
+        if (HasPin && !Backup.NeedsRestart)
+        {
+            Palette.Close();
+            HintIndex = -1;
+            PinPage.Refresh();
+            UnlockPin = string.Empty;
+            IsPinWrong = false;
+            IsLocked = true;
+        }
+    }
+
+    [RelayCommand]
+    private void Unlock()
+    {
+        // After a few wrong PINs the next try waits: 5 seconds, doubling up to 5 minutes. Restarting Ostra resets it.
+        DateTime now = _books.Clock.UtcNow;
+        if (now < _noTryBefore)
+        {
+            UnlockPin = string.Empty;
+            IsPinWrong = true;
+            PinMessage = $"Try again in {(int)Math.Ceiling((_noTryBefore - now).TotalSeconds)} seconds.";
+            return;
+        }
+
+        bool ok = _books.Pin.Verify(UnlockPin);
+        UnlockPin = string.Empty;
+        IsPinWrong = !ok;
+        if (!ok)
+        {
+            _wrongTries++;
+            PinMessage = "Wrong PIN. Try again.";
+            if (_wrongTries >= FreeTries)
+            {
+                int wait = Math.Min(300, 5 << Math.Min(_wrongTries - FreeTries, 6));
+                _noTryBefore = now.AddSeconds(wait);
+                PinMessage = $"Wrong PIN. Try again in {wait} seconds.";
+            }
+        }
+        else
+        {
+            _wrongTries = 0;
+            _lastUsed = now;
+            IsLocked = false;
+            ContentPage.Refresh();
+            if (_hintsDue)
+            {
+                ShowHints();
+            }
+        }
+    }
+
+    /// <summary>Called on every key press and pointer move, for the idle lock.</summary>
+    public void Touch() => _lastUsed = _books.Clock.UtcNow;
+
+    /// <summary>Locks if the idle lock is on and nothing was touched for that long.</summary>
+    public void LockIfIdle()
+    {
+        int minutes = PinPage.IdleMinutes;
+        if (!IsLocked && minutes > 0 && _books.Clock.UtcNow - _lastUsed >= TimeSpan.FromMinutes(minutes))
+        {
+            Lock();
+        }
+    }
+
     public VoucherEntryViewModel Entry { get; }
 
     public VoucherListViewModel VoucherList { get; }
@@ -151,20 +280,40 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _clock = string.Empty;
 
-    [ObservableProperty]
-    private string _fiscalYearLabel = string.Empty;
+    /// <summary>The years in the sidebar's drop-down, newest first.</summary>
+    public ObservableCollection<FiscalYear> BookYears { get; } = new();
 
-    /// <summary>Short form for the sidebar chip, for example "FY 2026-27".</summary>
+    /// <summary>The year picked in the sidebar. Dashboard, Entries, Reports and Budgets show it; new entries are not affected.</summary>
     [ObservableProperty]
-    private string _fiscalYearChip = string.Empty;
+    private FiscalYear _selectedYear;
+
+    // Only adds, so the drop-down never loses its selection.
+    private void LoadBookYears()
+    {
+        foreach (FiscalYear fy in _books.Years.List().Select(r => r.Year).Append(FiscalYear.For(_books.Clock.Today)))
+        {
+            if (!BookYears.Contains(fy))
+            {
+                BookYears.Insert(BookYears.Count(y => y.StartYear > fy.StartYear), fy);
+            }
+        }
+    }
+
+    partial void OnSelectedYearChanged(FiscalYear value)
+    {
+        bool current = value == FiscalYear.For(_books.Clock.Today);
+        Dashboard.ViewYear = current ? null : value;
+        VoucherList.ShowYear(current ? null : value);
+        Reports.SetYear(value, toToday: current);
+        Budgets.Year = value;
+        SelectedPage.Refresh();
+    }
 
     /// <summary>Updates the clock. The window calls this every few seconds.</summary>
     public void Tick()
     {
         DateTime local = DateTime.Now;
         Clock = DateInput.ToDisplay(DateOnly.FromDateTime(local)) + "  " + local.ToString("hh:mm tt", CultureInfo.InvariantCulture);
-        FiscalYearLabel = "Financial year (FY) " + FiscalYear.For(_books.Clock.Today).Label;
-        FiscalYearChip = "FY " + FiscalYear.For(_books.Clock.Today).Label;
     }
 
     partial void OnSelectedPageChanged(PageViewModel value)
@@ -176,6 +325,11 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        if (SettingsPages.Contains(value))
+        {
+            _lastSettingsPage = value;
+        }
+
         if (value != Entry)
         {
             _pendingOnPost = null;
@@ -185,7 +339,63 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsEntryOpen));
         OnPropertyChanged(nameof(ContentPage));
         OnPropertyChanged(nameof(NavSelection));
-        value.Refresh();
+        OnPropertyChanged(nameof(BookSelection));
+        OnPropertyChanged(nameof(IsSettings));
+        OnPropertyChanged(nameof(SettingsSelection));
+        LoadBookYears();
+        value.TryRefresh();
+    }
+
+    [RelayCommand]
+    private void OpenImport() => SelectedPage = Import;
+
+    [RelayCommand]
+    private void OpenOpenings() => SelectedPage = Openings;
+
+    [RelayCommand]
+    private void OpenBackup() => SelectedPage = Backup;
+
+    [RelayCommand]
+    private void OpenAccounts()
+    {
+        SelectedPage = Accounts;
+        Accounts.OpenAddCommand.Execute(null);
+    }
+
+    [RelayCommand]
+    private void OpenYearEnd()
+    {
+        CloseEntry();
+        SelectedPage = YearEnd;
+    }
+
+    [RelayCommand]
+    private void GoToThisYear() => SelectedYear = FiscalYear.For(_books.Clock.Today);
+
+    public PhoneInboxViewModel PhoneInbox { get; }
+
+    public ConnectPhoneViewModel ConnectPhone { get; }
+
+    [RelayCommand]
+    private void OpenConnectPhone() => SelectedPage = ConnectPhone;
+
+    [RelayCommand]
+    private void OpenPhoneInbox() => SelectedPage = PhoneInbox;
+
+    /// <summary>
+    /// Gives the screens the network listener. It starts now only if a sync password exists,
+    /// so someone who never uses a phone is never asked to allow network access.
+    /// </summary>
+    public void UsePhoneServer(IPhoneServer server)
+    {
+        PhoneInbox.Server = server;
+        ConnectPhone.Server = server;
+        if (_books.Phones.HasPassword)
+        {
+            PhoneInbox.StartServer();
+        }
+
+        PhoneInbox.Refresh();
     }
 
     private void OpenDraftInEntry(VoucherDraft draft, long? amendId)

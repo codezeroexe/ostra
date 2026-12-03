@@ -19,11 +19,24 @@ public static class NavIcons
         ["Categories"] = Geometry.Parse("M4.5,7 A2,2 0 0 1 6.5,5 H9.8 A2,2 0 0 1 11.2,5.6 L12.5,7 H17.5 A2,2 0 0 1 19.5,9 V16.5 A2,2 0 0 1 17.5,18.5 H6.5 A2,2 0 0 1 4.5,16.5 Z"),
         ["Starting balances"] = Geometry.Parse("M6,20.5 V4 M6,4.5 H17.5 A0.8,0.8 0 0 1 18.2,5.7 L16.2,8.5 L18.2,11.3 A0.8,0.8 0 0 1 17.5,12.5 H6"),
         ["Close the year"] = Geometry.Parse("M6.5,5 H17.5 A2,2 0 0 1 19.5,7 V17.5 A2,2 0 0 1 17.5,19.5 H6.5 A2,2 0 0 1 4.5,17.5 V7 A2,2 0 0 1 6.5,5 Z M4.5,10 H19.5 M8.5,3 V6.5 M15.5,3 V6.5 M9.5,14.5 L11.2,16.2 L14.7,12.7"),
+        ["Audit trail"] = Geometry.Parse("M5,9.5 A8,8 0 1 1 4.5,13.5 M5,4.5 V9.5 H10 M12.5,8.5 V13 L15.5,15"),
+        ["Phone inbox"] = Geometry.Parse("M8,3.5 H16 A2,2 0 0 1 18,5.5 V18.5 A2,2 0 0 1 16,20.5 H8 A2,2 0 0 1 6,18.5 V5.5 A2,2 0 0 1 8,3.5 Z M10.5,17.5 H13.5"),
+        ["PIN lock"] = Geometry.Parse("M7,10.5 H17 A2,2 0 0 1 19,12.5 V18 A2,2 0 0 1 17,20 H7 A2,2 0 0 1 5,18 V12.5 A2,2 0 0 1 7,10.5 Z M8,10.5 V8 A4,4 0 0 1 16,8 V10.5"),
         ["Backup and restore"] = Geometry.Parse("M12,4 V14.5 M7.8,10.5 L12,14.7 L16.2,10.5 M5,15.5 V17.5 A2,2 0 0 0 7,19.5 H17 A2,2 0 0 0 19,17.5 V15.5"),
     };
 
     /// <summary>The Ostra mark on a 64x64 grid: an open ring resting on a base line. Stroke 4.5, round caps and joins.</summary>
     public static readonly Geometry Mark = Geometry.Parse("M18,44 A19,19 0 1 1 46,44 M20,54 L44,54");
+
+    // Empty-state icons (24 grid), as drawn in the mock-ups.
+    public static readonly Geometry EmptyList = Geometry.Parse("M5,6 H19 M5,12 H19 M5,18 H14");
+    public static readonly Geometry EmptyPhone = Geometry.Parse("M8,3 H16 V21 H8 Z M11,18 H13");
+    public static readonly Geometry EmptySearch = Geometry.Parse("M11,18 A7,7 0 1 0 11,4 A7,7 0 0 0 11,18 Z M20,20 L16,16");
+    public static readonly Geometry EmptyChart = Geometry.Parse("M4,20 H20 M7,16 V11 M12,16 V6 M17,16 V8");
+    public static readonly Geometry EmptyBell = Geometry.Parse("M6,16 V11 A6,6 0 0 1 18,11 V16 L20,18 H4 Z M10,21 H14");
+    public static readonly Geometry EmptyTick = Geometry.Parse("M4,12 L9,17 L20,6");
+    public static readonly Geometry EmptyBook = Geometry.Parse("M5,4 H19 V20 H5 Z M9,4 V20");
+    public static readonly Geometry FirstRun = Geometry.Parse("M5,4 H19 V20 H5 Z M8,9 H16 M8,13 H16 M8,17 H12");
 
     // Column-title icons (24 grid, same thin stroke as the sidebar).
     public static readonly Geometry HeaderDate = Geometry.Parse("M6.5,5 H17.5 A2,2 0 0 1 19.5,7 V17.5 A2,2 0 0 1 17.5,19.5 H6.5 A2,2 0 0 1 4.5,17.5 V7 A2,2 0 0 1 6.5,5 Z M4.5,10 H19.5 M8.5,3 V6.5 M15.5,3 V6.5");
@@ -65,6 +78,9 @@ public static class NavIcons
     public static readonly FuncValueConverter<string?, Geometry?> ForKpi =
         new(label => label is not null && KpiIcons.TryGetValue(label, out Geometry? g) ? g : null);
 
+    public static readonly Geometry Gear = Geometry.Parse("M12,15 A3,3 0 1 0 12,9 A3,3 0 1 0 12,15 Z M10.3,3.5 H13.7 L14.2,6 L15.9,7 L18.3,6.2 L20,9.1 L18.1,10.8 V13.2 L20,14.9 L18.3,17.8 L15.9,17 L14.2,18 L13.7,20.5 H10.3 L9.8,18 L8.1,17 L5.7,17.8 L4,14.9 L5.9,13.2 V10.8 L4,9.1 L5.7,6.2 L8.1,7 L9.8,6 Z");
+    public static readonly Geometry Sun = Geometry.Parse("M12,16 A4,4 0 1 0 12,8 A4,4 0 1 0 12,16 Z M12,3 V5 M12,19 V21 M3,12 H5 M19,12 H21 M5.6,5.6 L7,7 M17,17 L18.4,18.4 M18.4,5.6 L17,7 M7,17 L5.6,18.4");
+    public static readonly Geometry Moon = Geometry.Parse("M19.5,14.5 A8,8 0 0 1 9.5,4.5 A8,8 0 1 0 19.5,14.5 Z");
     public static Geometry PageDashboard => Icons["Dashboard"];
     public static Geometry PageNewEntry => Icons["New entry"];
     public static Geometry PageEntries => Icons["Entries"];
@@ -74,6 +90,11 @@ public static class NavIcons
     public static Geometry PageBudgets => Icons["Budgets"];
     public static Geometry PageCategories => Icons["Categories"];
     public static Geometry PageStarting => Icons["Starting balances"];
+    public static Geometry PageClose => Icons["Close the year"];
+    public static Geometry PageAudit => Icons["Audit trail"];
+    public static Geometry PagePhone => Icons["Phone inbox"];
+    public static Geometry PagePin => Icons["PIN lock"];
+    public static Geometry PageBackup => Icons["Backup and restore"];
 
     public static readonly FuncValueConverter<string?, Geometry?> ForTitle =
         new(title => title is not null && Icons.TryGetValue(title, out Geometry? g) ? g : null);

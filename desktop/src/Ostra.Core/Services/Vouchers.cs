@@ -147,6 +147,24 @@ public sealed class Vouchers
         return heads.Select(h => h with { Lines = LoadLines(h.Id, null) }).ToList();
     }
 
+    /// <summary>How many posted entries a year has, without loading them.</summary>
+    public int Count(long fiscalYearId) => Convert.ToInt32(
+        _db.Scalar("SELECT COUNT(*) FROM vouchers WHERE fy_id = $fy AND status = 'posted'", null, ("$fy", fiscalYearId)),
+        System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>A year's latest posted entries, newest first, leaving out opening and closing entries.</summary>
+    public IReadOnlyList<Voucher> Latest(long fiscalYearId, int count) =>
+        _db.Query(
+                SelectVoucher + "WHERE v.fy_id = $fy AND v.status = 'posted' AND v.type NOT IN ($opn, $cls) ORDER BY v.date DESC, v.id DESC LIMIT $n",
+                r => ReadHead(r),
+                null,
+                ("$fy", fiscalYearId),
+                ("$opn", VoucherType.OPN.ToDb()),
+                ("$cls", VoucherType.CLS.ToDb()),
+                ("$n", count))
+            .Select(h => h with { Lines = LoadLines(h.Id, null) })
+            .ToList();
+
     // ---- Internals shared with OpeningBalances ------------------------------
 
     internal Voucher Post(VoucherDraft draft, SqliteTransaction tx, bool allowSystemTypes)

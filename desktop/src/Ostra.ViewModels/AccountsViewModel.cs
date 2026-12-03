@@ -48,6 +48,12 @@ public sealed partial class AccountsViewModel : PageViewModel
     [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(ToggleActiveCommand), nameof(AskDeleteCommand))]
     private AccountRow? _selected;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPanelOpen))]
+    private bool _isAdding;
+
+    public bool IsPanelOpen => IsAdding || Selected is not null;
+
     // The form. Empty Selected means "new account".
     [ObservableProperty]
     private string _code = string.Empty;
@@ -90,7 +96,7 @@ public sealed partial class AccountsViewModel : PageViewModel
 
     public bool IsNewAccount => Selected is null;
 
-    public string PanelTitle => Selected is null ? "New account" : "Edit account";
+    public string PanelTitle => Selected is null ? "Add account" : $"Edit {Selected.Name}";
 
     public string ToggleActiveText => Selected is { IsActive: false } ? "Activate" : "Deactivate";
 
@@ -155,6 +161,7 @@ public sealed partial class AccountsViewModel : PageViewModel
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
+        OnPropertyChanged(nameof(IsBlank));
     }
 
     partial void OnSelectedChanged(AccountRow? value)
@@ -167,6 +174,12 @@ public sealed partial class AccountsViewModel : PageViewModel
         OnPropertyChanged(nameof(IsEditing));
         OnPropertyChanged(nameof(IsNewAccount));
         OnPropertyChanged(nameof(PanelTitle));
+        OnPropertyChanged(nameof(IsPanelOpen));
+        if (value is not null)
+        {
+            IsAdding = false;
+        }
+
         if (value is null)
         {
             return;
@@ -197,11 +210,26 @@ public sealed partial class AccountsViewModel : PageViewModel
     }
 
     [RelayCommand]
+    private void OpenAdd()
+    {
+        Ok(string.Empty);
+        New();
+        IsAdding = true;
+    }
+
+    [RelayCommand]
+    private void ClosePanel()
+    {
+        IsAdding = false;
+        Selected = null;
+    }
+
+    [RelayCommand]
     private void Add()
     {
         if (Group is null)
         {
-            Fail("Choose a group for the account.");
+            Fail("Choose a category for the account.");
             return;
         }
 
@@ -221,7 +249,7 @@ public sealed partial class AccountsViewModel : PageViewModel
     {
         if (Selected is null || Group is null || Side is null)
         {
-            Fail("Choose a group and a normal side.");
+            Fail("Choose a category.");
             return;
         }
 

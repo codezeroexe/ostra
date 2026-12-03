@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:vm="using:Ostra.ViewModels"
              xmlns:local="using:Ostra.Desktop"
              xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
@@ -39,21 +40,35 @@
         </StackPanel>
       </Border>
       <!-- Summary sits flush with the title and the cards below it (N16). -->
-      <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" />
+      <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" IsVisible="{Binding HasData}" />
 
-      <!-- Empty state -->
-      <Border IsVisible="{Binding IsEmpty}" Background="{DynamicResource VaSurface}" BorderBrush="{DynamicResource VaLine}"
-              BorderThickness="1" CornerRadius="10" Padding="24,40">
-        <StackPanel HorizontalAlignment="Center" Spacing="8" MaxWidth="460">
-          <Viewbox Width="40" Height="40" HorizontalAlignment="Center">
-            <Path Data="{x:Static local:NavIcons.Mark}" Stroke="{DynamicResource VaBrand}" StrokeThickness="4.5"
-                  StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="64" Height="64" />
-          </Viewbox>
-          <TextBlock Text="No entries yet" FontSize="16" FontWeight="Medium" HorizontalAlignment="Center" />
-          <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap"
-                     Text="Start with Starting balances if you are carrying money forward, then record your first payment or receipt under New entry. Charts appear here once there are entries." />
+      <!-- First run: nothing written yet. -->
+      <StackPanel IsVisible="{Binding IsFirstRun}" HorizontalAlignment="Center" Spacing="12" Margin="0,90,0,24">
+        <Viewbox Width="40" Height="40" HorizontalAlignment="Center">
+          <Canvas Width="24" Height="24">
+            <Path Data="{x:Static local:NavIcons.FirstRun}" Stroke="{DynamicResource VaBrand}" StrokeThickness="1.4" StrokeLineCap="Round" StrokeJoin="Round" />
+          </Canvas>
+        </Viewbox>
+        <TextBlock Text="No entries yet" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        <TextBlock Classes="muted" MaxWidth="420" TextAlignment="Center" TextWrapping="Wrap"
+                   Text="Add your starting balances or a new entry." />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,6,0,0">
+          <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add starting balances" Height="36" CornerRadius="18" Padding="18,0"
+                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenOpeningsCommand}" />
+          <Button Content="New entry" Height="36" CornerRadius="18" Padding="18,0" Background="{DynamicResource VaRaised}" BorderBrush="{DynamicResource VaLine}" BorderThickness="1"
+                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).NewVoucherCommand}" />
         </StackPanel>
-      </Border>
+        <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" Margin="0,4,0,0">
+          <TextBlock Classes="caption muted" Text="Have an Excel sheet or a backup?" VerticalAlignment="Center" />
+          <Button Classes="link" Content="Import from Excel" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenImportCommand}" />
+          <TextBlock Classes="caption muted" Text="or" VerticalAlignment="Center" />
+          <Button Classes="link" Content="Restore a backup" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenBackupCommand}" />
+        </StackPanel>
+      </StackPanel>
+
+      <c:EmptyState IsVisible="{Binding IsEmptyYear}" Margin="0,90,0,0" Icon="{x:Static local:NavIcons.EmptyChart}"
+                    Title="{Binding EmptyYearTitle}" Body="No entries were written in this year."
+                    ActionText="Go to this year" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).GoToThisYearCommand}" />
 
       <!-- KPI strip: large cards, tinted green for money in and red for money out. -->
       <ItemsControl ItemsSource="{Binding Kpis}" IsVisible="{Binding HasData}" Margin="0,0,-12,0">
@@ -70,7 +85,9 @@
                   </Border>
                   <TextBlock Classes="kpilabel" Text="{Binding Label}" VerticalAlignment="Center" />
                 </StackPanel>
-                <TextBlock Classes="amount kpi" HorizontalAlignment="Left" Text="{Binding Value}" />
+                <Viewbox HorizontalAlignment="Left" StretchDirection="DownOnly">
+                  <TextBlock Classes="amount kpi" Text="{Binding Value}" />
+                </Viewbox>
                 <TextBlock Classes="kpinote" Text="{Binding Note}" />
               </StackPanel>
             </Border>

@@ -8,53 +8,47 @@
              x:Name="Root">
   <!-- Keyboard: F2 = quick / full grid, Enter = next field, Tab past the last line adds a line, Ctrl+Enter = Post,
        Ctrl+B = fill the difference on the current line, Esc = cancel the confirmation. -->
-  <Grid RowDefinitions="Auto,*,Auto">
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" MinWidth="780">
     <StackPanel Spacing="8">
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageNewEntry}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
-        <TextBlock Classes="h1" Text="{Binding Heading}" Margin="0" VerticalAlignment="Center" />
-      </StackPanel>
+      <TextBlock Classes="h1" Text="{Binding Heading}" Margin="0,0,40,0" />
+      <ListBox Classes="seg" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" HorizontalAlignment="Left" AutomationProperties.Name="Entry type" />
       <StackPanel Orientation="Horizontal" Spacing="12">
         <StackPanel Spacing="4">
-          <TextBlock Text="Date (dd/mm/yyyy)" />
-          <TextBox x:Name="DateBox" Text="{Binding DateText}" Width="130" AutomationProperties.Name="Entry date" />
-          <TextBlock Classes="error" Text="{Binding DateError}" IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" MaxWidth="260" TextWrapping="Wrap" />
-        </StackPanel>
-        <StackPanel Spacing="4">
-          <TextBlock Text="Type" />
-          <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" Width="140" AutomationProperties.Name="Entry type" />
+          <TextBlock Classes="fieldlabel" Margin="0" Text="Date" />
+          <TextBox Classes.invalid="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" x:Name="DateBox" PlaceholderText="dd/mm/yyyy" c:Check.Date="True" Text="{Binding DateText}" Width="130" AutomationProperties.Name="Entry date" />
+          <TextBlock Classes="error" Text="{Binding DateError}" IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" MaxWidth="200" TextWrapping="Wrap" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
-          <TextBlock Text="{Binding MoneyAccountLabel}" />
-          <c:AccountPicker ItemsSource="{Binding Accounts}" SelectedItem="{Binding MoneyAccount}" Width="230"
-                           AutomationProperties.Name="Cash or bank account" />
+          <TextBlock Classes="fieldlabel" Margin="0" Text="{Binding MoneyAccountLabel}" />
+          <c:AccountPicker ItemsSource="{Binding Accounts}" SelectedItem="{Binding MoneyAccount}" Width="280" AutomationProperties.Name="Cash or bank account" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
-          <TextBlock Text="Method" />
-          <ComboBox ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding MoneyMode}" Width="130" AutomationProperties.Name="Payment mode" />
+          <TextBlock Classes="fieldlabel" Margin="0" Text="Method" />
+          <ComboBox ItemsSource="{Binding PaymentModes}" SelectedItem="{Binding MoneyMode}" Width="140" AutomationProperties.Name="Payment mode" />
         </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding IsQuick}">
-          <TextBlock Text="Reference" />
-          <TextBox Text="{Binding MoneyRef}" Width="170" AutomationProperties.Name="Cheque number, UTR or UPI reference" />
+          <TextBlock Classes="fieldlabel" Margin="0" Text="Reference" />
+          <TextBox Text="{Binding MoneyRef}" Width="180" AutomationProperties.Name="Cheque number, UTR or UPI reference" />
         </StackPanel>
       </StackPanel>
       <StackPanel Spacing="4" IsVisible="{Binding IsAmending}">
-        <TextBlock Text="Reason for the change" />
+        <TextBlock Classes="fieldlabel" Margin="0" Text="Reason for the change" />
         <TextBox Text="{Binding AmendReason}" Width="420" HorizontalAlignment="Left" AutomationProperties.Name="Reason for the change" />
-      </StackPanel>
-      <CheckBox Content="Use the full Dr / Cr grid  (F2)" IsChecked="{Binding UseFullGrid}" />
-      <!-- Column headers share widths with the rows below. -->
-      <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-        <TextBlock Width="308" Text="{Binding AmountHeader}" FontWeight="Medium" IsVisible="{Binding IsQuick}" />
-        <TextBlock Width="308" Text="Account" FontWeight="Medium" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="138" Text="Amount (₹)" FontWeight="Medium" IsVisible="{Binding IsQuick}" />
-        <TextBlock Width="138" Text="Debit (₹)" FontWeight="Medium" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="138" Text="Credit (₹)" FontWeight="Medium" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="118" Text="Method" FontWeight="Medium" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="170" Text="Reference" FontWeight="Medium" IsVisible="{Binding IsFull}" />
       </StackPanel>
     </StackPanel>
 
+    <Border Grid.Row="1" Classes="card" Padding="14,8">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Column headers share widths with the rows below. -->
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+          <TextBlock Width="308" Classes="caption" Text="{Binding AmountHeader}" IsVisible="{Binding IsQuick}" />
+          <TextBlock Width="308" Classes="caption" Text="Account" IsVisible="{Binding IsFull}" />
+          <TextBlock Width="138" Classes="caption" Text="Amount (₹)" IsVisible="{Binding IsQuick}" />
+          <TextBlock Width="138" Classes="caption" Text="Debit (₹)" IsVisible="{Binding IsFull}" />
+          <TextBlock Width="138" Classes="caption" Text="Credit (₹)" IsVisible="{Binding IsFull}" />
+          <TextBlock Width="118" Classes="caption" Text="Method" IsVisible="{Binding IsFull}" />
+          <TextBlock Width="170" Classes="caption" Text="Reference" IsVisible="{Binding IsFull}" />
+        </StackPanel>
     <ScrollViewer Grid.Row="1">
       <ItemsControl ItemsSource="{Binding Lines}">
         <ItemsControl.ItemTemplate>
@@ -66,14 +60,14 @@
                                  SelectedItem="{Binding Account}"
                                  AutomationProperties.Name="Account" />
                 <!-- Quick entry: one amount -->
-                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" Text="{Binding AmountText}"
+                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" c:Check.Amount="True" Text="{Binding AmountText}"
                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsQuick}"
                          Classes.invalid="{Binding HasAmountError}" AutomationProperties.Name="Amount" Tag="last" />
                 <!-- Full grid -->
-                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" Text="{Binding DebitText}"
+                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" c:Check.Amount="True" Text="{Binding DebitText}"
                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
                          Classes.invalid="{Binding HasDebitError}" AutomationProperties.Name="Debit amount" />
-                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" Text="{Binding CreditText}"
+                <TextBox Width="130" Margin="0,0,8,0" FontFamily="{DynamicResource MonoFont}" HorizontalContentAlignment="Right" c:Check.Amount="True" Text="{Binding CreditText}"
                          IsVisible="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).IsFull}"
                          Classes.invalid="{Binding HasCreditError}" AutomationProperties.Name="Credit amount" />
                 <ComboBox Width="110" Margin="0,0,8,0" ItemsSource="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).PaymentModes}"
@@ -87,7 +81,7 @@
                         ToolTip.Tip="Fill this line with the remaining difference (Ctrl+B)"
                         Command="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).FillDifferenceCommand}" CommandParameter="{Binding}"
                         AutomationProperties.Name="Fill the difference on this line" />
-                <Button Content="✕" Focusable="False" IsTabStop="False"
+                <Button Content="✕" Classes="ghost" IsVisible="{Binding !IsBlank}" Focusable="False" IsTabStop="False"
                         Command="{Binding #Root.((vm:VoucherEntryViewModel)DataContext).RemoveLineCommand}" CommandParameter="{Binding}"
                         AutomationProperties.Name="Remove this line" />
               </StackPanel>
@@ -100,16 +94,21 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
+        <Border Grid.Row="2" BorderBrush="{DynamicResource VaDivider}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+          <StackPanel Orientation="Horizontal">
+            <Panel Width="308" HorizontalAlignment="Left">
+              <Button Classes="ghost" Content="+ Add line" Command="{Binding AddLineCommand}" IsTabStop="False" HorizontalAlignment="Left" />
+              <TextBlock Classes="rowtitle" Text="Total" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" />
+            </Panel>
+            <TextBlock Width="138" Classes="amount" FontSize="18" Text="{Binding TotalDebitText}" Margin="0,0,8,0" VerticalAlignment="Center" TextAlignment="Right" />
+            <TextBlock Width="138" Classes="amount" FontSize="18" Text="{Binding TotalCreditText}" VerticalAlignment="Center" TextAlignment="Right" IsVisible="{Binding IsFull}" />
+            <TextBlock Classes="muted" Text="{Binding DifferenceText}" Margin="16,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsFull}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
 
-
-    <StackPanel Grid.Row="2" Spacing="8" Margin="0,12,0,0">
-      <StackPanel Orientation="Horizontal">
-        <TextBlock Width="308" Text="Total" FontWeight="Medium" />
-        <TextBlock Width="138" Classes="amount" Text="{Binding TotalDebitText}" Margin="0,0,8,0" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="138" Classes="amount" Text="{Binding TotalCreditText}" Margin="0,0,8,0" IsVisible="{Binding IsFull}" />
-        <TextBlock Width="138" Classes="amount" Text="{Binding TotalDebitText}" Margin="0,0,8,0" IsVisible="{Binding IsQuick}" />
-        <TextBlock Text="{Binding DifferenceText}" Margin="16,0,0,0" />
-      </StackPanel>
+    <StackPanel Grid.Row="2" Spacing="8">
       <ItemsControl ItemsSource="{Binding Errors}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="x:String">
@@ -117,31 +116,36 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Text="Note" />
-      <TextBox x:Name="NarrationBox" Text="{Binding Narration}" Width="560" HorizontalAlignment="Left" AutomationProperties.Name="Note" />
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  x:Name="PostButton" Content="Post  (Ctrl+Enter)" Command="{Binding AskPostCommand}" />
-        <Button Content="Add line" Command="{Binding AddLineCommand}" />
-        <Button Content="Clear" Command="{Binding ResetCommand}" />
-        <TextBlock Classes="muted" VerticalAlignment="Center" Margin="8,0,0,0"
-                   Text="{Binding PostBlockedReason}" IsVisible="{Binding !IsBalanced}" />
-      </StackPanel>
-      <TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
-      <Border Classes="confirm" IsVisible="{Binding IsConfirming}" HorizontalAlignment="Left">
-        <StackPanel Spacing="8">
-          <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" />
-          <ItemsControl ItemsSource="{Binding Warnings}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="x:String">
-                <TextBlock Classes="warning" Text="{Binding StringFormat='Check: {0}'}" TextWrapping="Wrap" MaxWidth="640" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Theme="{DynamicResource SolidButton}" Classes="Primary"  x:Name="ConfirmButton" Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmPostCommand}" />
-            <Button Content="Cancel  (Esc)" Command="{Binding CancelPostCommand}" />
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <TextBlock Classes="fieldlabel" Margin="0" Text="Note" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" x:Name="NarrationBox" Text="{Binding Narration}" PlaceholderText="What was this for?" AutomationProperties.Name="Note" />
+      </Grid>
+      <StackPanel Spacing="8" >
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding !IsConfirming}">
+        <ToggleButton Classes="chip" Content="Accounting grid  (F2)" IsChecked="{Binding UseFullGrid}" />
+        <Button Grid.Column="1" Classes="ghost" Content="Clear" Command="{Binding ResetCommand}" />
+        <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Center" HorizontalAlignment="Right" TextWrapping="Wrap"
+                   Text="{Binding FooterHint}" IsVisible="{Binding !IsBalanced}" />
+        <Button Grid.Column="3" Theme="{DynamicResource SolidButton}" Classes="Primary" x:Name="PostButton" Content="Post  (Ctrl+Enter)" Command="{Binding AskPostCommand}" />
+      </Grid>
+      <Border Classes="confirm" IsVisible="{Binding IsConfirming}" Padding="12,8">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <StackPanel VerticalAlignment="Center" Spacing="4">
+            <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Warnings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock Classes="warning" Text="{Binding StringFormat='Check: {0}'}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
           </StackPanel>
-        </StackPanel>
+          <Button Grid.Column="1" Content="Cancel  (Esc)" Command="{Binding CancelPostCommand}" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Theme="{DynamicResource SolidButton}" Classes="Primary" x:Name="ConfirmButton" Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmPostCommand}" VerticalAlignment="Center" />
+        </Grid>
       </Border>
     </StackPanel>
   </Grid>

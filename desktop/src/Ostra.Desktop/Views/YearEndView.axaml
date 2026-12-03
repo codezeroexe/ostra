@@ -1,92 +1,106 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
              xmlns:vm="using:Ostra.ViewModels"
-             x:Class="Ostra.Desktop.Views.YearEndView"
+             xmlns:local="using:Ostra.Desktop"
+             x:Class="Ostra.Desktop.Views.YearEndView" ClipToBounds="False"
              x:DataType="vm:YearEndViewModel">
-  <!-- Settings page (reference §6): one primary action, summary cards, reopen in the danger zone. -->
-  <ScrollViewer>
-    <StackPanel MaxWidth="576" HorizontalAlignment="Center" Margin="0,8,0,24">
-      <TextBlock Text="{Binding Heading}" FontSize="24" FontWeight="Medium" TextWrapping="Wrap" />
-
-      <TextBlock Classes="h2" Text="Financial year" />
-      <Border Classes="card">
-        <StackPanel>
-          <Grid ColumnDefinitions="*,Auto" Margin="0,10">
-            <StackPanel VerticalAlignment="Center">
-              <TextBlock Classes="rowtitle" Text="Year to close" />
-              <TextBlock Classes="caption" Text="{Binding StateText}" TextWrapping="Wrap" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-              <TextBox Text="{Binding YearLabel}" Width="110" AutomationProperties.Name="Financial year, like 2026-27" />
-              <Button Content="Preview" Command="{Binding ShowCommand}" />
-            </StackPanel>
-          </Grid>
-          <Border Classes="divider" IsVisible="{Binding HasBlockedReason}" />
-          <TextBlock Classes="warning" Text="{Binding BlockedReason}" TextWrapping="Wrap" IsVisible="{Binding HasBlockedReason}" Margin="0,10" />
-        </StackPanel>
-      </Border>
-
-      <TextBlock Classes="h2" Text="Result" IsVisible="{Binding HasIncomeAndExpense}" />
-      <Border Classes="card" IsVisible="{Binding HasIncomeAndExpense}">
-        <StackPanel Margin="0,8">
-          <TextBlock Classes="rowtitle" Text="{Binding ResultText}" TextWrapping="Wrap" Margin="0,0,0,6" />
-          <TextBlock Classes="caption" Text="Income and expense, closed to Capital" Margin="0,4,0,2" />
-          <ItemsControl ItemsSource="{Binding IncomeAndExpense}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:YearEndRow">
-                <Grid ColumnDefinitions="60,*,Auto" Height="30">
-                  <TextBlock Classes="caption" Text="{Binding Code}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Amount}" VerticalAlignment="Center" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </Border>
-      <Border Classes="card" IsVisible="{Binding HasCarryForward}" Margin="0,10,0,0">
-        <StackPanel Margin="0,8">
-          <TextBlock Classes="caption" Text="Balances carried forward" Margin="0,0,0,2" />
-          <ItemsControl ItemsSource="{Binding CarryForward}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:YearEndRow">
-                <Grid ColumnDefinitions="60,*,Auto" Height="30">
-                  <TextBlock Classes="caption" Text="{Binding Code}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" />
-                  <TextBlock Grid.Column="2" Classes="amount" Text="{Binding Amount}" VerticalAlignment="Center" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </Border>
-
-      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,16,0,0">
-        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Close this year" Command="{Binding AskCloseCommand}" />
-      </StackPanel>
-
-      <Border Classes="confirm" IsVisible="{Binding IsConfirming}" Margin="0,12,0,0">
-        <StackPanel Spacing="8">
-          <TextBlock Text="{Binding ConfirmText}" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="6">
-            <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmActionCommand}" />
-            <Button Content="Cancel" Command="{Binding CancelConfirmCommand}" />
+  <Panel>
+    <ScrollViewer>
+      <Grid>
+      <!-- Capped at 680 and kept on the left, but free to shrink in a small window. -->
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="680" /></Grid.ColumnDefinitions>
+      <StackPanel Spacing="14" Margin="0,0,0,24">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageClose}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+            <TextBlock Classes="h1" Text="Close the year" Margin="0" VerticalAlignment="Center" />
           </StackPanel>
-        </StackPanel>
-      </Border>
-      <TextBlock Margin="0,8,0,0" Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" />
-
-      <TextBlock Classes="h2" Text="Danger zone" IsVisible="{Binding IsClosed}" />
-      <Border Classes="card" IsVisible="{Binding IsClosed}">
-        <Grid ColumnDefinitions="*,Auto" Margin="0,10">
-          <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
-            <TextBlock Classes="rowtitle" Text="Reopen this year" />
-            <TextBlock Classes="caption" Text="Allows changes again. The next year's starting balances are missing until you close it again." TextWrapping="Wrap" />
-            <TextBox Text="{Binding ReopenReason}" PlaceholderText="Reason for reopening" Margin="0,8,0,0" AutomationProperties.Name="Reason for reopening" />
-          </StackPanel>
-          <Button Grid.Column="1" Classes="danger" VerticalAlignment="Bottom" Content="Reopen this year" Command="{Binding AskReopenCommand}" />
+          <ComboBox Grid.Column="1" ItemsSource="{Binding Years}" SelectedItem="{Binding YearLabel}" Width="120"
+                    SelectionChanged="YearPicked" AutomationProperties.Name="Year to close" />
         </Grid>
+
+        <c:EmptyState IsVisible="{Binding IsBlank}" Margin="0,60,0,0" Icon="{x:Static local:NavIcons.EmptyTick}" Title="Nothing to close" Body="{Binding EmptyBody}" />
+        <Border Classes="card" Padding="24" IsVisible="{Binding HasFigures}">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="caption muted" Text="{Binding Heading}" />
+            <TextBlock FontSize="26" FontWeight="SemiBold" Text="{Binding Headline}" TextWrapping="Wrap" IsVisible="{Binding HasHeadline}" />
+            <TextBlock Text="{Binding HeadlineDetail}" TextWrapping="Wrap" IsVisible="{Binding HasHeadline}" />
+            <TextBlock Classes="muted" Text="{Binding StateText}" TextWrapping="Wrap" />
+            <TextBlock Classes="warning" Text="{Binding BlockedReason}" TextWrapping="Wrap" IsVisible="{Binding HasBlockedReason}" />
+
+            <StackPanel Spacing="6" IsVisible="{Binding !IsClosed}">
+              <TextBlock Classes="rowtitle" Text="Closing the year" />
+              <TextBlock Classes="muted" Text="•  Moves the year's income and expense into your net worth" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" Text="•  Starts the next year with the same balances" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" Text="•  Locks the year. You can reopen it later with a reason" TextWrapping="Wrap" />
+              <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Close this year" Command="{Binding AskCloseCommand}"
+                      HorizontalAlignment="Left" Margin="0,8,0,0" />
+            </StackPanel>
+
+            <StackPanel Spacing="8" IsVisible="{Binding IsClosed}">
+              <TextBlock Classes="rowtitle" Text="Need to change something?" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="Reopening allows changes again. The next year's starting balances are missing until you close it again." />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding ReopenReason}" PlaceholderText="Reason for reopening" AutomationProperties.Name="Reason for reopening" />
+                <Button Grid.Column="1" Classes="danger" Content="Reopen this year" Command="{Binding AskReopenCommand}" />
+              </Grid>
+            </StackPanel>
+
+            <StackPanel Spacing="8" >
+<TextBlock Text="{Binding Status}" Classes.error="{Binding StatusIsError}" TextWrapping="Wrap" IsVisible="{Binding !StatusIsError}" />
+<c:ErrorBox MaxWidth="560" HorizontalAlignment="Left" />
+</StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Expander Header="Accounting view" HorizontalAlignment="Stretch" IsVisible="{Binding HasCarryForward}">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="muted" Text="{Binding ResultText}" TextWrapping="Wrap" IsVisible="{Binding ResultText.Length}" />
+            <StackPanel Spacing="4" IsVisible="{Binding HasIncomeAndExpense}">
+              <TextBlock Classes="rowtitle" Text="Income and expense, closed to Capital" />
+              <ItemsControl ItemsSource="{Binding IncomeAndExpense}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:YearEndRow">
+                    <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="8" MinHeight="28">
+                      <TextBlock Classes="caption muted" Text="{Binding Code}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Amount}" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <TextBlock Classes="rowtitle" Text="Balances carried forward" Margin="0,8,0,0" />
+              <ItemsControl ItemsSource="{Binding CarryForward}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:YearEndRow">
+                    <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="8" MinHeight="28">
+                      <TextBlock Classes="caption muted" Text="{Binding Code}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Amount}" VerticalAlignment="Center" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+          </StackPanel>
+        </Expander>
+      </StackPanel>
+      </Grid>
+    </ScrollViewer>
+
+    <Panel Classes="modal" IsVisible="{Binding IsConfirming}">
+      <Border Classes="dim" />
+      <Border Classes="dialog">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="panelname" Text="{Binding ConfirmTitle}" />
+          <TextBlock Classes="muted" Text="{Binding ConfirmText}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="Cancel" Command="{Binding CancelConfirmCommand}" />
+            <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding ConfirmButtonText}" Command="{Binding ConfirmActionCommand}" />
+          </StackPanel>
+        </StackPanel>
       </Border>
-    </StackPanel>
-  </ScrollViewer>
+    </Panel>
+  </Panel>
 </UserControl>

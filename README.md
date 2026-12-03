@@ -7,7 +7,7 @@ A personal double-entry accounting app.
 - `docs/` — the spec. Start with [docs/SPEC.md](docs/SPEC.md).
 - `assets/logo/` — logo files.
 
-Sync runs through Google Sign-In and the Google Drive `appDataFolder`. The phone only adds entries; the PC owns the ledger.
+Sync runs over the home Wi-Fi between a paired phone and the open desktop app, with no cloud account (docs/SPEC.md §4). The phone only adds entries; the PC owns the ledger.
 
 ## Desktop app
 
@@ -28,7 +28,7 @@ cd desktop
 open publish/mac/Ostra.app     # or drag it into Applications
 ```
 
-`./build-mac.sh osx-x64` builds for an Intel Mac. The app is signed ad hoc, not notarised: the first time, right-click it, choose Open, then Open again. For an icon, add a 1024×1024 PNG at `assets/logo/ostra-1024.png` before building.
+`./build-mac.sh osx-x64` builds for an Intel Mac. `./build-mac.sh universal` builds one app for both (about twice the size). The app is signed ad hoc, not notarised: the first time, right-click it, choose Open, then Open again. The icon comes from `assets/icon/Ostra.icon` if you have made it (see `assets/icon/ICON-COMPOSER.md`), otherwise from `assets/logo/ostra-1024.png`.
 
 Windows `.exe` (one self-contained file, no installer, works from a Mac too):
 
@@ -52,8 +52,12 @@ The ledger file lives at `%LOCALAPPDATA%\Ostra\ostra.db` on Windows and `~/Libra
 
 ## Status
 
-Phase 1 (accounting foundation): chart of accounts, opening balances, voucher entry with debit = credit check, numbering, edit / delete / duplicate, ledger balances, year-end close, backup and restore.
+Phase 1 (accounting foundation): chart of accounts, opening balances, voucher entry with debit = credit check, numbering, edit / delete / duplicate, ledger balances, year-end close, backup and restore. Entries can also be imported from an Excel sheet (Entries, Import from Excel).
 
 Phase 2: reports (trial balance, ledger extract, ledger enquiry across accounts and years, income and expenditure with last year's figures, assets and liabilities), each exportable to PDF and Excel; bills and reminders (reminders, loan EMIs, recurring payments and receipts, credit-card statements), each of which can be marked paid or turned into a voucher; monthly and yearly budgets with over and near-limit warnings; a Needs attention panel on the dashboard.
 
-Not built yet: Excel import, login and roles, an audit trail screen, Google Drive backup, and the Android app (see spec).
+Phone sync: set a sync password under Phone inbox, Connect a phone, then scan the QR code with the phone app while both are on the same home Wi-Fi. Entries wait in the Phone inbox until you post or reject them. The computer receives only while Ostra is open, also when the PIN lock is on. The first time, Windows asks whether to let Ostra through the firewall: allow it on private networks. Restoring an older backup can drop phones paired since then, so pair them again.
+
+Not built yet: the phone apps (see spec).
+
+The PIN lock is optional. It locks the screen only: the books file and its backups are not encrypted, a restore brings back that backup's PIN, and a forgotten PIN cannot be reset in the app.

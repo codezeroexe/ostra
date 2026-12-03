@@ -81,10 +81,10 @@ public class ReportsTests
         Assert.Equal(Rs(245000), x.Opening);
         Assert.Equal(new[] { Rs(287000), Rs(285170), Rs(285370) }, x.Entries.Select(e => e.Running));
         Assert.Equal(Rs(285370), x.Closing);
-        Assert.Equal("2,85,370.00 Dr", Reporting.DrCr(x.Closing));
+        Assert.Equal("2,85,370.00 Debit", Reporting.DrCr(x.Closing));
 
         LedgerExtract loan = books.Reports.Extract(books.Id("2001"), Fy.Start, Fy.End);
-        Assert.Equal("1,80,000.00 Cr", Reporting.DrCr(loan.Closing));
+        Assert.Equal("1,80,000.00 Credit", Reporting.DrCr(loan.Closing));
     }
 
     [Fact]

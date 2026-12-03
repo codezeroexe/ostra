@@ -7,6 +7,9 @@ using Ostra.Core.Services;
 
 namespace Ostra.ViewModels;
 
+/// <summary>One account and amount in the detail panel; Extra is the method and reference.</summary>
+public sealed record DetailLine(string Account, string Amount, string Extra);
+
 public sealed record VoucherRow(
     long Id,
     string Number,
@@ -37,6 +40,8 @@ public sealed record VoucherRow(
 /// </summary>
 public sealed partial class VoucherListViewModel : PageViewModel
 {
+    public override bool ShowsNewEntry => true;
+
     private readonly Books _books;
     private readonly Action<VoucherDraft, long?> _openInEntry;
 
@@ -77,7 +82,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DuplicateCommand), nameof(EditCommand), nameof(AskVoidCommand))]
-    [NotifyPropertyChangedFor(nameof(SelectedDetail), nameof(ReplacedByNumber), nameof(ReplacesNumber), nameof(HasReplacedBy), nameof(HasReplaces), nameof(ChangeBlockedReason), nameof(HasChangeBlockedReason))]
+    [NotifyPropertyChangedFor(nameof(SelectedDetail), nameof(ReplacedByNumber), nameof(ReplacesNumber), nameof(HasReplacedBy), nameof(HasReplaces), nameof(ChangeBlockedReason), nameof(HasChangeBlockedReason), nameof(HasSelected), nameof(FromLabel), nameof(ToLabel), nameof(FromLines), nameof(ToLines), nameof(DetailDate))]
     private VoucherRow? _selected;
 
     [ObservableProperty]
@@ -100,7 +105,38 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
     public bool HasReplaces => ReplacesNumber is not null;
 
-    /// <summary>The selected voucher's lines, as text.</summary>
+    public bool HasSelected => Selected is not null;
+
+    public string FromLabel => Selected?.Kind switch { VoucherType.PMT => "Paid from", VoucherType.RCT => "Received from", _ => "From" };
+
+    public string ToLabel => Selected?.Kind switch { VoucherType.PMT => "Paid to", VoucherType.RCT => "Received into", _ => "To" };
+
+    /// <summary>Where the money came from (the credit side), one line per account.</summary>
+    public IReadOnlyList<DetailLine> FromLines => Side(l => l.Credit);
+
+    /// <summary>Where the money went (the debit side).</summary>
+    public IReadOnlyList<DetailLine> ToLines => Side(l => l.Debit);
+
+    public string DetailDate => Selected is null ? string.Empty : string.Join(" · ", new[] { Selected.Date, Selected.Method }.Where(x => x.Length > 0));
+
+    private IReadOnlyList<DetailLine> Side(Func<VoucherLine, Money> amount)
+    {
+        if (Selected is null)
+        {
+            return Array.Empty<DetailLine>();
+        }
+
+        var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => a.Name);
+        return _books.Vouchers.Get(Selected.Id).Lines
+            .Where(l => !amount(l).IsZero)
+            .Select(l => new DetailLine(names[l.AccountId], amount(l).ToDisplayString(), Describe(l)))
+            .ToList();
+    }
+
+    [RelayCommand]
+    private void CloseDetail() => Selected = null;
+
+    /// <summary>The selected voucher's lines, as text (the accounting view).</summary>
     public string SelectedDetail
     {
         get
@@ -113,10 +149,10 @@ public sealed partial class VoucherListViewModel : PageViewModel
             Voucher v = _books.Vouchers.Get(Selected.Id);
             var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => $"{a.Code} {a.Name}");
             IEnumerable<string> lines = v.Lines.Select(l =>
-                $"{names[l.AccountId],-32} {(l.Debit.IsZero ? string.Empty : "Dr " + l.Debit.ToIndianString()),16} {(l.Credit.IsZero ? string.Empty : "Cr " + l.Credit.ToIndianString()),16}  {Describe(l)}");
+                $"{names[l.AccountId],-32} {(l.Debit.IsZero ? string.Empty : "Debit " + l.Debit.ToIndianString()),19} {(l.Credit.IsZero ? string.Empty : "Credit " + l.Credit.ToIndianString()),19}  {Describe(l)}");
             string recorded = v.CreatedUtc == default ? string.Empty : $"   (recorded {DateInput.ToDisplay(DateOnly.FromDateTime(v.CreatedLocal))} {v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)})";
             string head = $"{v.Number}   {DateInput.ToDisplay(v.Date)}   {v.Narration}{recorded}";
-            string tail = v.Status == VoucherStatus.Void ? $"\nVOID: {v.VoidReason}" : string.Empty;
+            string tail = v.Status == VoucherStatus.Void ? $"\nCancelled: {v.VoidReason}" : string.Empty;
             return head + "\n" + string.Join("\n", lines) + tail;
         }
     }
@@ -124,11 +160,20 @@ public sealed partial class VoucherListViewModel : PageViewModel
     private static string Describe(VoucherLine l) =>
         string.Join("  ", new[] { l.PaymentMode is PaymentMode m ? Options.PaymentModes.First(p => p.Value == m).Label : null, l.Reference }.Where(x => !string.IsNullOrEmpty(x)));
 
+    partial void OnSelectedChanged(VoucherRow? value) => ConfirmVoidText = string.Empty;
+
     partial void OnSearchChanged(string value) => Refresh();
 
     partial void OnIncludeVoidChanged(bool value) => Refresh();
 
     partial void OnTypeFilterChanged(Option<VoucherType?> value) => Refresh();
+
+    /// <summary>Limits the list to one year; null clears the dates and shows every entry.</summary>
+    internal void ShowYear(FiscalYear? year)
+    {
+        FromText = year is FiscalYear f ? DateInput.ToDisplay(f.Start) : string.Empty;
+        ToText = year is FiscalYear t ? DateInput.ToDisplay(t.End) : string.Empty;
+    }
 
     partial void OnFromTextChanged(string value)
     {
@@ -221,6 +266,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
         }
 
         Selected = Rows.FirstOrDefault(r => r.Id == keep);
+        BlankChanged();
     }
 
     internal static VoucherRow ToRow(Voucher v, IReadOnlyDictionary<long, string> names, ISet<long> closedYears)
@@ -233,7 +279,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
                 Particulars(v, names),
                 v.Narration,
                 v.TotalDebit.ToDisplayString(),
-                v.Status == VoucherStatus.Void ? "Void" : "Posted",
+                v.Status == VoucherStatus.Void ? "Cancelled" : "Posted",
                 v.Status == VoucherStatus.Void,
                 v.Type is VoucherType.OPN or VoucherType.CLS,
                 closedYears.Contains(v.FiscalYearId),
@@ -247,7 +293,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
         string.Join(", ", v.Lines.Where(l => l.PaymentMode is not null).Select(l => l.PaymentMode!.Value).Distinct()
             .Select(m => Options.PaymentModes.First(p => p.Value == m).Label));
 
-    /// <summary>"Dr Groceries, Electricity · Cr Cash in hand": what the entry was, at a glance.</summary>
+    /// <summary>"Cash in hand → Groceries, Electricity": what the entry was, at a glance.</summary>
     private static string Particulars(Voucher v, IReadOnlyDictionary<long, string> names)
     {
         static string Side(string label, IEnumerable<string> accounts)
@@ -275,7 +321,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
     /// <summary>Why Edit and Void are unavailable for the selected voucher, shown beside them (N13).</summary>
     public string ChangeBlockedReason => Selected switch
     {
-        { IsVoid: true } => "This entry is void.",
+        { IsVoid: true } => "This entry is cancelled.",
         { IsSystem: true } => "Opening and closing entries are made by the app. Use Close the year or Starting balances to change them.",
         { InClosedYear: true } => "Its financial year is closed. Reopen the year on the Close the year page to change it.",
         _ => string.Empty,
@@ -331,21 +377,23 @@ public sealed partial class VoucherListViewModel : PageViewModel
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(VoidReason))
-        {
-            Fail("Enter a reason for voiding this entry.");
-            return;
-        }
-
-        ConfirmVoidText = $"Void {Selected.Number} ({Selected.Amount})? It stays in the register marked void, and balances update.";
+        VoidReason = string.Empty;
+        Ok(string.Empty);
+        ConfirmVoidText = $"{Selected.Number} ({Selected.Amount}) stays in the list marked cancelled, and balances update.";
     }
 
     [RelayCommand]
     private void ConfirmVoid()
     {
-        ConfirmVoidText = string.Empty;
         if (Selected is null)
         {
+            ConfirmVoidText = string.Empty;
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(VoidReason))
+        {
+            Fail("Enter a reason for cancelling this entry.");
             return;
         }
 
@@ -353,9 +401,10 @@ public sealed partial class VoucherListViewModel : PageViewModel
         long id = Selected.Id;
         if (Try(() => _books.Vouchers.Void(id, VoidReason)))
         {
+            ConfirmVoidText = string.Empty;
             VoidReason = string.Empty;
             Refresh();
-            Ok($"{number} is void. Its number will not be reused.");
+            Ok($"{number} is cancelled. Its number will not be reused.");
         }
     }
 

@@ -7,7 +7,7 @@ namespace Ostra.ViewModels.Tests;
 
 public class PlannerViewModelTests
 {
-    private static Option<PlannerSection> SectionOf(PlannerViewModel vm, PlannerSection s) => vm.Sections.Single(o => o.Value == s);
+    internal static Option<PlannerSection> SectionOf(PlannerViewModel vm, PlannerSection s) => vm.Sections.Single(o => o.Value == s);
 
     [Fact]
     public void Loan_added_on_the_form_shows_its_emi_and_marking_paid_moves_the_next_due_date()
@@ -103,7 +103,7 @@ public class PlannerViewModelTests
         vm.PayAmountText = "10,000";
         vm.MarkCommand.Execute(due);
         due = Assert.Single(vm.Rows);
-        Assert.Equal("14,000.00", due.Amount);
+        Assert.Equal("₹14,000.00", due.Amount);
     }
 
     [Fact]
@@ -201,6 +201,28 @@ public class BudgetsViewModelTests
     }
 }
 
+public class CopyBudgetsTests
+{
+    [Fact]
+    public void Last_years_budgets_are_copied_without_replacing_ones_already_set()
+    {
+        using Books books = Helpers.NewBooks();
+        var last = new FiscalYear(2025);
+        var now = new FiscalYear(2026);
+        long groceries = books.Accounts.ListAccounts().Single(a => a.Code == "5102").Id;
+        books.Budgets.Set(last, groceries, null, null, new Money(100000));
+        books.Budgets.Set(last, groceries, null, 4, new Money(10000));
+        books.Budgets.Set(now, groceries, null, 4, new Money(20000));
+        var vm = new BudgetsViewModel(books);
+
+        vm.CopyLastYearCommand.Execute(null);
+
+        Assert.False(vm.StatusIsError, vm.Status);
+        Assert.Contains("Copied 1", vm.Status, StringComparison.Ordinal);
+        Assert.Equal(new[] { 100000L, 20000L }, books.Budgets.List(now).Select(b => b.Amount.Paise));
+    }
+}
+
 public class RunningLoanTests
 {
     [Fact]
@@ -220,5 +242,67 @@ public class RunningLoanTests
         PlannerRow row = Assert.Single(vm.Rows);
         Assert.Contains("6 of 240 paid", row.Detail, StringComparison.Ordinal);
         Assert.StartsWith("05/12/2026", row.When, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_card_statement_can_be_corrected_and_keeps_what_was_paid()
+    {
+        using Books books = Helpers.NewBooks();
+        CreditCard card = books.Trackers.SaveCard(null, "Visa", 5, 25, null, null, "");
+        CardStatement st = books.Trackers.AddStatement(card.Id, new DateOnly(2026, 11, 5), new DateOnly(2026, 11, 25), new Money(500000), new Money(25000));
+        books.Trackers.PayStatement(st.Id, new Money(100000));
+        var vm = new PlannerViewModel(books, (_, _) => { });
+        vm.Refresh();
+        vm.SelectedSection = PlannerViewModelTests.SectionOf(vm, PlannerSection.Cards);
+
+        vm.EditCommand.Execute(vm.Rows.Single(r => r.Id == st.Id && r.Kind == PlannerViewModel.KindStatement));
+        Assert.Equal("Edit card statement", vm.FormTitle);
+        vm.FormAmount = "6,000";
+        vm.SaveCommand.Execute(null);
+
+        Assert.False(vm.StatusIsError, vm.Status);
+        CardStatement saved = Assert.Single(books.Trackers.ListStatements());
+        Assert.Equal(new Money(600000), saved.TotalDue);
+        Assert.Equal(new Money(100000), saved.Paid);
+        Assert.Equal(st.DueDate, saved.DueDate);
+    }
+
+    [Fact]
+    public void A_reminder_opens_a_draft_and_is_done_only_when_posted()
+    {
+        using Books books = Helpers.NewBooks();
+        books.Trackers.SaveReminder(null, "Property tax", new DateOnly(2026, 12, 1), new Money(250000), "", "");
+        VoucherDraft? opened = null;
+        Action? onPosted = null;
+        var vm = new PlannerViewModel(books, (d, a) => { opened = d; onPosted = a; });
+        vm.Refresh();
+        vm.SelectedSection = PlannerViewModelTests.SectionOf(vm, PlannerSection.Reminders);
+
+        vm.MakeEntryCommand.Execute(Assert.Single(vm.Rows));
+        Assert.NotNull(opened);
+        Assert.Equal(new Money(250000), opened!.TotalCredit);
+        var entry = new VoucherEntryViewModel(books);
+        entry.Load(opened, null);
+        Assert.False(books.Trackers.ListReminders().Single().IsDone);
+
+        onPosted!();
+        Assert.True(books.Trackers.ListReminders().Single().IsDone);
+    }
+
+    [Fact]
+    public void The_last_loan_instalment_can_be_undone()
+    {
+        using Books books = Helpers.NewBooks();
+        Loan loan = books.Trackers.SaveLoan(null, "Car", "SBI", new Money(50000000), new Money(1050000), null, Frequency.Monthly, new DateOnly(2026, 11, 5), new DateOnly(2031, 10, 5), null, "");
+        books.Trackers.RecordLoanPayment(loan.Id, new DateOnly(2026, 11, 5));
+        var vm = new PlannerViewModel(books, (_, _) => { });
+        vm.Refresh();
+        vm.SelectedSection = PlannerViewModelTests.SectionOf(vm, PlannerSection.Loans);
+        Assert.True(Assert.Single(vm.Rows).CanUndo);
+
+        vm.UndoCommand.Execute(vm.Rows[0]);
+
+        Assert.False(Assert.Single(vm.Rows).CanUndo);
+        Assert.Equal(0, books.Trackers.ListLoans().Single().InstalmentsPaid);
     }
 }

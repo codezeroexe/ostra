@@ -107,7 +107,7 @@ public sealed class OpeningBalances
     {
         if (amount.IsNegative)
         {
-            throw new MasterDataException("Enter the opening balance as a positive amount and choose Dr or Cr.");
+            throw new MasterDataException("Enter the opening balance as a positive amount and choose Debit or Credit.");
         }
 
         Account account = _accounts.GetAccount(accountId);

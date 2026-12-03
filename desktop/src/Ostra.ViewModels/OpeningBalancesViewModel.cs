@@ -17,17 +17,50 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
 {
     private readonly Books _books;
 
-    public OpeningBalancesViewModel(Books books)
+    private readonly Action? _openYearEnd;
+
+    public OpeningBalancesViewModel(Books books, Action? openYearEnd = null)
         : base("Starting balances")
     {
         _books = books;
+        _openYearEnd = openYearEnd;
         _yearLabel = FiscalYear.For(books.Clock.Today).Label;
         _booksBeginText = DateInput.ToDisplay(books.Openings.OpeningDate(FiscalYear.For(books.Clock.Today)));
     }
 
     public ObservableCollection<OpeningGroupViewModel> Groups { get; } = new();
 
-    public IReadOnlyList<Option<Side>> Sides => Options.Sides;
+    /// <summary>The years offered in the picker: the last ten, this one, and the next.</summary>
+    public IReadOnlyList<string> Years
+    {
+        get
+        {
+            int now = FiscalYear.For(_books.Clock.Today).StartYear;
+            return Enumerable.Range(now - 10, 12).Select(y => new FiscalYear(y).Label).ToList();
+        }
+    }
+
+    /// <summary>Carried forward balances come from closing the year before, so they cannot be typed over.</summary>
+    [ObservableProperty]
+    private bool _isCarriedForward;
+
+    /// <summary>Why Post is greyed out, or empty.</summary>
+    [ObservableProperty]
+    private string _postHint = string.Empty;
+
+    [RelayCommand]
+    private void OpenYearEnd() => _openYearEnd?.Invoke();
+
+    /// <summary>The date box applies when it loses focus, so an unchanged date must do nothing.</summary>
+    public void ApplyBooksBegin()
+    {
+        if (TryYear(out FiscalYear fy) && BooksBeginText.Trim() != DateInput.ToDisplay(_books.Openings.OpeningDate(fy)))
+        {
+            SetBooksBeginCommand.Execute(null);
+        }
+    }
+
+    public IReadOnlyList<Option<Side>> Sides => Options.OpeningSides;
 
     [ObservableProperty]
     private string _yearLabel;
@@ -77,6 +110,16 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         BooksBeginText = DateInput.ToDisplay(summary.OpeningDate);
         Heading = $"Starting balances as on {DateInput.ToDisplay(summary.OpeningDate)}";
         var byAccount = summary.Balances.ToDictionary(b => b.AccountId);
+
+        // A carried forward year has no typed amounts: they are the lines of the opening entry.
+        if (summary.CarriedForward && summary.Voucher is Voucher carried)
+        {
+            byAccount = carried.Lines.GroupBy(l => l.AccountId).ToDictionary(g => g.Key, g =>
+            {
+                long net = g.Sum(l => l.Debit.Paise - l.Credit.Paise);
+                return new OpeningBalance(g.Key, 0, new Money(Math.Abs(net)), net < 0 ? Side.Cr : Side.Dr);
+            });
+        }
         var groupsById = _books.Accounts.ListGroups().ToDictionary(g => g.Id);
         bool incomeExpense = _books.Openings.AllowsIncomeAndExpense(fy);
 
@@ -190,10 +233,11 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         }
 
         Money diff = s.DifferenceToCapital;
-        string capital = diff.IsZero ? "nothing" : $"{diff.Abs().ToDisplayString()} {(diff.IsNegative ? "Debit" : "Credit")}";
-        string replaces = s.Voucher is null ? string.Empty : $" This replaces {s.Voucher.Number}, which is marked void.";
-        ConfirmText = $"Post starting balances as on {DateInput.ToDisplay(s.OpeningDate)}: debits {s.TotalDebit.ToDisplayString()}, credits {s.TotalCredit.ToDisplayString()}, " +
-            $"balancing figure to Capital (net worth) {capital}.{replaces}";
+        // Capital takes the other side: more owned than owed gives a positive net worth.
+        string capital = diff.IsZero ? "nothing" : (diff.IsNegative ? "−" : string.Empty) + diff.Abs().ToDisplayString();
+        string replaces = s.Voucher is null ? string.Empty : $" This replaces {s.Voucher.Number}, which is marked cancelled.";
+        ConfirmText = $"Post starting balances as on {DateInput.ToDisplay(s.OpeningDate)}: you have {s.TotalDebit.ToDisplayString()}, you owe {s.TotalCredit.ToDisplayString()}, " +
+            $"net worth {capital}.{replaces}";
     }
 
     /// <summary>Step 2: post one OPN voucher.</summary>
@@ -254,18 +298,21 @@ public sealed partial class OpeningBalancesViewModel : PageViewModel
         bool carried = TryYear(out FiscalYear year) && _books.Openings.Summary(year).CarriedForward;
         CanPost = !carried && (Groups.SelectMany(g => g.Rows).Any(r => r.IsDirty)
             || (TryYear(out FiscalYear fy) && _books.Openings.Summary(fy).HasUnpostedChanges));
+        IsCarriedForward = carried;
+        PostHint = CanPost || carried ? string.Empty : "Nothing new to post. Type or change an amount first.";
     }
 
     private void ShowSummary(OpeningSummary s)
     {
         VoucherInfo = (s.Voucher, s.HasUnpostedChanges) switch
         {
-            (Voucher v, _) when s.CarriedForward => $"Carried forward from the close the year of {s.Year.Previous.Label} as {v.Number}. Reopen {s.Year.Previous.Label} to change it.",
+            (Voucher v, _) when s.CarriedForward => $"Carried forward from closing {s.Year.Previous.Label}, as {v.Number}. To change these, reopen {s.Year.Previous.Label}.",
             (null, false) => "Nothing entered yet.",
             (null, true) => "Draft saved. Not posted yet.",
             (Voucher v, true) => $"Last posted as {v.Number}. Changes since then are not posted yet.",
             (Voucher v, false) => $"Posted as {v.Number} dated {DateInput.ToDisplay(v.Date)}.",
         };
+        OnPropertyChanged(nameof(EmptyBody));
         UpdateSubtotals();
     }
 }
@@ -285,7 +332,7 @@ public sealed class OpeningGroupViewModel : ObservableObject
 
     public IReadOnlyList<OpeningRowViewModel> Rows { get; }
 
-    /// <summary>Net of the group's typed amounts, as "₹1,00,000.00 Debit".</summary>
+    /// <summary>Net of the group's typed amounts, as "You have ₹1,00,000.00".</summary>
     public string Subtotal
     {
         get => _subtotal;
@@ -295,7 +342,7 @@ public sealed class OpeningGroupViewModel : ObservableObject
     internal void UpdateSubtotal()
     {
         Money net = Rows.Where(row => !row.HasAmountError).Aggregate(Money.Zero, (sum, row) => sum + row.Signed);
-        Subtotal = net.IsZero ? string.Empty : $"{net.Abs().ToDisplayString()} {(net.IsNegative ? "Credit" : "Debit")}";
+        Subtotal = net.IsZero ? string.Empty : $"{(net.IsNegative ? "You owe" : "You have")} {net.Abs().ToDisplayString()}";
     }
 }
 
@@ -312,7 +359,7 @@ public sealed partial class OpeningRowViewModel : ObservableObject
         Code = account.Code;
         Name = account.IsActive ? account.Name : $"{account.Name} (inactive)";
         _amountText = balance is null ? string.Empty : balance.Amount.ToIndianString();
-        _side = Options.Sides.First(s => s.Value == (balance?.Side ?? account.NormalSide));
+        _side = Options.OpeningSides.First(s => s.Value == (balance?.Side ?? account.NormalSide));
         _savedText = _amountText;
         _savedSide = _side.Value;
     }
@@ -334,6 +381,10 @@ public sealed partial class OpeningRowViewModel : ObservableObject
     public string AutomationName => $"Opening balance of {Name}";
 
     public string SideAutomationName => $"Balance side for {Name}";
+
+    /// <summary>The side follows the account; this is the override, for an overdraft and the like.</summary>
+    [RelayCommand]
+    private void FlipSide() => Side = Options.OpeningSides.First(s => s.Value != Side.Value);
 
     public bool IsDirty => AmountText.Trim() != _savedText.Trim() || Side.Value != _savedSide;
 

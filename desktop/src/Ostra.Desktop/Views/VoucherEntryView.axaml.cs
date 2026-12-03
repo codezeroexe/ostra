@@ -24,6 +24,13 @@ public partial class VoucherEntryView : UserControl
     public VoucherEntryView()
     {
         InitializeComponent();
+        AddHandler(Controls.ErrorBox.ActionRequestedEvent, (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is Window { DataContext: MainViewModel main })
+            {
+                main.OpenYearEndCommand.Execute(null);
+            }
+        });
         AddHandler(KeyDownEvent, OnKeyDownTunnel, RoutingStrategies.Tunnel);
         DataContextChanged += OnDataContextChanged;
         AttachedToVisualTree += (_, _) => Dispatcher.UIThread.Post(() => this.FindControl<TextBox>("DateBox")?.Focus(), DispatcherPriority.Loaded);

@@ -33,4 +33,11 @@ public static class Options
         new Option<Side>(Side.Dr, "Debit"),
         new Option<Side>(Side.Cr, "Credit"),
     };
+
+    /// <summary>The same two sides in everyday words, for the starting balances.</summary>
+    public static IReadOnlyList<Option<Side>> OpeningSides { get; } = new[]
+    {
+        new Option<Side>(Side.Dr, "You have"),
+        new Option<Side>(Side.Cr, "You owe"),
+    };
 }

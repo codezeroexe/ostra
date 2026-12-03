@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Ostra.Desktop.Controls.EmptyState" x:Name="Root"
+             HorizontalAlignment="Center" VerticalAlignment="Center">
+  <StackPanel Spacing="8" Margin="14,24" MaxWidth="420">
+    <Viewbox Width="30" Height="30" HorizontalAlignment="Center">
+      <Canvas Width="24" Height="24">
+        <Path Data="{Binding #Root.Icon}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.4" StrokeLineCap="Round" StrokeJoin="Round" />
+      </Canvas>
+    </Viewbox>
+    <TextBlock Text="{Binding #Root.Title}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" />
+    <TextBlock Text="{Binding #Root.Body}" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" />
+    <Button x:Name="Action" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding #Root.ActionText}"
+            Command="{Binding #Root.Command}" HorizontalAlignment="Center" Margin="0,4,0,0" Height="32" CornerRadius="16" Padding="16,0" />
+  </StackPanel>
+</UserControl>

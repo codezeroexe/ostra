@@ -52,6 +52,27 @@ public sealed class Budgets
             ("$fy", fy.Label));
 
     /// <summary>
+    /// Copies last year's budgets into <paramref name="fy"/>. A budget already set there is left alone,
+    /// and one for an account or category that no longer takes budgets is skipped. Returns how many were copied.
+    /// </summary>
+    public int CopyFromLastYear(FiscalYear fy)
+    {
+        var have = List(fy).Select(b => (b.AccountId, b.GroupId, b.Month)).ToHashSet();
+        var active = _accounts.ListAccounts(includeInactive: false).Select(a => (long?)a.Id).ToHashSet();
+        int copied = 0;
+        foreach (BudgetEntry b in List(new FiscalYear(fy.StartYear - 1)))
+        {
+            if (!have.Contains((b.AccountId, b.GroupId, b.Month)) && (b.AccountId is null || active.Contains(b.AccountId)))
+            {
+                Set(fy, b.AccountId, b.GroupId, b.Month, b.Amount);
+                copied++;
+            }
+        }
+
+        return copied;
+    }
+
+    /// <summary>
     /// Sets (or revises) a budget. Give exactly one of <paramref name="accountId"/> and <paramref name="groupId"/>.
     /// <paramref name="month"/> is the calendar month (4 = April); null is the whole year. Zero removes it.
     /// </summary>

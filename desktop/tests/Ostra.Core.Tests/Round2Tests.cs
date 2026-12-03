@@ -55,6 +55,37 @@ public class Round2Tests
     }
 
     [Fact]
+    public void Automatic_backup_keeps_the_newest_dated_copies_and_deletes_nothing_else()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "ostra-test-" + Guid.NewGuid().ToString("N"));
+        var clock = new FixedClock(new DateTime(2026, 11, 1, 10, 0, 0, DateTimeKind.Utc));
+        string copies = Path.Combine(dir, "backups");
+        using Books b = Books.Open(Path.Combine(dir, "live.db"), clock);
+        Directory.CreateDirectory(copies);
+        string[] others = { "ostra-2026-01-01.db", "ostra-auto-mine.db", "ostra-before-restore.db" };
+        foreach (string other in others)
+        {
+            File.WriteAllText(Path.Combine(copies, other), "x");
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            b.AutoBackup(copies, keep: 3);
+            clock.UtcNow = clock.UtcNow.AddDays(1);
+        }
+
+        clock.UtcNow = clock.UtcNow.AddDays(-1);
+        string last = Path.Combine(copies, "ostra-auto-2026-11-04.db");
+        DateTime before = File.GetLastWriteTimeUtc(last);
+        b.AutoBackup(copies, onlyIfMissing: true, keep: 3);
+        Assert.Equal(before, File.GetLastWriteTimeUtc(last));
+        Assert.Null(Books.CheckBackup(last));
+        Assert.Equal(
+            others.Concat(new[] { "ostra-auto-2026-11-02.db", "ostra-auto-2026-11-03.db", "ostra-auto-2026-11-04.db" }).Order(StringComparer.Ordinal),
+            Directory.GetFiles(copies).Select(f => Path.GetFileName(f)!).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public void Backup_never_replaces_a_file_silently_and_restore_brings_it_back()
     {
         string dir = Path.Combine(Path.GetTempPath(), "ostra-test-" + Guid.NewGuid().ToString("N"));

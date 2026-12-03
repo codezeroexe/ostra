@@ -15,7 +15,7 @@ public sealed record ReportCell(string Text, decimal? Number = null)
     public static ReportCell Amount(Money m, bool blankZero = true) =>
         m.IsZero && blankZero ? Empty : new ReportCell(m.ToIndianString(), m.Rupees);
 
-    /// <summary>A signed balance shown as an amount with Dr or Cr after it.</summary>
+    /// <summary>A signed balance shown as an amount with Debit or Credit after it.</summary>
     public static ReportCell Balance(Money signed) =>
         signed.IsZero ? new ReportCell("0.00", 0m) : new ReportCell(Reporting.DrCr(signed), signed.Rupees);
 }
@@ -41,8 +41,10 @@ public sealed record ReportDocument(string Title, string Period, DateTime Genera
 /// <summary>Turns each report into a <see cref="ReportDocument"/>.</summary>
 public static class Reporting
 {
+    public static string Word(Side side) => side == Side.Dr ? "Debit" : "Credit";
+
     public static string DrCr(Money signed) =>
-        signed.IsZero ? "0.00" : signed.Abs().ToIndianString() + (signed.IsNegative ? " Cr" : " Dr");
+        signed.IsZero ? "0.00" : signed.Abs().ToIndianString() + (signed.IsNegative ? " Credit" : " Debit");
 
     public static string Period(DateOnly from, DateOnly to) =>
         $"{DateInput.ToDisplay(from)} to {DateInput.ToDisplay(to)}  (FY {FiscalYear.For(from).Label})";
@@ -72,7 +74,7 @@ public static class Reporting
             "Trial Balance",
             Period(tb.From, tb.To),
             generated,
-            new[] { new ReportColumn("Code", false, 0.6f), new ReportColumn("Account", false, 2), new ReportColumn("Category", false, 1.4f), new ReportColumn("Opening", true, 1.3f), new ReportColumn("Debit", true, 1.1f), new ReportColumn("Credit", true, 1.1f), new ReportColumn("Closing Dr", true, 1.2f), new ReportColumn("Closing Cr", true, 1.2f) },
+            new[] { new ReportColumn("Code", false, 0.6f), new ReportColumn("Account", false, 1.8f), new ReportColumn("Category", false, 1.3f), new ReportColumn("Opening", true, 1.9f), new ReportColumn("Debit", true, 1.1f), new ReportColumn("Credit", true, 1.1f), new ReportColumn("Closing debit", true, 1.2f), new ReportColumn("Closing credit", true, 1.2f) },
             rows,
             tb.Agrees ? null : "The closing debits and credits do not agree.");
     }
@@ -92,7 +94,7 @@ public static class Reporting
             $"Ledger: {x.Account.Code} {x.Account.Name}",
             Period(x.From, x.To),
             generated,
-            new[] { new ReportColumn("Date", false, 0.9f), new ReportColumn("Entry", false, 1.4f), new ReportColumn("Narration", false, 2.6f), new ReportColumn("Debit", true, 1.1f), new ReportColumn("Credit", true, 1.1f), new ReportColumn("Balance", true, 1.3f) },
+            new[] { new ReportColumn("Date", false, 0.9f), new ReportColumn("Entry", false, 1.4f), new ReportColumn("Narration", false, 2.2f), new ReportColumn("Debit", true, 1.1f), new ReportColumn("Credit", true, 1.1f), new ReportColumn("Balance", true, 1.8f) },
             rows);
     }
 

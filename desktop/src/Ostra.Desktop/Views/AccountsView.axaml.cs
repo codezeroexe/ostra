@@ -26,4 +26,13 @@ public partial class AccountsView : UserControl
             vm.AskDeleteCommand.Execute(null);
         }
     }
+
+    /// <summary>Beside the side panel there is no room for every column, so Code and State give way (both are in the panel).</summary>
+    private void FitColumns(object? sender, SizeChangedEventArgs e)
+    {
+        if (sender is DataGrid grid)
+        {
+            grid.Columns[0].IsVisible = grid.Columns[3].IsVisible = e.NewSize.Width >= 600;
+        }
+    }
 }

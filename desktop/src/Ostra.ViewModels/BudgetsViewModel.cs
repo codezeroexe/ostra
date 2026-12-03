@@ -60,6 +60,20 @@ public sealed partial class BudgetsViewModel : PageViewModel
     private Option<int?> _month;
 
     [ObservableProperty]
+    private bool _isPanelOpen;
+
+    [RelayCommand]
+    private void OpenAdd()
+    {
+        FormMonth = Month;
+        FormAmount = string.Empty;
+        IsPanelOpen = true;
+    }
+
+    [RelayCommand]
+    private void ClosePanel() => IsPanelOpen = false;
+
+    [ObservableProperty]
     private BudgetTarget? _formTarget;
 
     [ObservableProperty]
@@ -78,7 +92,7 @@ public sealed partial class BudgetsViewModel : PageViewModel
         FiscalYear current = FiscalYear.For(_books.Clock.Today);
         FiscalYear? keep = Year;
         Years.Clear();
-        foreach (FiscalYear fy in _books.Years.List().Select(r => r.Year).Append(current).Append(new FiscalYear(current.StartYear + 1)).Distinct().OrderByDescending(f => f.StartYear))
+        foreach (FiscalYear fy in _books.Years.List().Select(r => r.Year).Append(current).Append(new FiscalYear(current.StartYear + 1)).Append(keep ?? current).Distinct().OrderByDescending(f => f.StartYear))
         {
             Years.Add(fy);
         }
@@ -117,18 +131,20 @@ public sealed partial class BudgetsViewModel : PageViewModel
         IReadOnlyList<BudgetLine> lines = _books.Budgets.Utilisation(fy, Month?.Value);
         foreach (BudgetLine l in lines)
         {
-            Rows.Add(new BudgetRow(l.Name, l.Kind, l.Budget.ToIndianString(), l.Actual.ToIndianString(),
-                l.Available.IsNegative ? "-" + (-l.Available).ToIndianString() : l.Available.ToIndianString(), l.Percent, l.State, l.AccountId, l.GroupId));
+            Rows.Add(new BudgetRow(l.Name, l.Kind, l.Budget.ToDisplayString(), l.Actual.ToDisplayString(),
+                l.Available.IsNegative ? "-" + (-l.Available).ToDisplayString() : l.Available.ToDisplayString(), l.Percent, l.State, l.AccountId, l.GroupId));
         }
 
         int over = lines.Count(l => l.State == BudgetState.Over);
         int near = lines.Count(l => l.State == BudgetState.Near);
         Summary = lines.Count == 0
-            ? "No budgets for this period yet. Set one below."
+            ? "No budgets for this period yet."
             : over == 0 && near == 0
                 ? "Everything is within budget."
                 : string.Join(", ", new[] { over > 0 ? $"{over} over budget" : null, near > 0 ? $"{near} near the limit" : null }.Where(s => s is not null)) + ".";
         OnPropertyChanged(nameof(HasRows));
+        OnPropertyChanged(nameof(IsBlank));
+        OnPropertyChanged(nameof(EmptyTitle));
     }
 
     /// <summary>Budgets over or near the limit this month, for the dashboard.</summary>
@@ -148,6 +164,23 @@ public sealed partial class BudgetsViewModel : PageViewModel
 
         FormTarget = Targets.FirstOrDefault(t => t.AccountId == row.AccountId && t.GroupId == row.GroupId) ?? FormTarget;
         FormMonth = Month;
+        IsPanelOpen = true;
+    }
+
+    [RelayCommand]
+    private void CopyLastYear()
+    {
+        if (Year is not FiscalYear fy)
+        {
+            return;
+        }
+
+        int copied = 0;
+        if (Try(() => copied = _books.Budgets.CopyFromLastYear(fy)))
+        {
+            Ok(copied == 0 ? "Nothing to copy: last year has no budgets that are not already set here." : $"Copied {copied} budget(s) from FY {new FiscalYear(fy.StartYear - 1).Label}.");
+            Reload();
+        }
     }
 
     [RelayCommand]
@@ -169,8 +202,9 @@ public sealed partial class BudgetsViewModel : PageViewModel
         if (Try(() => _books.Budgets.Set(fy, target.AccountId, target.GroupId, FormMonth.Value, amount)))
         {
             string when = FormMonth.Value is null ? $"FY {fy.Label}" : $"{FormMonth.Label} in FY {fy.Label}";
-            Ok(amount.IsZero ? $"Removed the budget for {target.Label} for {when}." : $"Budget for {target.Label}: {amount.ToIndianString()} for {when}.");
+            Ok(amount.IsZero ? $"Removed the budget for {target.Label} for {when}." : $"Budget for {target.Label}: {amount.ToDisplayString()} for {when}.");
             FormAmount = string.Empty;
+            IsPanelOpen = false;
             Reload();
         }
     }

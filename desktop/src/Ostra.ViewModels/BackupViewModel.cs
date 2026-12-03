@@ -51,6 +51,8 @@ public sealed partial class BackupViewModel : PageViewModel
 
     public string ConfirmButtonText => _confirmKind == "restore" ? "Yes, restore" : "Yes, replace it";
 
+    public string ConfirmTitle => _confirmKind == "restore" ? "Restore from this backup?" : "Replace the old backup?";
+
     public override void Refresh()
     {
         if (!NeedsRestart)
@@ -72,6 +74,7 @@ public sealed partial class BackupViewModel : PageViewModel
         {
             _confirmKind = "overwrite";
             OnPropertyChanged(nameof(ConfirmButtonText));
+            OnPropertyChanged(nameof(ConfirmTitle));
             ConfirmText = $"{BackupPath} already exists. Replace it with a new backup?";
             return;
         }
@@ -81,10 +84,18 @@ public sealed partial class BackupViewModel : PageViewModel
 
     private void Save(bool overwrite)
     {
-        if (Try(() => _books.Backup(BackupPath, overwrite)))
+        Run(new BusyState("Saving the backup", "Do not remove the drive.", "Saving…"), () =>
         {
-            Ok($"Backup saved to {BackupPath}. Keep a copy on a pen drive or in the cloud.");
-        }
+            try
+            {
+                _books.Backup(BackupPath, overwrite);
+                Ok($"Backup saved to {BackupPath}.");
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Fail(new Problem("Backup was not saved", "The drive may be full or removed.", "Choose another place"), ex.Message);
+            }
+        });
     }
 
     [RelayCommand]
@@ -105,12 +116,13 @@ public sealed partial class BackupViewModel : PageViewModel
         string? problem = Books.CheckBackup(RestorePath);
         if (problem is not null)
         {
-            Fail(problem);
+            Fail(WrongFile(problem), problem);
             return;
         }
 
         _confirmKind = "restore";
         OnPropertyChanged(nameof(ConfirmButtonText));
+        OnPropertyChanged(nameof(ConfirmTitle));
         ConfirmText = $"Replace all current books with {RestorePath}? Everything entered since that backup is lost from the app. " +
             "The current books are kept as a file beside them, and Ostra must then be closed and opened again.";
     }
@@ -131,7 +143,6 @@ public sealed partial class BackupViewModel : PageViewModel
             return;
         }
 
-        string? safety = null;
         string source = RestorePath;
         string? problem = Books.CheckBackup(source);
         if (problem is not null || Books.SamePath(Path.GetFullPath(source), Path.GetFullPath(_livePath)))
@@ -140,6 +151,19 @@ public sealed partial class BackupViewModel : PageViewModel
             return;
         }
 
+        Run(new BusyState("Restoring your books", "Do not close Ostra.", "Restoring…"), () => Replace(source));
+    }
+
+    private static Problem WrongFile(string problem) => new(
+        problem.Contains("not an Ostra backup", StringComparison.Ordinal) ? "This is not an Ostra backup" : "This backup cannot be used",
+        problem.Contains("not an Ostra backup", StringComparison.Ordinal)
+            ? "Pick a file saved from Backup and restore."
+            : problem,
+        "Choose another file");
+
+    private void Replace(string source)
+    {
+        string? safety = null;
         _books.Dispose();
         try
         {

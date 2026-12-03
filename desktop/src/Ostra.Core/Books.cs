@@ -21,6 +21,12 @@ public sealed class Books : IDisposable
         Reports = new Reports(db, Accounts, Years);
         Trackers = new Trackers(db, Audit);
         Budgets = new Budgets(db, Accounts, Audit);
+        Import = new ExcelImport(db, Accounts, Vouchers);
+        Pin = new PinLock(db, Settings, Audit);
+        AuditTrail = new AuditTrail(Audit, Accounts);
+        Phones = new PhoneSync(db, Settings, Audit);
+        Inbox = new PhoneInbox(db, Accounts, Vouchers, Audit);
+        Snapshot = new PhoneSnapshot(db, Accounts, Years, Ledger, Budgets, Trackers, Inbox);
         Accounts.SeedDefaults();
     }
 
@@ -49,6 +55,18 @@ public sealed class Books : IDisposable
     public Trackers Trackers { get; }
 
     public Budgets Budgets { get; }
+
+    public ExcelImport Import { get; }
+
+    public PinLock Pin { get; }
+
+    public AuditTrail AuditTrail { get; }
+
+    public PhoneSync Phones { get; }
+
+    public PhoneInbox Inbox { get; }
+
+    public PhoneSnapshot Snapshot { get; }
 
     public IClock Clock => Database.Clock;
 
@@ -129,12 +147,57 @@ public sealed class Books : IDisposable
         Database.Execute("VACUUM INTO $p", null, ("$p", full));
     }
 
+    /// <summary>
+    /// Writes today's automatic copy, <c>ostra-auto-yyyy-MM-dd.db</c>, into <paramref name="folder"/> and keeps the newest
+    /// <paramref name="keep"/> files of that name. No other file is deleted. With <paramref name="onlyIfMissing"/> a copy
+    /// already made today is left as it is.
+    /// </summary>
+    public void AutoBackup(string folder, bool onlyIfMissing = false, int keep = 14)
+    {
+        string day = Clock.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        string path = Path.Combine(folder, $"ostra-auto-{day}.db");
+        if (onlyIfMissing && File.Exists(path))
+        {
+            return;
+        }
+
+        // Written aside first, so a failed copy does not destroy the one already there.
+        Backup(path + ".part", overwrite: true);
+        File.Move(path + ".part", path, overwrite: true);
+
+        foreach (string old in Directory.GetFiles(folder, "ostra-auto-*.db")
+            .Where(f => System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(f), @"^ostra-auto-\d{4}-\d{2}-\d{2}\.db$"))
+            .OrderByDescending(f => f, StringComparer.Ordinal)
+            .Skip(keep))
+        {
+            File.Delete(old);
+        }
+    }
+
     private bool IsLiveFile(string fullPath) =>
         Database.Connection.DataSource is { Length: > 0 } live && live != ":memory:" && SamePath(Path.GetFullPath(live), fullPath);
 
     /// <summary>Compares two full paths the way the operating system does.</summary>
     public static bool SamePath(string a, string b) =>
-        string.Equals(a, b, OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        string.Equals(RealPath(a), RealPath(b), OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+
+    // SQLite reports the resolved path (on a Mac, /var is a link to /private/var), so links are followed before comparing.
+    private static string RealPath(string path)
+    {
+        string full = Path.GetFullPath(path);
+        string real = Path.GetPathRoot(full) ?? string.Empty;
+        foreach (string part in full[real.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
+        {
+            real = Path.Combine(real, part);
+            var info = new FileInfo(real);
+            if (info.LinkTarget is not null && info.ResolveLinkTarget(returnFinalTarget: true) is { } target)
+            {
+                real = RealPath(target.FullName);
+            }
+        }
+
+        return real;
+    }
 
     /// <summary>Checks that a file is an intact Ostra backup this version can open. Returns null if fine, else the reason.</summary>
     public static string? CheckBackup(string path)

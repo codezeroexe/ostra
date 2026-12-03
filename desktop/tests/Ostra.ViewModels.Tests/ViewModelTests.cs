@@ -285,7 +285,7 @@ public class VoucherEntryTests
         var vm = new VoucherEntryViewModel(books);
         vm.Refresh();
         vm.Lines[0].Account = vm.Acc("1001");
-        Assert.Equal("Balance ₹1,00,000.00 Dr", vm.Lines[0].BalanceText);
+        Assert.Equal("Balance ₹1,00,000.00", vm.Lines[0].BalanceText);
         vm.Lines[1].Account = vm.Acc("5102");
         Assert.Equal("Balance ₹0.00", vm.Lines[1].BalanceText);
     }
@@ -328,7 +328,7 @@ public class VoucherEntryTests
 public class RegisterTests
 {
     [Fact]
-    public void Void_needs_a_reason_and_confirmation_and_uses_one_word_for_it()
+    public void Cancelling_an_entry_needs_a_reason_and_confirmation()
     {
         using Books books = Helpers.NewBooks();
         books.Fund();
@@ -337,12 +337,15 @@ public class RegisterTests
         list.Refresh();
         list.Selected = list.Rows.Single(r => r.Number == v.Number);
         list.AskVoidCommand.Execute(null);
-        Assert.True(list.StatusIsError);
-        Assert.Contains("voiding", list.Status, StringComparison.Ordinal);
-        list.VoidReason = "Duplicate";
-        list.AskVoidCommand.Execute(null);
         Assert.True(list.IsConfirmingVoid);
-        Assert.Equal("Void PMT/2026-27/00001 (₹50,000.00)? It stays in the register marked void, and balances update.", list.ConfirmVoidText);
+        Assert.Equal("PMT/2026-27/00001 (₹50,000.00) stays in the list marked cancelled, and balances update.", list.ConfirmVoidText);
+
+        // Without a reason the dialog stays open and says so.
+        list.ConfirmVoidCommand.Execute(null);
+        Assert.True(list.StatusIsError);
+        Assert.True(list.IsConfirmingVoid);
+
+        list.VoidReason = "Duplicate";
         list.ConfirmVoidCommand.Execute(null);
         Assert.Equal(VoucherStatus.Void, books.Vouchers.Get(v.Id).Status);
         Assert.DoesNotContain(list.Rows, r => r.Number == v.Number);
@@ -519,7 +522,7 @@ public class OpeningBalancesPageTests
         Row(vm, "1101").AmountText = "2,00,000";
         OpeningRowViewModel loan = Row(vm, "2001");
         loan.AmountText = "1,50,000";
-        Assert.Equal("₹2,05,000.00 Debit", vm.Groups.Single(g => g.Title == "Assets: Cash and bank").Subtotal);
+        Assert.Equal("You have ₹2,05,000.00", vm.Groups.Single(g => g.Title == "Assets: Cash and bank").Subtotal);
         Assert.Equal("₹2,05,000.00", vm.DebitTotal);
         Assert.Equal("₹1,50,000.00", vm.CreditTotal);
         Assert.Equal("₹55,000.00", vm.NetWorth);
@@ -528,7 +531,7 @@ public class OpeningBalancesPageTests
 
         vm.AskPostCommand.Execute(null);
         Assert.True(vm.IsConfirming);
-        Assert.Contains("balancing figure to Capital (net worth) ₹55,000.00 Credit", vm.ConfirmText, StringComparison.Ordinal);
+        Assert.Contains("net worth ₹55,000.00", vm.ConfirmText, StringComparison.Ordinal);
         Assert.Empty(books.Vouchers.List(new VoucherFilter(IncludeVoid: true)));
 
         vm.ConfirmPostCommand.Execute(null);
@@ -648,7 +651,7 @@ public class DashboardTests
         vm.Refresh();
         Assert.Contains("Nothing posted in 2027-28 yet", vm.Summary, StringComparison.Ordinal);
         Assert.Contains("closing position of 2026-27", vm.Summary, StringComparison.Ordinal);
-        Assert.Contains(vm.CashAndBank, r => r.Name == "Cash in hand" && r.Balance == "₹1,00,000.00 Dr");
+        Assert.Contains(vm.CashAndBank, r => r.Name == "Cash in hand" && r.Balance == "₹1,00,000.00 Debit");
         Assert.Equal("CASH AND BANK  ·  2 ACCOUNTS", vm.CashHeading);
         Assert.False(vm.HasMoreCash);
     }
@@ -741,6 +744,27 @@ public class ShellTests
     }
 
     [Fact]
+    public void Picking_a_year_in_the_sidebar_moves_the_pages_to_it()
+    {
+        using Books books = Helpers.NewBooks();
+        var main = new MainViewModel(books);
+        FiscalYear now = main.SelectedYear;
+        main.SelectedPage = main.Budgets;
+
+        main.SelectedYear = now.Previous;
+        Assert.Equal(now.Previous, main.Budgets.Year);
+        Assert.Equal(DateInput.ToDisplay(now.Previous.Start), main.VoucherList.FromText);
+        Assert.Equal(DateInput.ToDisplay(now.Previous.End), main.Reports.ToText);
+
+        main.SelectedYear = now;
+        Assert.Equal(string.Empty, main.VoucherList.FromText);
+        Assert.Equal(now, main.Budgets.Year);
+
+        main.Budgets.Year = now.Next;
+        Assert.Equal(now.Next, main.SelectedYear);
+    }
+
+    [Fact]
     public void New_voucher_is_a_dialog_over_the_current_page()
     {
         using Books books = Helpers.NewBooks();
@@ -751,7 +775,7 @@ public class ShellTests
         main.NewVoucherCommand.Execute(null);
         Assert.True(main.IsEntryOpen);
         Assert.Same(main.Accounts, main.ContentPage);
-        Assert.Same(main.Accounts, main.NavSelection);
+        Assert.Same(main.Accounts, main.BookSelection);
 
         main.CloseEntryCommand.Execute(null);
         Assert.False(main.IsEntryOpen);
@@ -774,8 +798,7 @@ public class ShellTests
     {
         using Books books = Helpers.NewBooks();
         var main = new MainViewModel(books);
-        bool toggled = false;
-        main.ToggleTheme = () => toggled = true;
+        bool dark = main.IsDark;
 
         main.Palette.Open();
         Assert.True(main.Palette.IsOpen);
@@ -790,7 +813,7 @@ public class ShellTests
         main.Palette.Open();
         main.Palette.Query = "dark";
         main.Palette.RunSelected();
-        Assert.True(toggled);
+        Assert.NotEqual(dark, main.IsDark);
 
         main.Palette.Open();
         main.Palette.Move(1);

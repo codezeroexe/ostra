@@ -1,0 +1,119 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ostra.Desktop.Controls"
+             xmlns:local="using:Ostra.Desktop"
+             xmlns:vm="using:Ostra.ViewModels"
+             xmlns:core="using:Ostra.Core.Services"
+             x:Class="Ostra.Desktop.Views.ImportView"
+             x:DataType="vm:ImportViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.count">
+      <Setter Property="Padding" Value="12,5" />
+      <Setter Property="CornerRadius" Value="14" />
+    </Style>
+    <Style Selector="Border.count.ready"><Setter Property="Background" Value="{DynamicResource VaPositiveSoft}" /></Style>
+    <Style Selector="Border.count.ready TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="Border.count.bad"><Setter Property="Background" Value="{DynamicResource VaNegativeSoft}" /></Style>
+    <Style Selector="Border.count.bad TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
+    <Style Selector="Border.count.old"><Setter Property="Background" Value="{DynamicResource VaHover}" /></Style>
+    <Style Selector="Border.count.old TextBlock"><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Border.row">
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VaDivider}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.row.bad"><Setter Property="Background" Value="{DynamicResource VaErrorRow}" /></Style>
+    <Style Selector="TextBlock.result"><Setter Property="FontSize" Value="12" /><Setter Property="Foreground" Value="{DynamicResource VaPositive}" /></Style>
+    <Style Selector="TextBlock.result.bad"><Setter Property="Foreground" Value="{DynamicResource VaNegative}" /></Style>
+    <Style Selector="TextBlock.result.old"><Setter Property="Foreground" Value="{DynamicResource VaMuted}" /></Style>
+    <Style Selector="Border#DropZone.over Rectangle"><Setter Property="Stroke" Value="{DynamicResource VaAccent}" /></Style>
+    <Style Selector="Border#DropZone Rectangle">
+      <Setter Property="Stroke" Value="{DynamicResource VaLine}" />
+      <Setter Property="Transitions">
+        <Transitions><BrushTransition Property="Stroke" Duration="0:0:0.15" /></Transitions>
+      </Setter>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Orientation="Horizontal" Spacing="4">
+        <Button Classes="ghost" Content="Entries" Command="{Binding BackCommand}" ToolTip.Tip="Back to Entries" />
+        <TextBlock Classes="h1" Text="/ Import from Excel" Margin="0" VerticalAlignment="Center" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="Download template" Click="DownloadTemplate" />
+    </Grid>
+
+    <Border Grid.Row="1" Name="DropZone" Background="Transparent" DragDrop.AllowDrop="True">
+      <Panel>
+        <Rectangle RadiusX="12" RadiusY="12" StrokeThickness="1" StrokeDashArray="4,3" />
+        <StackPanel Orientation="Horizontal" Spacing="12" Margin="16,14">
+          <Button Content="Choose file" Click="ChooseFile" />
+          <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" />
+          <TextBlock Classes="muted" Text="or drop an .xlsx file here" VerticalAlignment="Center" />
+        </StackPanel>
+      </Panel>
+    </Border>
+
+    <StackPanel Grid.Row="2" Spacing="8">
+    <c:ErrorBox />
+    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasFile}">
+      <Border Classes="count ready"><TextBlock Text="{Binding ReadyText}" /></Border>
+      <Border Classes="count bad" IsVisible="{Binding HasErrors}"><TextBlock Text="{Binding ErrorText}" /></Border>
+      <Border Classes="count old" IsVisible="{Binding HasImported}"><TextBlock Text="{Binding ImportedText}" /></Border>
+    </StackPanel>
+    </StackPanel>
+
+    <Border Grid.Row="3" BorderBrush="{DynamicResource VaLine}" BorderThickness="1" CornerRadius="12" ClipToBounds="True" IsVisible="{Binding HasFile}">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Classes="row">
+          <Grid ColumnDefinitions="40,90,90,70,90,110,70,80,*" ColumnSpacing="10">
+          <TextBlock Grid.Column="0" Classes="caption" Text="Row" />
+          <TextBlock Grid.Column="1" Classes="caption" Text="Date" />
+          <TextBlock Grid.Column="2" Classes="caption" Text="Type" />
+          <TextBlock Grid.Column="3" Classes="caption" Text="Account" />
+          <TextBlock Grid.Column="4" Classes="caption" Text="From / into" />
+          <TextBlock Grid.Column="5" Classes="caption" Text="Amount" HorizontalAlignment="Right" />
+          <TextBlock Grid.Column="6" Classes="caption" Text="Method" />
+          <TextBlock Grid.Column="7" Classes="caption" Text="Reference" />
+          <TextBlock Grid.Column="8" Classes="caption" Text="Note and result" />
+          </Grid>
+        </Border>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="core:ImportRow">
+                <Border Classes="row" Classes.bad="{Binding IsError}">
+                  <Grid ColumnDefinitions="40,90,90,70,90,110,70,80,*" ColumnSpacing="10">
+                    <TextBlock Grid.Column="0" Classes="muted" Text="{Binding Row}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="" Text="{Binding Date}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Classes="" Text="{Binding Type}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Classes="mono" Text="{Binding Account}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="4" Classes="mono" Text="{Binding Other}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="5" Classes="mono" Text="{Binding Amount}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                    <TextBlock Grid.Column="6" Classes="" Text="{Binding Mode}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="7" Classes="" Text="{Binding Reference}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="8" Spacing="2">
+                      <TextBlock Text="{Binding Narration}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="result" Classes.bad="{Binding IsError}" Classes.old="{Binding IsImported}" Text="{Binding Result}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Row="4" ColumnDefinitions="*,Auto" ColumnSpacing="14">
+      <TextBlock Classes="muted" TextWrapping="Wrap" HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Text="Rows with the same date, note and reference become one entry. Rows with errors are left out." />
+      <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="{Binding PostText}" Command="{Binding PostCommand}" />
+    </Grid>
+  </Grid>
+</UserControl>

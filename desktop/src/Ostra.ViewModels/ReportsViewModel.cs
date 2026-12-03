@@ -70,7 +70,7 @@ public sealed partial class ReportsViewModel : PageViewModel
     public ObservableCollection<SelectableAccount> EnquiryAccounts { get; } = new();
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsAccount), nameof(ShowsAccounts), nameof(ShowsFrom), nameof(ShowsSearch), nameof(ToLabel), nameof(Hint))]
+    [NotifyPropertyChangedFor(nameof(ShowsAccount), nameof(ShowsAccounts), nameof(ShowsFrom), nameof(ShowsSearch), nameof(ShowsClosingToggle), nameof(ToLabel), nameof(Hint))]
     private Option<ReportKind> _kind;
 
     [ObservableProperty]
@@ -96,6 +96,14 @@ public sealed partial class ReportsViewModel : PageViewModel
     public bool ShowsAccount => Kind.Value == ReportKind.Ledger;
 
     public bool ShowsAccounts => Kind.Value == ReportKind.Enquiry;
+
+    public bool ShowsClosingToggle => Kind.Value == ReportKind.TrialBalance;
+
+    /// <summary>Include the year-end closing entries in the trial balance.</summary>
+    [ObservableProperty]
+    private bool _showClosing;
+
+    partial void OnShowClosingChanged(bool value) => Run();
 
     public bool ShowsFrom => Kind.Value != ReportKind.AssetsLiabilities;
 
@@ -146,7 +154,7 @@ public sealed partial class ReportsViewModel : PageViewModel
     [RelayCommand]
     private void LastYear() => SetYear(FiscalYear.For(_books.Clock.Today).Previous, toToday: false);
 
-    private void SetYear(FiscalYear fy, bool toToday)
+    internal void SetYear(FiscalYear fy, bool toToday)
     {
         _loading = true;
         FromText = DateInput.ToDisplay(fy.Start);
@@ -177,7 +185,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         ReportDocument? doc = null;
         bool ok = Try(() => doc = Kind.Value switch
         {
-            ReportKind.TrialBalance => Reporting.From(_books.Reports.TrialBalance(from, to), now),
+            ReportKind.TrialBalance => Reporting.From(_books.Reports.TrialBalance(from, to, ShowClosing), now),
             ReportKind.Ledger => Account is null ? null : Reporting.From(_books.Reports.Extract(Account.Id, from, to, Search), now),
             ReportKind.IncomeExpenditure => Reporting.From(_books.Reports.IncomeAndExpenditure(from, to), now),
             ReportKind.AssetsLiabilities => Reporting.From(_books.Reports.AssetsAndLiabilities(to), now),
@@ -246,7 +254,9 @@ public sealed partial class ReportsViewModel : PageViewModel
 
         bool pdf = path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
         ReportDocument doc = Document;
-        if (Try(() =>
+        Run(new BusyState(pdf ? "Making the PDF" : "Making the Excel file", "This takes a few seconds.", "Exporting…"), () =>
+        {
+            try
             {
                 if (pdf)
                 {
@@ -256,9 +266,13 @@ public sealed partial class ReportsViewModel : PageViewModel
                 {
                     Exporters.ToExcel(doc, path);
                 }
-            }))
-        {
-            Ok($"Saved {Path.GetFileName(path)}.");
-        }
+
+                Ok($"Saved {Path.GetFileName(path)}.");
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                Fail(new Problem("The file was not saved", "It may be open in another program. Close it and try again.", "Try again", () => Export(path)), ex.Message);
+            }
+        });
     }
 }
