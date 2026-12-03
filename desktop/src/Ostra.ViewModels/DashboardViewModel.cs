@@ -119,7 +119,7 @@ public sealed partial class DashboardViewModel : PageViewModel
         // recent year that has entries and the balances do not vanish on 1 April.
         FiscalYearRecord? shown = _books.Years.List()
             .Where(f => ViewYear is FiscalYear picked ? f.Year == picked : f.Year.StartYear <= current.StartYear)
-            .Where(f => _books.Vouchers.List(new VoucherFilter(FiscalYearId: f.Id)).Count > 0)
+            .Where(f => _books.Vouchers.Count(f.Id) > 0)
             .OrderByDescending(f => f.Year.StartYear)
             .FirstOrDefault();
 
@@ -163,10 +163,7 @@ public sealed partial class DashboardViewModel : PageViewModel
             };
             var names = _books.Accounts.ListAccounts().ToDictionary(a => a.Id, a => a.Name);
             var closedYears = _books.Years.List().Where(y => y.IsClosed).Select(y => y.Id).ToHashSet();
-            Recent = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id))
-                .Where(v => v.Type is not (VoucherType.OPN or VoucherType.CLS))
-                .Reverse()
-                .Take(6)
+            Recent = _books.Vouchers.Latest(shown.Id, 6)
                 .Select(v => VoucherListViewModel.ToRow(v, names, closedYears))
                 .ToList();
             Months = monthly
@@ -187,7 +184,7 @@ public sealed partial class DashboardViewModel : PageViewModel
             HasData = true;
             ShownYear = $"FY {shown.Label}";
             ShowsOtherYear = ViewYear is null && shown.Year != current;
-            int count = _books.Vouchers.List(new VoucherFilter(FiscalYearId: shown.Id)).Count;
+            int count = _books.Vouchers.Count(shown.Id);
             Summary = shown.Year == current
                 ? $"{count} {(count == 1 ? "entry" : "entries")} posted."
                 : ViewYear is not null
