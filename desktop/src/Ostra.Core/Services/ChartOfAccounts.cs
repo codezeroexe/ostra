@@ -28,7 +28,8 @@ public sealed class MasterDataException : Exception
 
 /// <summary>What deleting a group does: where its accounts and sub-groups go, or why it cannot be deleted.</summary>
 public sealed record GroupDeletePlan(
-    AccountGroup Group, bool CanDelete, string? Reason, int AccountsMoved, int GroupsMoved, AccountGroup? AccountsTarget, AccountGroup? NewParent, int BudgetsRemoved)
+    AccountGroup Group, bool CanDelete, string? Reason, int AccountsMoved, int GroupsMoved, AccountGroup? AccountsTarget, AccountGroup? NewParent, int BudgetsRemoved,
+    string? Warning = null, AccountGroup? TakesOver = null)
 {
     public static GroupDeletePlan Refused(AccountGroup group, string reason) => new(group, false, reason, 0, 0, null, null, 0);
 }
@@ -113,42 +114,49 @@ public sealed class ChartOfAccounts
             _db.Scalar("SELECT COUNT(*) FROM budgets WHERE group_id = $id", null, ("$id", id)),
             System.Globalization.CultureInfo.InvariantCulture);
 
-        if (id == _settings.CashBankGroupId)
-        {
-            return GroupDeletePlan.Refused(group, $"{group.Name} is where Ostra looks for your cash and bank accounts, so payments and receipts need it. Rename it instead, or delete the categories inside it.");
-        }
-
-        if (id == _settings.CardGroupId)
-        {
-            return GroupDeletePlan.Refused(group, $"{group.Name} is where Ostra looks for your credit cards, so card payments need it. Rename it instead, or delete the categories inside it.");
-        }
-
-        if (accounts.Any(a => a.IsSystem) && group.ParentId is null && kids.Count == 0
-            && !groups.Any(g => g.Id != id && g.ParentId is null && g.Nature == group.Nature))
-        {
-            Account system = accounts.First(a => a.IsSystem);
-            return GroupDeletePlan.Refused(group, $"{group.Name} holds the {system.Name} account ({system.Code}), which the books need for year-end and opening balances, and there is no other {NatureWord(group.Nature)} category to move it to. Rename it instead.");
-        }
+        bool isCashBank = id == _settings.CashBankGroupId;
+        bool isCards = id == _settings.CardGroupId;
+        Account? system = accounts.FirstOrDefault(a => a.IsSystem);
 
         // Where the accounts go: the parent; for a top-level group, its first sub-group, or another top-level group of the same kind.
         AccountGroup? target = group.ParentId is long pid
             ? groups.First(g => g.Id == pid)
             : kids.FirstOrDefault() ?? groups.Where(g => g.Id != id && g.ParentId is null && g.Nature == group.Nature).OrderBy(g => g.SortOrder).ThenBy(g => g.Name).FirstOrDefault();
 
+        if (target is null && system is not null)
+        {
+            return GroupDeletePlan.Refused(group, $"{group.Name} holds the {system.Name} account ({system.Code}), which year-end and opening balances post to, and there is no other {NatureWord(group.Nature)} category to move it to. Add another category of kind {NatureWord(group.Nature)} first, then delete {group.Name}; the account moves there with its entries.");
+        }
+
         if (target is null && accounts.Count > 0)
         {
             return GroupDeletePlan.Refused(group, $"{group.Name} has {accounts.Count} account(s) and there is no other {NatureWord(group.Nature)} category to move them to. Add one first, or move the accounts on the Accounts page.");
         }
 
-        return new GroupDeletePlan(group, true, null, accounts.Count, kids.Count, accounts.Count > 0 ? target : null, group.ParentId is long p ? groups.First(g => g.Id == p) : null, budgets);
+        AccountGroup? newParent = group.ParentId is long p ? groups.First(g => g.Id == p) : null;
+
+        // Payments find money accounts by the Cash and bank category, and card payments by Credit cards.
+        // When either is deleted, Ostra looks in the category that takes over its accounts instead.
+        AccountGroup? takesOver = target;
+        string? warning = null;
+        if (isCashBank || isCards)
+        {
+            string what = isCashBank ? "cash and bank accounts, which payments are made from" : "credit cards";
+            warning = takesOver is null
+                ? $"Ostra will treat every {NatureWord(group.Nature)} account as one of your {what}."
+                : $"Ostra will treat every account in {takesOver.Name} as one of your {what}.";
+        }
+
+        return new GroupDeletePlan(group, true, null, accounts.Count, kids.Count, accounts.Count > 0 ? target : null, newParent, budgets, warning, isCashBank || isCards ? takesOver : null);
     }
 
     /// <summary>
     /// Deletes a group, built-in or added. Nothing in the books is lost: its accounts move up to the parent
     /// (for a top-level group, to its first sub-group or another top-level group of the same kind), its
     /// sub-groups move up a level, and entries stay as they are because they belong to accounts, not groups.
-    /// Budgets set on the deleted group itself are removed. Refused for the Cash and bank and Credit cards
-    /// groups, which payments depend on, and for a group whose system account has nowhere to go.
+    /// Budgets set on the deleted group itself are removed. If it is the Cash and bank or Credit cards group,
+    /// the group that takes over its accounts takes over that role. Refused only when accounts, such as the
+    /// system Capital account, would have no group of the same kind to go to.
     /// </summary>
     public GroupDeletePlan DeleteGroup(long id)
     {
@@ -179,6 +187,16 @@ public sealed class ChartOfAccounts
             {
                 _db.Execute("UPDATE account_groups SET parent_id = $p, updated_at = $now WHERE id = $k", tx, ("$p", group.ParentId), ("$now", now), ("$k", kid.Id));
                 _audit.Write(tx, "account_groups", kid.Id, "update", kid, kid with { ParentId = group.ParentId });
+            }
+
+            if (id == _settings.CashBankGroupId)
+            {
+                _settings.Set(Settings.CashBankGroupKey, plan.TakesOver?.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), tx);
+            }
+
+            if (id == _settings.CardGroupId)
+            {
+                _settings.Set(Settings.CardGroupKey, plan.TakesOver?.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), tx);
             }
 
             _db.Execute("DELETE FROM budgets WHERE group_id = $id", tx, ("$id", id));
@@ -222,10 +240,25 @@ public sealed class ChartOfAccounts
     }
 
     /// <summary>Cash in hand and bank accounts: the group set up as "Cash and bank", and its sub-groups.</summary>
-    public bool IsCashOrBank(Account account) => IsWithin(account.GroupId, _settings.CashBankGroupId);
+    public bool IsCashOrBank(Account account) => IsInRole(account, _settings.CashBankGroupId, GroupNature.Asset);
 
     /// <summary>Credit-card accounts, which a payment may also credit.</summary>
-    public bool IsCard(Account account) => IsWithin(account.GroupId, _settings.CardGroupId);
+    public bool IsCard(Account account) => IsInRole(account, _settings.CardGroupId, GroupNature.Liability);
+
+    /// <summary>
+    /// True if the account sits in the group set for a role (Cash and bank, Credit cards). If that group
+    /// no longer exists, every account of the role's kind counts, so payments keep working.
+    /// </summary>
+    private bool IsInRole(Account account, long? roleGroupId, GroupNature fallback)
+    {
+        var groups = ListGroups();
+        if (roleGroupId is long id && groups.Any(g => g.Id == id))
+        {
+            return IsWithin(account.GroupId, id);
+        }
+
+        return groups.FirstOrDefault(g => g.Id == account.GroupId)?.Nature == fallback;
+    }
 
     /// <summary>
     /// Suggests the next unused code for an account in this group: one more than the highest

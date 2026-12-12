@@ -28,7 +28,7 @@ public class DeleteCategoryScreenTests
     }
 
     [Fact]
-    public void Keeping_a_category_changes_nothing_and_needed_ones_explain_why()
+    public void Keeping_a_category_changes_nothing_and_special_ones_explain_what_changes()
     {
         using Books books = Helpers.NewBooks();
         var vm = new GroupsViewModel(books);
@@ -41,11 +41,16 @@ public class DeleteCategoryScreenTests
         Assert.False(vm.IsConfirmingDelete);
         Assert.Equal(count, vm.Rows.Count);
 
-        vm.Selected = vm.Rows.Single(r => r.Name == "Cash and bank");
+        vm.Selected = vm.Rows.Single(r => r.Name == "Capital");
         vm.AskDeleteCommand.Execute(null);
         Assert.False(vm.IsConfirmingDelete);
         Assert.True(vm.StatusIsError);
         Assert.Equal(count, vm.Rows.Count);
+
+        vm.Selected = vm.Rows.Single(r => r.Name == "Cash and bank");
+        vm.AskDeleteCommand.Execute(null);
+        Assert.True(vm.IsConfirmingDelete);
+        Assert.Contains("every account in Assets", vm.ConfirmDeleteText, StringComparison.Ordinal);
     }
 }
 

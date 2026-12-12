@@ -133,19 +133,67 @@ public class DeleteCategoryTests
     }
 
     [Fact]
-    public void Categories_the_books_depend_on_say_why_they_stay()
+    public void Cash_and_bank_can_be_deleted_and_payments_still_find_the_money_accounts()
     {
         using Books books = Create();
-        foreach (string name in new[] { "Cash and bank", "Credit cards", "Capital" })
-        {
-            AccountGroup g = G(books, name);
-            GroupDeletePlan plan = books.Accounts.PlanGroupDelete(g.Id);
-            Assert.False(plan.CanDelete);
-            Assert.Contains("Rename it instead", plan.Reason!, StringComparison.Ordinal);
-            Assert.Throws<MasterDataException>(() => books.Accounts.DeleteGroup(g.Id));
-        }
+        AccountGroup cashBank = G(books, "Cash and bank");
+        GroupDeletePlan plan = books.Accounts.PlanGroupDelete(cashBank.Id);
+        Assert.True(plan.CanDelete);
+        Assert.Contains("every account in Assets", plan.Warning!, StringComparison.Ordinal);
 
-        // A category inside Cash and bank can still go.
+        books.Accounts.DeleteGroup(cashBank.Id);
+
+        Assert.DoesNotContain(books.Accounts.ListGroups(), g => g.Name == "Cash and bank");
+        Assert.Equal(G(books, "Assets").Id, books.Settings.CashBankGroupId);
+        Account cash = books.Accounts.FindAccountByCode("1001")!;
+        Assert.True(books.Accounts.IsCashOrBank(cash));
+        Assert.False(books.Accounts.IsCashOrBank(books.Accounts.FindAccountByCode("5102")!));
+
+        // A payment from cash still posts and still counts as money out.
+        Voucher v = books.Vouchers.Post(VoucherDraft.New(VoucherType.PMT, Nov26, "Veg", DraftLine.Dr(books.Id("5102"), Rs(450)), DraftLine.Cr(cash.Id, Rs(450), PaymentMode.Cash)));
+        AccountBalance balance = books.Ledger.Balance(cash.Id, v.FiscalYearId);
+        Assert.Equal(Rs(450), balance.Closing);
+        Assert.Equal(Side.Cr, balance.ClosingSide);
+    }
+
+    [Fact]
+    public void Credit_cards_can_be_deleted_and_card_accounts_keep_working()
+    {
+        using Books books = Create();
+        books.Accounts.DeleteGroup(G(books, "Credit cards").Id);
+        Assert.Equal(G(books, "Liabilities").Id, books.Settings.CardGroupId);
+        Assert.True(books.Accounts.IsCard(books.Accounts.FindAccountByCode("2101")!));
+    }
+
+    [Fact]
+    public void If_the_role_group_is_gone_every_account_of_its_kind_counts()
+    {
+        using Books books = Create();
+        books.Settings.Set(Settings.CashBankGroupKey, "99999");
+        Assert.True(books.Accounts.IsCashOrBank(books.Accounts.FindAccountByCode("1201")!));
+        Assert.False(books.Accounts.IsCashOrBank(books.Accounts.FindAccountByCode("2001")!));
+    }
+
+    [Fact]
+    public void Capital_can_be_deleted_once_its_account_has_somewhere_to_go()
+    {
+        using Books books = Create();
+        AccountGroup capital = G(books, "Capital");
+        GroupDeletePlan refused = books.Accounts.PlanGroupDelete(capital.Id);
+        Assert.False(refused.CanDelete);
+        Assert.Contains("Add another category of kind capital first", refused.Reason!, StringComparison.Ordinal);
+        Assert.Throws<MasterDataException>(() => books.Accounts.DeleteGroup(capital.Id));
+
+        AccountGroup owners = books.Accounts.CreateGroup("Owner's funds", GroupNature.Equity);
+        books.Accounts.DeleteGroup(capital.Id);
+        Assert.Equal(owners.Id, books.Accounts.Capital.GroupId);
+        Assert.Equal(GroupNature.Equity, books.Accounts.NatureOf(books.Accounts.Capital));
+    }
+
+    [Fact]
+    public void A_category_inside_Cash_and_bank_can_go_and_its_accounts_stay_money_accounts()
+    {
+        using Books books = Create();
         AccountGroup wallets = books.Accounts.CreateGroup("Wallets", GroupNature.Asset, G(books, "Cash and bank").Id);
         books.Accounts.CreateAccount("1150", "Paytm", wallets.Id);
         books.Accounts.DeleteGroup(wallets.Id);

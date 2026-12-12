@@ -312,7 +312,12 @@ public sealed partial class GroupsViewModel : PageViewModel
             parts.Add($"{budgets} {(done ? (plan.BudgetsRemoved == 1 ? "was" : "were") : (plan.BudgetsRemoved == 1 ? "is" : "are"))} removed.");
         }
 
-        if (!done && plan.AccountsMoved == 0 && plan.GroupsMoved == 0)
+        if (plan.Warning is not null)
+        {
+            parts.Add(plan.Warning);
+        }
+
+        if (!done && plan.AccountsMoved == 0 && plan.GroupsMoved == 0 && plan.Warning is null)
         {
             parts.Add("It is empty, so nothing else changes.");
         }
