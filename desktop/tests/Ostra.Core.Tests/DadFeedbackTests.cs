@@ -165,8 +165,8 @@ public class DeleteCategoryTests
 /// <summary>1.0.1 installs over 1.0.0 and must open the same books with nothing lost.</summary>
 public class UpgradeFromReleasedVersionTests
 {
-    /// <summary>The schema version Ostra 1.0.0 (released 3 Dec 2026) writes: its ten migrations.</summary>
-    private const int ReleasedSchemaVersion = 10;
+    /// <summary>The schema version Ostra 1.0.0 (released 3 Dec 2026) writes: its five migrations.</summary>
+    private const int ReleasedSchemaVersion = 5;
 
     [Fact]
     public void Books_made_by_1_0_0_open_in_this_version_with_every_row_intact()
@@ -176,7 +176,7 @@ public class UpgradeFromReleasedVersionTests
         string path = Path.Combine(dir, "ostra.db");
         var clock = new FixedClock(new DateTime(2026, 11, 26, 10, 0, 0, DateTimeKind.Utc));
 
-        // 1. A file with exactly the 1.0.0 schema, built from its ten migrations as 1.0.0 did.
+        // 1. A file with exactly the 1.0.0 schema, built from its five migrations as 1.0.0 did.
         using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
         {
             connection.Open();

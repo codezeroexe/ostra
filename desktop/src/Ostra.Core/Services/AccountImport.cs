@@ -182,10 +182,11 @@ public sealed class AccountImport
     }
 
     /// <summary>Adds every ready row in one go: all of them, or none if anything fails. Returns how many accounts were added.</summary>
-    public int Post(AccountImportPreview preview) =>
-        _accounts.InTransaction(tx =>
+    public int Post(AccountImportPreview preview)
+    {
+        var groups = _accounts.ListGroups().ToList();
+        return _accounts.InTransaction(tx =>
         {
-            var groups = _accounts.ListGroups().ToList();
             int added = 0;
             foreach (AccountImportRow row in preview.Rows.Where(r => r.IsReady))
             {
@@ -208,6 +209,7 @@ public sealed class AccountImport
 
             return added;
         });
+    }
 
     private AccountImportPreview Plan(IReadOnlyList<(int Row, string Code, string Name, string Category, string Inside)> input)
     {
