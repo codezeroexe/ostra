@@ -167,6 +167,8 @@ public sealed class ChartOfAccounts
         }
 
         AccountGroup group = plan.Group;
+        bool isCashBank = id == _settings.CashBankGroupId;
+        bool isCards = id == _settings.CardGroupId;
         _db.InTransaction(tx =>
         {
             string now = _db.Now();
@@ -189,12 +191,12 @@ public sealed class ChartOfAccounts
                 _audit.Write(tx, "account_groups", kid.Id, "update", kid, kid with { ParentId = group.ParentId });
             }
 
-            if (id == _settings.CashBankGroupId)
+            if (isCashBank)
             {
                 _settings.Set(Settings.CashBankGroupKey, plan.TakesOver?.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), tx);
             }
 
-            if (id == _settings.CardGroupId)
+            if (isCards)
             {
                 _settings.Set(Settings.CardGroupKey, plan.TakesOver?.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), tx);
             }
