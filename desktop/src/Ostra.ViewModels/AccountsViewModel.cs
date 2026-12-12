@@ -352,4 +352,125 @@ public sealed partial class AccountsViewModel : PageViewModel
 
     [RelayCommand]
     private void CancelDelete() => ConfirmDeleteText = string.Empty;
+
+    // ---- GL template: many accounts at once ----------------------------------
+
+    private AccountImportPreview? _glPreview;
+
+    /// <summary>What the chosen GL sheet would add, shown before anything is saved.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConfirmingGlImport))]
+    private string _glImportText = string.Empty;
+
+    [ObservableProperty]
+    private string _glImportTitle = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ConfirmGlImportCommand))]
+    private int _glReady;
+
+    public bool IsConfirmingGlImport => GlImportText.Length > 0;
+
+    public string GlImportButtonText => GlReady == 1 ? "Add 1 account" : $"Add {GlReady} accounts";
+
+    partial void OnGlReadyChanged(int value) => OnPropertyChanged(nameof(GlImportButtonText));
+
+    /// <summary>Saves the GL template: common accounts not in the books yet, ready to trim and read back.</summary>
+    public void SaveGlTemplate(string path)
+    {
+        if (Try(() => _books.AccountImport.WriteTemplate(path)))
+        {
+            Ok($"GL template saved to {path}. Delete the rows you do not want, add your own, then choose Add from file.");
+        }
+    }
+
+    /// <summary>Reads a GL sheet and says what it would add. Nothing is saved until the user confirms.</summary>
+    public void LoadGlFile(string path)
+    {
+        Status = string.Empty;
+        CancelGlImport();
+        AccountImportPreview? preview = null;
+        bool read = Try(() =>
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            preview = _books.AccountImport.Preview(stream);
+        });
+        if (!read || preview is null)
+        {
+            return;
+        }
+
+        _glPreview = preview;
+        GlReady = preview.Ready;
+        GlImportTitle = preview.Ready switch
+        {
+            0 => "Nothing new to add from this sheet",
+            1 => "Add 1 account from this sheet?",
+            _ => $"Add {preview.Ready} accounts from this sheet?",
+        };
+        GlImportText = DescribeGlPreview(preview);
+    }
+
+    /// <summary>Plain words for a GL sheet's preview: counts, new categories, and the first few rows that need fixing.</summary>
+    public static string DescribeGlPreview(AccountImportPreview preview)
+    {
+        var parts = new List<string>();
+        var newCats = preview.NewCategories.Select(r => r.Category).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (newCats.Count > 0)
+        {
+            parts.Add($"New categories: {string.Join(", ", newCats)}.");
+        }
+
+        if (preview.Skipped > 0)
+        {
+            parts.Add(preview.Skipped == 1 ? "1 row is already in your books and is skipped." : $"{preview.Skipped} rows are already in your books and are skipped.");
+        }
+
+        if (preview.Errors > 0)
+        {
+            var bad = preview.Rows.Where(r => !r.IsReady && !r.IsSkipped).ToList();
+            parts.Add(bad.Count == 1 ? "1 row needs fixing and is left out:" : $"{bad.Count} rows need fixing and are left out:");
+            parts.AddRange(bad.Take(5).Select(r => $"Row {r.Row}: {r.Result}"));
+            if (bad.Count > 5)
+            {
+                parts.Add($"and {bad.Count - 5} more.");
+            }
+        }
+
+        if (preview.Ready > 0 && parts.Count == 0)
+        {
+            parts.Add("Every row is ready.");
+        }
+
+        return string.Join(Environment.NewLine, parts);
+    }
+
+    private bool CanConfirmGlImport() => GlReady > 0;
+
+    [RelayCommand(CanExecute = nameof(CanConfirmGlImport))]
+    private void ConfirmGlImport()
+    {
+        if (_glPreview is null)
+        {
+            return;
+        }
+
+        AccountImportPreview preview = _glPreview;
+        int added = 0;
+        CancelGlImport();
+        if (Try(() => added = _books.AccountImport.Post(preview)))
+        {
+            Refresh();
+            Ok(added == 1 ? "Added 1 account." : $"Added {added} accounts.");
+        }
+    }
+
+    [RelayCommand]
+    private void CancelGlImport()
+    {
+        _glPreview = null;
+        GlReady = 0;
+        GlImportTitle = string.Empty;
+        GlImportText = string.Empty;
+    }
 }

@@ -11,7 +11,11 @@
         <Viewbox Width="16" Height="16" VerticalAlignment="Center"><Path Data="{x:Static local:NavIcons.PageAccounts}" Stroke="{DynamicResource VaMuted}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
         <TextBlock Classes="h1" Text="Accounts" Margin="0" VerticalAlignment="Center" />
       </StackPanel>
-      <Button Grid.Column="1" Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add account" Command="{Binding OpenAddCommand}" CornerRadius="14" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Content="GL template" Click="SaveGlTemplate" CornerRadius="14" ToolTip.Tip="Save a sheet of common accounts to trim and add in one go" />
+        <Button Content="Add from file" Click="ChooseGlFile" CornerRadius="14" ToolTip.Tip="Add many accounts from a filled-in GL template" />
+        <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add account" Command="{Binding OpenAddCommand}" CornerRadius="14" />
+      </StackPanel>
     </Grid>
 
     <DataGrid SizeChanged="FitColumns" Grid.Row="2" RowHeight="46" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
@@ -98,6 +102,18 @@
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
             <Button Classes="ghost" Content="Cancel" Command="{Binding CancelDeactivateCommand}" CornerRadius="8" Height="28" MinHeight="28" />
             <Button Classes="confirmfill" Content="Yes, deactivate" Command="{Binding ConfirmDeactivateCommand}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <Border Classes="confirm" IsVisible="{Binding IsConfirmingGlImport}" Padding="14,12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="{Binding GlImportTitle}" FontWeight="SemiBold" Foreground="{DynamicResource VaText}" />
+            <TextBlock Text="{Binding GlImportText}" TextWrapping="Wrap" Foreground="{DynamicResource VaWarningText}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="ghost" Content="Cancel" Command="{Binding CancelGlImportCommand}" CornerRadius="8" Height="28" MinHeight="28" />
+            <Button Classes="confirmfill" Content="{Binding GlImportButtonText}" Command="{Binding ConfirmGlImportCommand}" />
           </StackPanel>
         </Grid>
       </Border>

@@ -56,6 +56,7 @@
     <DockPanel>
       <Border DockPanel.Dock="Bottom" Classes="sheetfoot">
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Classes="ghost" Content="Delete category" Command="{Binding AskDeleteCommand}" IsVisible="{Binding IsEditing}" AutomationProperties.Name="Delete this category" />
           <Button Content="Cancel" Command="{Binding ClosePanelCommand}" Click="ClearPick" />
           <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Add category" Command="{Binding AddCommand}" IsVisible="{Binding IsNewCategory}" />
           <Button Theme="{DynamicResource SolidButton}" Classes="Primary" Content="Save name" Command="{Binding RenameCommand}" IsVisible="{Binding IsEditing}" />
@@ -68,6 +69,21 @@
             <TextBlock Classes="fieldlabel" Text="Category name" />
             <TextBox Text="{Binding Name}" AutomationProperties.Name="Category name" />
           </StackPanel>
+          <Border Classes="confirm" IsVisible="{Binding IsConfirmingDelete}" Padding="14,12">
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Border Width="24" Height="24" CornerRadius="12" Background="{DynamicResource VaWarningBadge}" VerticalAlignment="Top">
+                  <Viewbox Width="13" Height="13"><Path Data="{x:Static local:NavIcons.Warning}" Stroke="#1A1200" StrokeThickness="2" StrokeLineCap="Round" StrokeJoin="Round" Stretch="None" Width="24" Height="24" /></Viewbox>
+                </Border>
+                <TextBlock Text="{Binding DeleteTitle}" FontWeight="SemiBold" Foreground="{DynamicResource VaText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Text="{Binding ConfirmDeleteText}" TextWrapping="Wrap" Foreground="{DynamicResource VaWarningText}" />
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                <Button Classes="ghost" Content="Keep category" Command="{Binding CancelDeleteCommand}" CornerRadius="8" Height="28" MinHeight="28" />
+                <Button Classes="confirmfill" Content="Delete category" Command="{Binding ConfirmDeleteCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
 <c:EmptyState IsVisible="{Binding ShowsNoAccounts}" Icon="{x:Static local:NavIcons.EmptyBook}"
     Title="No accounts in this category" Body="Accounts you put in it are listed here." ActionText="Add account" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).OpenAccountsCommand}" />
           <StackPanel Spacing="12" IsVisible="{Binding IsNewCategory}">

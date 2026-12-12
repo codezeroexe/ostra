@@ -35,7 +35,7 @@
                             CustomDateFormatString="dd/MM/yyyy" Width="136" AutomationProperties.Name="To date" />
         <Button Classes="ghost" Content="Clear" Command="{Binding ClearDatesCommand}" IsVisible="{Binding HasDateFilter}" />
       </StackPanel>
-      <ToggleButton Grid.Column="2" Classes="chip" Content="Show cancelled" IsChecked="{Binding IncludeVoid}" />
+      <ToggleButton Grid.Column="2" Classes="chip" Content="Show deleted" IsChecked="{Binding IncludeVoid}" />
     </Grid>
     <DataGrid Grid.Row="2" HorizontalScrollBarVisibility="Disabled" RowHeight="54" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
               IsReadOnly="True" CanUserSortColumns="True">
@@ -62,7 +62,7 @@
           <DataTemplate x:DataType="vm:VoucherRow">
             <StackPanel VerticalAlignment="Center" Margin="12,0" Spacing="2" HorizontalAlignment="Right">
               <TextBlock Classes="amount" Text="{Binding Signed}" Classes.positive="{Binding IsIn}" Classes.negative="{Binding IsOut}" />
-              <TextBlock Classes="caption negative" Text="Cancelled" HorizontalAlignment="Right" IsVisible="{Binding IsVoid}" />
+              <TextBlock Classes="caption negative" Text="Deleted" HorizontalAlignment="Right" IsVisible="{Binding IsVoid}" />
             </StackPanel>
           </DataTemplate>
         </DataGridTemplateColumn>
@@ -85,7 +85,7 @@
         <StackPanel DockPanel.Dock="Bottom">
           <Border Classes="sheetfoot">
             <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
-              <Button Classes="danger" Content="Cancel entry…" Command="{Binding AskVoidCommand}" Padding="8,0" />
+              <Button Classes="danger" Content="Delete entry…" Command="{Binding AskVoidCommand}" Padding="8,0" />
               <Button Grid.Column="2" Content="Duplicate" Command="{Binding DuplicateCommand}" />
               <Button Grid.Column="3" Content="Edit" Command="{Binding EditCommand}" />
             </Grid>
@@ -142,16 +142,16 @@
     <Border Classes="dim" />
     <Border Classes="dialog">
       <StackPanel Spacing="10">
-        <TextBlock Classes="panelname" Text="Cancel this entry?" />
+        <TextBlock Classes="panelname" Text="Delete this entry?" />
         <TextBlock Classes="muted" Text="{Binding ConfirmVoidText}" TextWrapping="Wrap" />
         <StackPanel Spacing="4">
-          <TextBlock Classes="fieldlabel" Text="Reason" />
-          <TextBox Text="{Binding VoidReason}" PlaceholderText="Why is it being cancelled?" AutomationProperties.Name="Reason for cancelling" />
+          <TextBlock Classes="fieldlabel" Text="Reason (optional)" />
+          <TextBox Text="{Binding VoidReason}" PlaceholderText="Why is it being deleted?" AutomationProperties.Name="Reason for deleting" />
         </StackPanel>
         <c:ErrorBox />
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
           <Button Content="Keep entry" Command="{Binding CancelVoidCommand}" />
-          <Button Classes="confirmfill" Content="Cancel entry" Command="{Binding ConfirmVoidCommand}" />
+          <Button Classes="confirmfill" Content="Delete entry" Command="{Binding ConfirmVoidCommand}" />
         </StackPanel>
       </StackPanel>
     </Border>

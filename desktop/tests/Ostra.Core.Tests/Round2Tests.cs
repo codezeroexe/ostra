@@ -45,10 +45,10 @@ public class Round2Tests
     }
 
     [Fact]
-    public void Dates_more_than_a_year_from_today_are_refused()
+    public void Dates_more_than_a_year_ahead_are_refused_but_past_years_are_allowed()
     {
         using Books b = Create();
-        Assert.Throws<VoucherValidationException>(() => b.Vouchers.Post(Pay(b, "5102", 10, new DateOnly(1962, 11, 25))));
+        b.Vouchers.Post(Pay(b, "5102", 10, new DateOnly(1962, 11, 25)));
         Assert.Throws<VoucherValidationException>(() => b.Vouchers.Post(Pay(b, "5102", 10, new DateOnly(2028, 6, 1))));
         b.Vouchers.Post(Pay(b, "5102", 10, new DateOnly(2027, 2, 1)));
         b.Vouchers.Post(Pay(b, "5102", 10, new DateOnly(2025, 6, 1)));
@@ -170,7 +170,10 @@ public class Round2Tests
         b.Openings.Set(b.Id("1001"), new FiscalYear(2026), Rs(100), Side.Dr);
         b.Openings.Post(new FiscalYear(2026));
         Assert.Equal(new DateOnly(2026, 4, 1), b.Settings.BooksBegin);
-        Assert.Throws<VoucherValidationException>(() => b.Vouchers.Post(Pay(b, "5102", 10, new DateOnly(2026, 3, 31))));
+
+        // The day before is in the previous fiscal year, which is kept as separate books and can be entered.
+        Voucher earlier = b.Vouchers.Post(Pay(b, "5102", 10, new DateOnly(2026, 3, 31)));
+        Assert.Equal(new FiscalYear(2025), b.Years.Get(earlier.FiscalYearId).Year);
     }
 
     [Fact]
