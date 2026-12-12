@@ -30,8 +30,24 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "10.0.x"
-      - run: dotnet publish desktop/src/Ostra.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - run: dotnet publish desktop/src/Ostra.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o desktop/publish/win-x64
+      # The installer, as RELEASING.md builds it. NSIS comes from Chocolatey if the runner image lacks it.
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $makensis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $makensis)) { choco install nsis -y --no-progress }
+          & $makensis desktop/installer/ostra.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem desktop/installer/Ostra-Setup-*.exe | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)" | Out-File -Encoding ascii "$($_.FullName).sha256"
+          }
+      # Kept for two weeks so old builds do not fill the account's Actions storage.
       - uses: actions/upload-artifact@v4
         with:
-          name: Ostra-win-x64
-          path: publish/Ostra.exe
+          name: Ostra-Setup-win-x64
+          path: |
+            desktop/installer/Ostra-Setup-*.exe
+            desktop/installer/Ostra-Setup-*.exe.sha256
+          retention-days: 14
