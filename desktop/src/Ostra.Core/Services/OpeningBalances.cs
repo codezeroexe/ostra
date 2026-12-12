@@ -61,13 +61,17 @@ public sealed class OpeningBalances
     public bool AllowsIncomeAndExpense(FiscalYear fy) => OpeningDate(fy) > fy.Start;
 
     /// <summary>
-    /// Sets the day the books begin. Opening balances are as on this day and nothing can be dated
-    /// before it. Refused if vouchers already exist before the new date.
+    /// Sets the day the books begin. Opening balances are as on this day and nothing in that year
+    /// can be dated before it. Refused if entries already exist in that year before the new date.
     /// </summary>
     public void SetBooksBegin(DateOnly date)
     {
         long earlier = Convert.ToInt64(
-            _db.Scalar("SELECT COUNT(*) FROM vouchers WHERE status = 'posted' AND type <> 'OPN' AND date < $d", null, ("$d", DateInput.ToStorage(date))),
+            _db.Scalar(
+                "SELECT COUNT(*) FROM vouchers WHERE status = 'posted' AND type <> 'OPN' AND date >= $start AND date < $d",
+                null,
+                ("$start", DateInput.ToStorage(FiscalYear.For(date).Start)),
+                ("$d", DateInput.ToStorage(date))),
             System.Globalization.CultureInfo.InvariantCulture);
         if (earlier > 0)
         {

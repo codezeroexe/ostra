@@ -26,6 +26,13 @@ public sealed class MasterDataException : Exception
     }
 }
 
+/// <summary>What deleting a group does: where its accounts and sub-groups go, or why it cannot be deleted.</summary>
+public sealed record GroupDeletePlan(
+    AccountGroup Group, bool CanDelete, string? Reason, int AccountsMoved, int GroupsMoved, AccountGroup? AccountsTarget, AccountGroup? NewParent, int BudgetsRemoved)
+{
+    public static GroupDeletePlan Refused(AccountGroup group, string reason) => new(group, false, reason, 0, 0, null, null, 0);
+}
+
 /// <summary>Account groups and GL accounts (requirements §4).</summary>
 public sealed class ChartOfAccounts
 {
@@ -91,6 +98,105 @@ public sealed class ChartOfAccounts
             return after;
         });
     }
+
+    /// <summary>
+    /// Says what deleting a group would do, or why it cannot be deleted, without changing anything.
+    /// The answer is the same plan that <see cref="DeleteGroup"/> carries out.
+    /// </summary>
+    public GroupDeletePlan PlanGroupDelete(long id)
+    {
+        AccountGroup group = GetGroup(id);
+        var groups = ListGroups();
+        var kids = groups.Where(g => g.ParentId == id).OrderBy(g => g.SortOrder).ThenBy(g => g.Name).ToList();
+        var accounts = ListAccounts().Where(a => a.GroupId == id).ToList();
+        int budgets = Convert.ToInt32(
+            _db.Scalar("SELECT COUNT(*) FROM budgets WHERE group_id = $id", null, ("$id", id)),
+            System.Globalization.CultureInfo.InvariantCulture);
+
+        if (id == _settings.CashBankGroupId)
+        {
+            return GroupDeletePlan.Refused(group, $"{group.Name} is where Ostra looks for your cash and bank accounts, so payments and receipts need it. Rename it instead, or delete the categories inside it.");
+        }
+
+        if (id == _settings.CardGroupId)
+        {
+            return GroupDeletePlan.Refused(group, $"{group.Name} is where Ostra looks for your credit cards, so card payments need it. Rename it instead, or delete the categories inside it.");
+        }
+
+        if (accounts.Any(a => a.IsSystem) && group.ParentId is null && kids.Count == 0
+            && !groups.Any(g => g.Id != id && g.ParentId is null && g.Nature == group.Nature))
+        {
+            Account system = accounts.First(a => a.IsSystem);
+            return GroupDeletePlan.Refused(group, $"{group.Name} holds the {system.Name} account ({system.Code}), which the books need for year-end and opening balances, and there is no other {NatureWord(group.Nature)} category to move it to. Rename it instead.");
+        }
+
+        // Where the accounts go: the parent; for a top-level group, its first sub-group, or another top-level group of the same kind.
+        AccountGroup? target = group.ParentId is long pid
+            ? groups.First(g => g.Id == pid)
+            : kids.FirstOrDefault() ?? groups.Where(g => g.Id != id && g.ParentId is null && g.Nature == group.Nature).OrderBy(g => g.SortOrder).ThenBy(g => g.Name).FirstOrDefault();
+
+        if (target is null && accounts.Count > 0)
+        {
+            return GroupDeletePlan.Refused(group, $"{group.Name} has {accounts.Count} account(s) and there is no other {NatureWord(group.Nature)} category to move them to. Add one first, or move the accounts on the Accounts page.");
+        }
+
+        return new GroupDeletePlan(group, true, null, accounts.Count, kids.Count, accounts.Count > 0 ? target : null, group.ParentId is long p ? groups.First(g => g.Id == p) : null, budgets);
+    }
+
+    /// <summary>
+    /// Deletes a group, built-in or added. Nothing in the books is lost: its accounts move up to the parent
+    /// (for a top-level group, to its first sub-group or another top-level group of the same kind), its
+    /// sub-groups move up a level, and entries stay as they are because they belong to accounts, not groups.
+    /// Budgets set on the deleted group itself are removed. Refused for the Cash and bank and Credit cards
+    /// groups, which payments depend on, and for a group whose system account has nowhere to go.
+    /// </summary>
+    public GroupDeletePlan DeleteGroup(long id)
+    {
+        GroupDeletePlan plan = PlanGroupDelete(id);
+        if (!plan.CanDelete)
+        {
+            throw new MasterDataException(plan.Reason!);
+        }
+
+        AccountGroup group = plan.Group;
+        _db.InTransaction(tx =>
+        {
+            string now = _db.Now();
+            if (plan.AccountsTarget is AccountGroup target)
+            {
+                foreach (Account account in _db.Query(
+                    "SELECT id, code, name, group_id, nature, is_active, is_system FROM accounts WHERE group_id = $id", ReadAccount, tx, ("$id", id)))
+                {
+                    _db.Execute("UPDATE accounts SET group_id = $g, updated_at = $now WHERE id = $a", tx, ("$g", target.Id), ("$now", now), ("$a", account.Id));
+                    _audit.Write(tx, "accounts", account.Id, "update", account, account with { GroupId = target.Id });
+                }
+            }
+
+            // Sub-groups move up to the deleted group's parent (or become top level). The first sub-group of a
+            // top-level group may have just received its accounts; it moves up too and keeps them.
+            foreach (AccountGroup kid in _db.Query(
+                "SELECT id, name, parent_id, nature, sort_order FROM account_groups WHERE parent_id = $id", ReadGroup, tx, ("$id", id)))
+            {
+                _db.Execute("UPDATE account_groups SET parent_id = $p, updated_at = $now WHERE id = $k", tx, ("$p", group.ParentId), ("$now", now), ("$k", kid.Id));
+                _audit.Write(tx, "account_groups", kid.Id, "update", kid, kid with { ParentId = group.ParentId });
+            }
+
+            _db.Execute("DELETE FROM budgets WHERE group_id = $id", tx, ("$id", id));
+            _db.Execute("DELETE FROM account_groups WHERE id = $id", tx, ("$id", id));
+            _audit.Write(tx, "account_groups", id, "delete", group, null);
+        });
+
+        return plan;
+    }
+
+    private static string NatureWord(GroupNature nature) => nature switch
+    {
+        GroupNature.Asset => "asset",
+        GroupNature.Liability => "liability",
+        GroupNature.Equity => "capital",
+        GroupNature.Income => "income",
+        _ => "expense",
+    };
 
     /// <summary>True if the group is, or sits under, <paramref name="ancestorId"/>.</summary>
     public bool IsWithin(long groupId, long? ancestorId)
@@ -302,9 +408,48 @@ public sealed class ChartOfAccounts
 
         _db.InTransaction(tx =>
         {
+            _db.Execute("DELETE FROM budgets WHERE account_id = $id", tx, ("$id", id));
             _db.Execute("DELETE FROM accounts WHERE id = $id", tx, ("$id", id));
             _audit.Write(tx, "accounts", id, "delete", account, null);
         });
+    }
+
+    // ---- Bulk add (GL template) ---------------------------------------------
+
+    internal T InTransaction<T>(Func<SqliteTransaction, T> work) => _db.InTransaction(work);
+
+    /// <summary>Creates a sub-group inside an existing group, inside a caller's transaction.</summary>
+    internal AccountGroup CreateGroup(SqliteTransaction tx, string name, long parentId)
+    {
+        name = RequireName(name);
+        GroupNature nature = _db.Query("SELECT id, name, parent_id, nature, sort_order FROM account_groups WHERE id = $id", ReadGroup, tx, ("$id", parentId))
+            .SingleOrDefault()?.Nature ?? throw new MasterDataException($"Group {parentId} does not exist.");
+        string now = _db.Now();
+        long id = _db.Insert(
+            "INSERT INTO account_groups (name, parent_id, nature, sort_order, created_at, updated_at) VALUES ($n, $p, $na, 0, $now, $now)",
+            tx,
+            ("$n", name),
+            ("$p", parentId),
+            ("$na", nature.ToDb()),
+            ("$now", now));
+        var group = new AccountGroup(id, name, parentId, nature, 0);
+        _audit.Write(tx, "account_groups", id, "create", null, group);
+        return group;
+    }
+
+    /// <summary>Creates an account inside a caller's transaction. Its normal side comes from the group's nature.</summary>
+    internal Account CreateAccount(SqliteTransaction tx, string code, string name, long groupId)
+    {
+        code = RequireCode(code);
+        name = RequireName(name);
+        GroupNature nature = _db.Query("SELECT id, name, parent_id, nature, sort_order FROM account_groups WHERE id = $id", ReadGroup, tx, ("$id", groupId))
+            .SingleOrDefault()?.Nature ?? throw new MasterDataException($"Group {groupId} does not exist.");
+        if (FindAccountByCode(code, tx) is not null)
+        {
+            throw new MasterDataException($"Account code {code} is already used.");
+        }
+
+        return InsertAccount(tx, code, name, groupId, nature.NormalSide(), isSystem: false);
     }
 
     // ---- Default chart ------------------------------------------------------

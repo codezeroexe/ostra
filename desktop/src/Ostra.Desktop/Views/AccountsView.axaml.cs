@@ -1,13 +1,55 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Ostra.ViewModels;
 
 namespace Ostra.Desktop.Views;
 
 public partial class AccountsView : UserControl
 {
+    private static readonly FilePickerFileType Workbook = new("Excel workbook") { Patterns = new[] { "*.xlsx" } };
+
     public AccountsView() => InitializeComponent();
+
+    private async void SaveGlTemplate(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not AccountsViewModel vm || TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        IStorageFile? file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save the GL template",
+            SuggestedFileName = "ostra-gl-accounts.xlsx",
+            DefaultExtension = "xlsx",
+            FileTypeChoices = new[] { Workbook },
+        });
+        if (file?.TryGetLocalPath() is string path)
+        {
+            vm.SaveGlTemplate(path);
+        }
+    }
+
+    private async void ChooseGlFile(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not AccountsViewModel vm || TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Choose a filled-in GL template",
+            AllowMultiple = false,
+            FileTypeFilter = new[] { Workbook },
+        });
+        if (System.Linq.Enumerable.FirstOrDefault(files)?.TryGetLocalPath() is string path)
+        {
+            vm.LoadGlFile(path);
+        }
+    }
 
     private void OnToggleActive(object? sender, RoutedEventArgs e)
     {

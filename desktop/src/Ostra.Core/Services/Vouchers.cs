@@ -288,15 +288,21 @@ public sealed class Vouchers
     {
         var errors = new List<ValidationError>(VoucherValidator.Validate(draft, accountId => _accounts.FindAccount(accountId, tx), allowInactive: allowSystemTypes));
 
-        int yearsAway = Math.Abs(FiscalYear.For(draft.Date).StartYear - FiscalYear.For(_db.Clock.Today).StartYear);
-        if (yearsAway > 1 && !allowSystemTypes)
+        // Past years are allowed: old records can be entered year by year (a warning says which year).
+        // Far ahead is refused, because it is nearly always a mistyped year.
+        int yearsAhead = FiscalYear.For(draft.Date).StartYear - FiscalYear.For(_db.Clock.Today).StartYear;
+        if (yearsAhead > 1 && !allowSystemTypes)
         {
-            errors.Insert(0, new ValidationError("Date", $"{DateInput.ToDisplay(draft.Date)} is more than a year away from today. Check the year."));
+            errors.Insert(0, new ValidationError("Date", $"{DateInput.ToDisplay(draft.Date)} is more than a year ahead of today. Check the year."));
         }
 
-        if (_settings.BooksBeginIn(tx) is DateOnly begin && draft.Date < begin)
+        // Within the year the books begin in, days before the start date are covered by the starting
+        // balances, so an entry there would count twice. Earlier years are separate books and are allowed.
+        if (_settings.BooksBeginIn(tx) is DateOnly begin && draft.Date < begin && FiscalYear.For(draft.Date) == FiscalYear.For(begin))
         {
-            errors.Insert(0, new ValidationError("Date", $"The books begin on {DateInput.ToDisplay(begin)}. Nothing can be dated before that; put earlier amounts in the starting balances."));
+            errors.Insert(0, new ValidationError(
+                "Date",
+                $"The books begin on {DateInput.ToDisplay(begin)}. Days before that in FY {FiscalYear.For(begin).Label} are in the starting balances. Date it on or after {DateInput.ToDisplay(begin)}, or in an earlier year."));
         }
         if (!allowSystemTypes && draft.Type is VoucherType.OPN or VoucherType.CLS)
         {

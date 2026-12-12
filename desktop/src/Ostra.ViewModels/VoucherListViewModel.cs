@@ -152,7 +152,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
                 $"{names[l.AccountId],-32} {(l.Debit.IsZero ? string.Empty : "Debit " + l.Debit.ToIndianString()),19} {(l.Credit.IsZero ? string.Empty : "Credit " + l.Credit.ToIndianString()),19}  {Describe(l)}");
             string recorded = v.CreatedUtc == default ? string.Empty : $"   (recorded {DateInput.ToDisplay(DateOnly.FromDateTime(v.CreatedLocal))} {v.CreatedLocal.ToString("hh:mm tt", System.Globalization.CultureInfo.InvariantCulture)})";
             string head = $"{v.Number}   {DateInput.ToDisplay(v.Date)}   {v.Narration}{recorded}";
-            string tail = v.Status == VoucherStatus.Void ? $"\nCancelled: {v.VoidReason}" : string.Empty;
+            string tail = v.Status == VoucherStatus.Void ? $"\nDeleted: {v.VoidReason}" : string.Empty;
             return head + "\n" + string.Join("\n", lines) + tail;
         }
     }
@@ -279,7 +279,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
                 Particulars(v, names),
                 v.Narration,
                 v.TotalDebit.ToDisplayString(),
-                v.Status == VoucherStatus.Void ? "Cancelled" : "Posted",
+                v.Status == VoucherStatus.Void ? "Deleted" : "Posted",
                 v.Status == VoucherStatus.Void,
                 v.Type is VoucherType.OPN or VoucherType.CLS,
                 closedYears.Contains(v.FiscalYearId),
@@ -321,7 +321,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
     /// <summary>Why Edit and Void are unavailable for the selected voucher, shown beside them (N13).</summary>
     public string ChangeBlockedReason => Selected switch
     {
-        { IsVoid: true } => "This entry is cancelled.",
+        { IsVoid: true } => "This entry is deleted.",
         { IsSystem: true } => "Opening and closing entries are made by the app. Use Close the year or Starting balances to change them.",
         { InClosedYear: true } => "Its financial year is closed. Reopen the year on the Close the year page to change it.",
         _ => string.Empty,
@@ -379,7 +379,7 @@ public sealed partial class VoucherListViewModel : PageViewModel
 
         VoidReason = string.Empty;
         Ok(string.Empty);
-        ConfirmVoidText = $"{Selected.Number} ({Selected.Amount}) stays in the list marked cancelled, and balances update.";
+        ConfirmVoidText = $"{Selected.Number} ({Selected.Amount}) is taken out of the list, balances and reports. Turn on Show deleted to see it again.";
     }
 
     [RelayCommand]
@@ -391,20 +391,16 @@ public sealed partial class VoucherListViewModel : PageViewModel
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(VoidReason))
-        {
-            Fail("Enter a reason for cancelling this entry.");
-            return;
-        }
-
+        // A reason is optional; the audit trail records "Deleted" when none is given.
+        string reason = string.IsNullOrWhiteSpace(VoidReason) ? "Deleted" : VoidReason.Trim();
         string number = Selected.Number;
         long id = Selected.Id;
-        if (Try(() => _books.Vouchers.Void(id, VoidReason)))
+        if (Try(() => _books.Vouchers.Void(id, reason)))
         {
             ConfirmVoidText = string.Empty;
             VoidReason = string.Empty;
             Refresh();
-            Ok($"{number} is cancelled. Its number will not be reused.");
+            Ok($"{number} is deleted. Its number will not be reused.");
         }
     }
 

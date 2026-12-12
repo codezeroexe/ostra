@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ostra.Core;
 using Ostra.Core.Domain;
+using Ostra.Core.Services;
 
 namespace Ostra.ViewModels;
 
@@ -69,7 +70,7 @@ public sealed partial class GroupsViewModel : PageViewModel
     };
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RenameCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RenameCommand), nameof(AskDeleteCommand))]
     [NotifyPropertyChangedFor(nameof(IsEditing), nameof(IsNewCategory))]
     private GroupRow? _selected;
 
@@ -94,6 +95,7 @@ public sealed partial class GroupsViewModel : PageViewModel
     [RelayCommand]
     private void ClosePanel()
     {
+        ConfirmDeleteText = string.Empty;
         IsPanelOpen = false;
         Selected = null;
         Name = string.Empty;
@@ -187,6 +189,7 @@ public sealed partial class GroupsViewModel : PageViewModel
 
     partial void OnSelectedChanged(GroupRow? value)
     {
+        ConfirmDeleteText = string.Empty;
         OnPropertyChanged(nameof(ShowsNoAccounts));
         if (value is not null)
         {
@@ -229,5 +232,91 @@ public sealed partial class GroupsViewModel : PageViewModel
             Refresh();
             Ok("Renamed. Accounts in the category keep their history.");
         }
+    }
+
+    /// <summary>The question shown before a category is deleted: what happens to its accounts and sub-categories.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsConfirmingDelete))]
+    private string _confirmDeleteText = string.Empty;
+
+    public bool IsConfirmingDelete => ConfirmDeleteText.Length > 0;
+
+    public string DeleteTitle => Selected is null ? "Delete this category?" : $"Delete {Selected.Name}?";
+
+    /// <summary>First step of delete: says where the accounts and sub-categories go, or why it cannot be deleted.</summary>
+    [RelayCommand(CanExecute = nameof(HasSelection))]
+    private void AskDelete()
+    {
+        if (Selected is null)
+        {
+            return;
+        }
+
+        GroupDeletePlan plan = _books.Accounts.PlanGroupDelete(Selected.Id);
+        if (!plan.CanDelete)
+        {
+            Fail(plan.Reason!);
+            return;
+        }
+
+        OnPropertyChanged(nameof(DeleteTitle));
+        ConfirmDeleteText = DescribeDelete(plan, done: false);
+    }
+
+    [RelayCommand]
+    private void ConfirmDelete()
+    {
+        if (Selected is null)
+        {
+            return;
+        }
+
+        long id = Selected.Id;
+        ConfirmDeleteText = string.Empty;
+        GroupDeletePlan? plan = null;
+        if (Try(() => plan = _books.Accounts.DeleteGroup(id)))
+        {
+            ClosePanel();
+            Refresh();
+            Ok(DescribeDelete(plan!, done: true));
+        }
+    }
+
+    [RelayCommand]
+    private void CancelDelete() => ConfirmDeleteText = string.Empty;
+
+    /// <summary>Plain words for what a delete does. Entries are never touched, because they belong to accounts.</summary>
+    public static string DescribeDelete(GroupDeletePlan plan, bool done)
+    {
+        var parts = new List<string>();
+        string name = plan.Group.Name;
+        parts.Add(done ? $"Deleted the category {name}." : $"{name} will be removed.");
+        if (plan.AccountsMoved > 0 && plan.AccountsTarget is not null)
+        {
+            string accounts = plan.AccountsMoved == 1 ? "Its 1 account" : $"Its {plan.AccountsMoved} accounts";
+            string verb = done ? "moved" : plan.AccountsMoved == 1 ? "moves" : "move";
+            parts.Add($"{accounts} {verb} to {plan.AccountsTarget.Name}, with all {(plan.AccountsMoved == 1 ? "its" : "their")} entries.");
+        }
+
+        if (plan.GroupsMoved > 0)
+        {
+            string where = plan.NewParent is null ? "the top level" : plan.NewParent.Name;
+            string groups = plan.GroupsMoved == 1 ? "Its 1 sub-category" : $"Its {plan.GroupsMoved} sub-categories";
+            string verb = done ? "moved" : plan.GroupsMoved == 1 ? "moves" : "move";
+            parts.Add($"{groups} {verb} up to {where}.");
+        }
+
+        if (plan.BudgetsRemoved > 0)
+        {
+            string budgets = plan.BudgetsRemoved == 1 ? "The budget set on it" : $"The {plan.BudgetsRemoved} budgets set on it";
+            parts.Add($"{budgets} {(done ? (plan.BudgetsRemoved == 1 ? "was" : "were") : (plan.BudgetsRemoved == 1 ? "is" : "are"))} removed.");
+        }
+
+        if (!done && plan.AccountsMoved == 0 && plan.GroupsMoved == 0)
+        {
+            parts.Add("It is empty, so nothing else changes.");
+        }
+
+        return string.Join(" ", parts);
     }
 }

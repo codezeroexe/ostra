@@ -22,6 +22,7 @@ public sealed class Books : IDisposable
         Trackers = new Trackers(db, Audit);
         Budgets = new Budgets(db, Accounts, Audit);
         Import = new ExcelImport(db, Accounts, Vouchers);
+        AccountImport = new AccountImport(Accounts);
         Pin = new PinLock(db, Settings, Audit);
         AuditTrail = new AuditTrail(Audit, Accounts);
         Phones = new PhoneSync(db, Settings, Audit);
@@ -57,6 +58,9 @@ public sealed class Books : IDisposable
     public Budgets Budgets { get; }
 
     public ExcelImport Import { get; }
+
+    /// <summary>The GL template: many accounts added at once from a sheet.</summary>
+    public AccountImport AccountImport { get; }
 
     public PinLock Pin { get; }
 

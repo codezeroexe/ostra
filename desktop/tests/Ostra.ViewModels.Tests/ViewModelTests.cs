@@ -166,8 +166,16 @@ public class VoucherEntryTests
         vm.Lines[0].Account = vm.Acc("5102");
         vm.Lines[0].AmountText = "10";
         vm.AskPostCommand.Execute(null);
+
+        // An old year is allowed now, but the confirmation names the year so a typo is caught.
+        Assert.True(vm.IsConfirming);
+        Assert.Contains(vm.Warnings, w => w.Contains("1962-63", StringComparison.Ordinal));
+        vm.CancelPostCommand.Execute(null);
+
+        vm.DateText = "25/11/2029";
+        vm.AskPostCommand.Execute(null);
         Assert.False(vm.IsConfirming);
-        Assert.Contains(vm.Errors, e => e.Contains("more than a year away", StringComparison.Ordinal));
+        Assert.Contains(vm.Errors, e => e.Contains("Check the year", StringComparison.Ordinal));
 
         vm.DateText = "15/04/27";
         vm.AskPostCommand.Execute(null);
@@ -328,27 +336,33 @@ public class VoucherEntryTests
 public class RegisterTests
 {
     [Fact]
-    public void Cancelling_an_entry_needs_a_reason_and_confirmation()
+    public void Deleting_an_entry_asks_first_and_the_reason_is_optional()
     {
         using Books books = Helpers.NewBooks();
         books.Fund();
         var list = new VoucherListViewModel(books, (_, _) => { });
         Voucher v = books.PostPayment("5102", 50000);
+        Voucher w = books.PostPayment("5102", 100);
         list.Refresh();
         list.Selected = list.Rows.Single(r => r.Number == v.Number);
         list.AskVoidCommand.Execute(null);
         Assert.True(list.IsConfirmingVoid);
-        Assert.Equal("PMT/2026-27/00001 (₹50,000.00) stays in the list marked cancelled, and balances update.", list.ConfirmVoidText);
+        Assert.Equal("PMT/2026-27/00001 (₹50,000.00) is taken out of the list, balances and reports. Turn on Show deleted to see it again.", list.ConfirmVoidText);
 
-        // Without a reason the dialog stays open and says so.
+        // No reason needed.
         list.ConfirmVoidCommand.Execute(null);
-        Assert.True(list.StatusIsError);
-        Assert.True(list.IsConfirmingVoid);
+        Assert.False(list.IsConfirmingVoid);
+        Assert.Equal(VoucherStatus.Void, books.Vouchers.Get(v.Id).Status);
+        Assert.Equal("Deleted", books.Vouchers.Get(v.Id).VoidReason);
+        Assert.DoesNotContain(list.Rows, r => r.Number == v.Number);
 
+        // A reason given is kept.
+        list.Selected = list.Rows.Single(r => r.Number == w.Number);
+        list.AskVoidCommand.Execute(null);
         list.VoidReason = "Duplicate";
         list.ConfirmVoidCommand.Execute(null);
-        Assert.Equal(VoucherStatus.Void, books.Vouchers.Get(v.Id).Status);
-        Assert.DoesNotContain(list.Rows, r => r.Number == v.Number);
+        Assert.Equal("Duplicate", books.Vouchers.Get(w.Id).VoidReason);
+
         list.IncludeVoid = true;
         Assert.Contains(list.Rows, r => r.Number == v.Number);
     }
